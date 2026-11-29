@@ -2500,3 +2500,11 @@ body.presentation-mode .status-legend .status-pill--quiet { font-size: 20px; }
 @media (max-width: 600px) {
   .modal--detail .modal-section { padding: 12px; }
 }
+/* De kleur van de muur in het detailscherm (29 november 2026): een streep
+   links langs elke rij en, per soort, het label in de kleur van het geeltje.
+   De streep is iets donkerder gemengd, want de geeltjeskleuren zijn licht. */
+.modal--detail .item-list__row--accent { border-left: 4px solid color-mix(in oklch, var(--accent) 72%, #000000); }
+.modal--detail .type-badge--objective { background: var(--type-objective, var(--line-soft)); }
+.modal--detail .type-badge--measurableResult { background: var(--type-measurableResult, var(--line-soft)); }
+.modal--detail .type-badge--project { background: var(--type-project, var(--line-soft)); }
+.modal--detail .type-badge--action { background: var(--type-action, var(--line-soft)); }

@@ -4,6 +4,11 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.57.0 — 2026-11-29
+
+### Gewijzigd
+- **Kleur per soort in het detailscherm** — een streep links langs elk meetbaar resultaat, project en actie, in de kleur van de muur in Samenhang → Keten.
+
 ## 0.56.0 — 2026-11-27
 
 ### Gewijzigd

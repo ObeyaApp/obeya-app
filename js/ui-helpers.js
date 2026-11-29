@@ -172,7 +172,7 @@ const ObeyaUI = (function () {
   // eerste twee juist minder scanbaar maken. Vooral zinvol in vlakke
   // weergaven (Uitvoering) waar positie/nesting het type niet meer verraadt.
   function entityTypeBadge(type) {
-    return `<span class="type-badge" title="${escapeHtml(ENTITY_TYPE_FULL_NAMES[type] || type)}">${escapeHtml(ENTITY_TYPE_BADGE_LABELS[type] || type)}</span>`;
+    return `<span class="type-badge type-badge--${escapeHtml(type)}" title="${escapeHtml(ENTITY_TYPE_FULL_NAMES[type] || type)}">${escapeHtml(ENTITY_TYPE_BADGE_LABELS[type] || type)}</span>`;
   }
 
   // Foutcodes van js/git-backend.js vertaald naar begrijpelijke tekst —

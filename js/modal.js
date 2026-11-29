@@ -172,6 +172,33 @@ const ObeyaModal = (function () {
     return uit;
   }
 
+  // De kleur van een item zoals op de muur in Samenhang → Keten (per soort of
+  // per thema, uit Weergave van de muur), als streep links langs elke rij in
+  // het detailscherm (29 november 2026). Bij "geen kleur" geen streep.
+  function themeContaining(dataset, id) {
+    return dataset.themes.find((t) => t.objectives.some((o) => o.id === id
+      || o.measurableResults.some((m) => m.id === id)
+      || (o.actions || []).some((a) => a.id === id)
+      || o.projects.some((p) => p.id === id || (p.actions || []).some((a) => a.id === id)))) || null;
+  }
+
+  function itemAccent(dataset, type, id) {
+    const d = ObeyaData.getDisplaySettings(dataset);
+    if (d.stickyColors === 'type') return d.typeColors[type] || '';
+    if (d.stickyColors === 'theme') { const t = themeContaining(dataset, id); return t ? ObeyaData.themeColor(t) : ''; }
+    return '';
+  }
+
+  function accentRows(dataset, html) {
+    if (ObeyaData.getDisplaySettings(dataset).stickyColors === 'none') return html;
+    return html.replace(/class="item-list__row([^"]*)" data-open="(objective|measurableResult|project|action):([^"]+)"/g, (heel, rest, type, id) => {
+      const kleur = itemAccent(dataset, type, id);
+      return kleur && /^#[0-9a-f]{3,8}$/i.test(kleur)
+        ? `class="item-list__row item-list__row--accent${rest}" style="--accent:${kleur}" data-open="${type}:${id}"`
+        : heel;
+    });
+  }
+
   function render(dataset, selection, editingNoteId, gitTestResult, pendingMerge, review, extra) {
     if (!selection) return '';
     const { type, id, mode } = selection;
@@ -225,9 +252,15 @@ const ObeyaModal = (function () {
     // Het detailscherm van een item: elke hoofdgroep een kaart (advies
     // UX-ontwerper, 27 november 2026). Bewerken en instellingen niet.
     const detail = mode === 'view' && ['theme', 'objective', 'measurableResult', 'project', 'action'].includes(type);
+    if (detail) inner = accentRows(dataset, inner);
+    // Per soort: de labels MR, PRJ en ACT in de kleur van hun geeltje.
+    const disp = ObeyaData.getDisplaySettings(dataset);
+    const soortKleuren = detail && disp.stickyColors === 'type'
+      ? ` style="${Object.keys(disp.typeColors).filter((k) => /^#[0-9a-f]{6}$/i.test(disp.typeColors[k])).map((k) => `--type-${k}:${disp.typeColors[k]}`).join(';')}"`
+      : '';
     return `
       <div class="overlay" data-close-overlay>
-        <div class="modal${detail ? ' modal--detail' : ''}" role="dialog" aria-modal="true" data-stop-close>
+        <div class="modal${detail ? ' modal--detail' : ''}"${soortKleuren} role="dialog" aria-modal="true" data-stop-close>
           ${inner}
         </div>
       </div>`;

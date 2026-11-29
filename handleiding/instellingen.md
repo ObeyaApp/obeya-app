@@ -31,6 +31,10 @@ Ben je verbonden met het team, dan bepaalt **GitHub** wie mag bevestigen: de led
 - **Statuslabels:** de woorden voor elke status, per soort item.
 - **Weergave van de muur:** hoe de keten in Samenhang eruitziet, zoals de kleur van de geeltjes.
 
+::: nieuw 2026-11-29
+Die kleur zie je ook in het detailscherm terug: een gekleurde streep links langs elk meetbaar resultaat, project en actie, en bij kleur per soort ook de labels MR, PRJ en ACT. Kies je voor geen kleur, dan blijft het detailscherm neutraal.
+:::
+
 ::: nieuw 2026-11-11
 Onder **Weergave** zet je ook **tabbladen** tijdelijk uit, voor het hele team, bijvoorbeeld een tabblad dat het team (nog) niet gebruikt. Er gaat niets verloren: zet het vinkje terug en het tabblad is er weer. Het Bord staat altijd aan. Opent iemand een uitgezet tabblad via een gedeeld adres, dan staat het zolang in de balk.
 :::
