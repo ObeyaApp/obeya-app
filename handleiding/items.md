@@ -7,7 +7,7 @@ volgorde: 1
 
 # Toevoegen
 
-- **Thema:** + Thema rechts op het Bord.
+- **Thema:** + Thema rechts op het Bord. Op een nog leeg bord staat de knop midden in beeld.
 - **Doel:** + Doel onder een thema, of in het detailscherm van het thema.
 - **Meetbaar resultaat, project of actie:** in het detailscherm van het doel (+ Meetbaar resultaat, + Project, + Actie). Een actie onder een project voeg je toe in het detailscherm van dat project.
 

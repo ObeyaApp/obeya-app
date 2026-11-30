@@ -4,6 +4,11 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.59.1 — 2026-11-30
+
+### Opgelost
+- **Een leeg bord** toont meteen de knop **+ Thema**, zodat een nieuw team kan beginnen.
+
 ## 0.59.0 — 2026-11-30
 
 ### Nieuw

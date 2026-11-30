@@ -44,6 +44,11 @@ const ObeyaBoard = (function () {
       );
     }
     if (themes.length === 0) {
+      // Een nieuw bord (bijv. uit het sjabloon voor een data-repo) begint
+      // leeg: dan meteen de knop voor het eerste thema.
+      if (!dataset.themes.length) {
+        return '<div class="empty-state"><p>Dit bord is nog leeg. Begin met een strategisch thema; daaronder komen de doelen.</p><button class="btn btn--primary" data-action="new-theme">+ Thema</button></div>';
+      }
       return '<div class="empty-state">Geen thema’s zichtbaar. Pas de filters aan of voeg een strategisch thema toe.</div>';
     }
     // Een nieuw thema voeg je toe waar de thema's staan: achteraan het bord.
