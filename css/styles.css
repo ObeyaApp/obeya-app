@@ -1215,6 +1215,19 @@ table.matrix th { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); p
 /* Zoekveld boven de keuzelijst: een eigen rij over de volle breedte. */
 .relation-form .relation-form__filter { grid-column: 1 / -1; }
 
+/* Eén kaart Koppelingen: subkoppen per soort, het formulier op een licht
+   vlak zodat het bij de knop "+ Koppelen" hoort. */
+.relation-group + .relation-group { margin-top: 16px; }
+.relation-group__head { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: #4a4a4a; }
+.relations .relation-form { margin-top: 12px; padding: 12px; gap: 8px; background: #f6f7f9; border-radius: 8px; }
+.relation-form__kind { grid-column: 1 / -1; border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
+.relation-form__kind legend { font-weight: 600; font-size: 13px; padding: 0; margin-bottom: 4px; }
+.relation-form__kind label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 13px; }
+.relation-form__kind input[type="radio"] { width: auto; min-width: 18px; height: 18px; margin: 0; padding: 0; }
+.relations > p.muted { font-size: 13px; margin: 0; }
+.relation-form__kind .field-hint { flex-basis: 100%; margin: 0; }
+.relations .modal-section__buttons .btn { min-height: 44px; }
+
 .owner-add-form {
   display: flex;
   gap: 6px;

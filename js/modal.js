@@ -205,6 +205,7 @@ const ObeyaModal = (function () {
     const context = selection.context || {};
     openChip = context.chip || null;
     historyOpen = !!context.history;
+    linkingOpen = !!context.linking;
     reviewExtra = extra || {};
     let inner = '';
     try {
@@ -305,6 +306,7 @@ const ObeyaModal = (function () {
   // zwevend menu: dat werkt zonder extra code met toetsenbord en schermlezer.
   // Welk paneel open is, staat in selection.context.chip (gezet in render).
   let openChip = null;
+  let linkingOpen = false;
   let historyOpen = false;
   let reviewExtra = {};
 
@@ -1911,39 +1913,62 @@ const ObeyaModal = (function () {
       </li>`;
   }
 
-  function relationGroup(dataset, itemId, type, relations, options) {
-    const rows = relations.map((r) => relationRow(dataset, r, itemId)).filter(Boolean).join('');
+  // Eén kaart "Koppelingen" (30 november 2026, advies UX-ontwerper): per
+  // soort met iets erin een subkop met de rijen, "Krijgt bijdrage van" als
+  // laatste en alleen-lezen. Het formulier zit achter "+ Koppelen" (open of
+  // dicht in selection.context.linking), met de soort als twee keuzerondjes.
+  function relationGroup(dataset, itemId, titel, relations, opts) {
+    const rows = relations.map((r) => relationRow(dataset, r, itemId, opts)).filter(Boolean).join('');
+    if (!rows) return '';
     return `
-      <section class="modal-section">
-        <div class="modal-section__head"><h3>${H.escapeHtml(ObeyaData.RELATION_TYPES[type])} (${relations.length})</h3></div>
-        ${relations.length ? `<ul class="item-list">${rows}</ul>` : '<p class="muted">Nog niets gekoppeld.</p>'}
-        <form class="relation-form" data-action="add-relation" data-item-id="${itemId}" data-relation-type="${type}">
-          <input id="f-relation-filter-${type}-${itemId}" class="relation-form__filter" type="search" data-relation-filter="f-relation-target-${type}-${itemId}" placeholder="Zoek… (bijv. MR, project of een woord)" aria-label="Keuzelijst filteren" autocomplete="off">
-          <select id="f-relation-target-${type}-${itemId}" aria-label="Item om aan te koppelen" required>
+        <div class="relation-group">
+          <h4 class="relation-group__head">${H.escapeHtml(titel)} (${relations.length})</h4>
+          <ul class="item-list">${rows}</ul>
+          ${opts && opts.hint ? `<p class="field-hint">${opts.hint}</p>` : ''}
+        </div>`;
+  }
+
+  function relationForm(dataset, itemId) {
+    const options = relationTargetOptions(dataset, itemId);
+    const target = `f-relation-target-${itemId}`;
+    return `
+        <form class="relation-form" id="relation-form-${itemId}" data-action="add-relation" data-item-id="${itemId}">
+          <fieldset class="relation-form__kind">
+            <legend>Soort koppeling</legend>
+            <label><input type="radio" name="relation-type" value="contributes" checked> Draagt bij aan</label>
+            <label><input type="radio" name="relation-type" value="related"> Hangt samen met</label>
+            <p class="field-hint">Draagt bij aan: dit item helpt het andere item vooruit. Hangt samen met: ze beïnvloeden elkaar, zonder richting.</p>
+          </fieldset>
+          <input id="f-relation-filter-${itemId}" class="relation-form__filter" type="search" data-relation-filter="${target}" placeholder="Zoek… (bijv. MR, project of een woord)" aria-label="Keuzelijst filteren" autocomplete="off">
+          <select id="${target}" aria-label="Item om aan te koppelen" required>
             <option value="">Kies een item…</option>
             ${options}
           </select>
-          <template data-relation-options="f-relation-target-${type}-${itemId}">${options}</template>
-          <input id="f-relation-note-${type}-${itemId}" type="text" placeholder="Toelichting (optioneel)" aria-label="Toelichting">
+          <template data-relation-options="${target}">${options}</template>
+          <input id="f-relation-note-${itemId}" type="text" placeholder="Toelichting (optioneel)" aria-label="Toelichting">
           <button class="btn btn--small" type="submit">Koppelen</button>
-        </form>
-      </section>`;
+        </form>`;
   }
 
   function relationsSection(dataset, itemId) {
     const outgoing = ObeyaData.outgoingContributions(dataset, itemId);
     const incoming = ObeyaData.incomingContributions(dataset, itemId);
     const related = ObeyaData.relatedRelations(dataset, itemId);
-    const options = relationTargetOptions(dataset, itemId);
+    const groepen = [
+      relationGroup(dataset, itemId, ObeyaData.RELATION_TYPES.contributes, outgoing),
+      relationGroup(dataset, itemId, ObeyaData.RELATION_TYPES.related, related),
+      relationGroup(dataset, itemId, 'Krijgt bijdrage van', incoming, { readOnly: true, hint: "Zo'n koppeling voeg je toe vanaf het item dat bijdraagt, niet vanaf hier." }),
+    ].join('');
+    const totaal = outgoing.length + related.length + incoming.length;
+    const open = !!linkingOpen;
     return `
-      ${relationGroup(dataset, itemId, 'contributes', outgoing, options)}
-      ${relationGroup(dataset, itemId, 'related', related, options)}
-      ${incoming.length ? `
-      <section class="modal-section">
-        <div class="modal-section__head"><h3>Krijgt bijdrage van (${incoming.length})</h3></div>
-        <ul class="item-list">${incoming.map((r) => relationRow(dataset, r, itemId, { readOnly: true })).filter(Boolean).join('')}</ul>
-        <p class="field-hint">Zo'n koppeling voeg je toe vanaf het item dat bijdraagt, niet vanaf hier.</p>
-      </section>` : ''}`;
+      <section class="modal-section relations">
+        <div class="modal-section__head"><h3>Koppelingen${totaal ? ` (${totaal})` : ''}</h3>
+          <span class="modal-section__buttons"><button type="button" class="btn btn--small btn--ghost" id="toggle-link-${itemId}" data-action="toggle-link-form" aria-expanded="${open}" aria-controls="relation-form-${itemId}">+ Koppelen</button></span></div>
+        ${groepen.trim() ? groepen : '<p class="muted">Nog niets gekoppeld.</p>'}
+        ${open ? relationForm(dataset, itemId) : ''}
+        <p class="sr-only" role="status" id="relations-status"></p>
+      </section>`;
   }
 
   // ---------------------------------------------------------------------

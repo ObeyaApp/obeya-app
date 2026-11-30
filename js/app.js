@@ -527,6 +527,16 @@
     action: ObeyaData.updateAction,
   };
 
+  // De statusregel van de kaart Koppelingen staat leeg in het venster; de
+  // melding komt er pas ná het tekenen in, anders lezen schermlezers hem niet
+  // voor (review UX-ontwerper).
+  function meldKoppeling(tekst) {
+    setTimeout(() => {
+      const regel = document.getElementById('relations-status');
+      if (regel) regel.textContent = tekst;
+    }, 50);
+  }
+
   function openChipName() {
     const sel = ObeyaState.getSelection();
     return (sel && sel.context && sel.context.chip) || null;
@@ -1386,11 +1396,26 @@
           ObeyaState.mutate((ds) => ObeyaData.deleteNote(ds, target.dataset.id), 'notitie verwijderen');
         }
         break;
-      case 'delete-relation':
-        if (confirmDialog('Deze relatie verwijderen?')) {
-          ObeyaState.mutate((ds) => ObeyaData.deleteRelation(ds, target.dataset.id), 'relatie verwijderen');
-        }
+      case 'delete-relation': {
+        if (!confirmDialog('Deze relatie verwijderen?')) break;
+        // De focus gaat naar de volgende rij met een ✕, anders naar "+ Koppelen".
+        const rijen = Array.from(root.querySelectorAll('.relations [data-action="delete-relation"]'));
+        const volgende = rijen[rijen.indexOf(target) + 1] || rijen[rijen.indexOf(target) - 1];
+        const volgendeId = volgende ? volgende.dataset.id : null;
+        ObeyaState.mutate((ds) => ObeyaData.deleteRelation(ds, target.dataset.id), 'relatie verwijderen');
+        const doel = (volgendeId && root.querySelector(`.relations [data-action="delete-relation"][data-id="${CSS.escape(volgendeId)}"]`))
+          || root.querySelector('.relations [data-action="toggle-link-form"]');
+        if (doel) doel.focus();
+        meldKoppeling('Koppeling verwijderd.');
         break;
+      }
+      case 'toggle-link-form': {
+        const open = !(ObeyaState.getSelection().context || {}).linking;
+        ObeyaState.updateSelectionContext({ linking: open });
+        const veld = open ? root.querySelector('.relations .relation-form__filter') : root.querySelector('.relations [data-action="toggle-link-form"]');
+        if (veld) veld.focus();
+        break;
+      }
       case 'edit-note':
         ObeyaState.startEditNote(target.dataset.id);
         break;
@@ -1688,6 +1713,14 @@
       // Een open paneel onder een knop in de kopregel sluit eerst, en het veld
       // voor de reden van afwijzen ook.
       if (closeChip()) return;
+      // Het koppelformulier sluit eerst, met de focus op "+ Koppelen".
+      const sel = ObeyaState.getSelection();
+      if (sel && sel.context && sel.context.linking) {
+        ObeyaState.updateSelectionContext({ linking: false });
+        const knop = root.querySelector('.relations [data-action="toggle-link-form"]');
+        if (knop) knop.focus();
+        return;
+      }
       const afwijzen = ObeyaState.getRejectingChange();
       if (afwijzen) {
         ObeyaState.setRejectingChange(null);
@@ -2112,7 +2145,8 @@
     if (relationForm) {
       e.preventDefault();
       const itemId = relationForm.dataset.itemId;
-      const type = relationForm.dataset.relationType === 'related' ? 'related' : 'contributes';
+      const soort = relationForm.querySelector('input[name="relation-type"]:checked');
+      const type = soort && soort.value === 'related' ? 'related' : 'contributes';
       const select = relationForm.querySelector('select');
       const noteInput = relationForm.querySelector('input[type="text"]');
       const targetId = select ? select.value : '';
@@ -2120,7 +2154,13 @@
       const note = noteInput ? noteInput.value.trim() : '';
       let created = null;
       ObeyaState.mutate((ds) => { created = ObeyaData.createRelation(ds, { from: itemId, to: targetId, type, note }); }, 'relatie toevoegen');
-      if (!created) alert('Deze koppeling bestaat al.');
+      if (!created) { alert('Deze koppeling bestaat al.'); return; }
+      // Formulier dicht, de focus op de nieuwe rij en een melding.
+      const info = ObeyaData.describeItem(ObeyaState.getDataset(), targetId);
+      ObeyaState.updateSelectionContext({ linking: false });
+      const rij = root.querySelector(`.relations [data-open$=":${CSS.escape(targetId)}"]`);
+      if (rij) rij.focus();
+      meldKoppeling(`Gekoppeld aan ${info ? info.label : 'het item'}.`);
       return;
     }
 

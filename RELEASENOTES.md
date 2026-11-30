@@ -4,6 +4,11 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.58.0 — 2026-11-30
+
+### Gewijzigd
+- **Koppelingen in één kaart** — het detailscherm toont alle koppelingen met andere items in één kaart, alleen de soorten waar iets in zit. Een nieuwe koppeling leg je via **+ Koppelen**.
+
 ## 0.57.0 — 2026-11-29
 
 ### Gewijzigd

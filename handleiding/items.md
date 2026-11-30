@@ -84,7 +84,9 @@ Onderaan het detailscherm staat **Geschiedenis**, met de laatste wijziging erbij
 
 # Relaties
 
-Soms hangt iets samen met een item elders op het bord. Leg dat vast onder **Relaties** in het detailscherm: zoek het andere item en kies **Draagt bij aan** of **Hangt samen met**, eventueel met een toelichting. ✕ haalt de relatie weg.
+::: gewijzigd 2026-11-30
+Soms hangt iets samen met een item elders op het bord. Leg dat vast in de kaart **Koppelingen** in het detailscherm: klik op **+ Koppelen**, kies **Draagt bij aan** of **Hangt samen met**, zoek het andere item en voeg eventueel een toelichting toe. Escape sluit het formulier weer. In de kaart staan alleen de soorten waar iets in zit, ook **Krijgt bijdrage van**: wat vanaf een ander item aan dit item bijdraagt. ✕ haalt een koppeling weg.
+:::
 
 Draagt een project ook bij aan een meetbaar resultaat van een ander doel, kies dat dan in het bewerkscherm van het project onder **Van andere doelen**. Het project blijft bij zijn eigen doel.
 
