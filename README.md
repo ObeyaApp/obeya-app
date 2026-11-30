@@ -1,6 +1,6 @@
 # Obeya-app
 
-*[Nederlands](#nederlands) · [English](#english)*
+*[English](#english) · [Nederlands](#nederlands)*
 
 ## English
 
