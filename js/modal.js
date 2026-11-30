@@ -219,6 +219,8 @@ const ObeyaModal = (function () {
         inner = mode === 'view' ? viewProject(dataset, id, editingNoteId) : withHints(editProject(dataset, id, context), 'project', !id);
       } else if (type === 'action') {
         inner = mode === 'view' ? viewAction(dataset, id, editingNoteId) : withHints(editAction(dataset, id, context), 'action', !id);
+      } else if (type === 'newItem') {
+        inner = viewNewItem(dataset, context);
       } else if (type === 'bulkResults') {
         inner = viewBulkResults(dataset, context);
       } else if (type === 'ownersConfig') {
@@ -722,6 +724,83 @@ const ObeyaModal = (function () {
 
   // Meerdere tegelijk: meetbare resultaten bij een doel (idee 84), of acties
   // bij een meetbaar resultaat (idee 86, context.measurableResultId).
+  // + Toevoegen zonder plek (30 november 2026): eerst kiezen wat je toevoegt
+  // en waaronder; daarna het gewone formulier met die context. Op de plek zelf
+  // (de knoppen in de keten) is dat al bepaald.
+  const NEW_KINDS = [
+    ['objective', 'Doel', 'Bij welk thema?'],
+    ['measurableResult', 'Meetbaar resultaat', 'Bij welk doel?'],
+    ['project', 'Project', 'Bij welk doel of meetbaar resultaat?'],
+    ['action', 'Actie', 'Bij welk project, meetbaar resultaat of doel?'],
+  ];
+
+  function newItemParents(dataset, kind) {
+    const opt = (type, id, label, inspringen) => `<option value="${type}:${H.escapeHtml(id)}">${inspringen ? '&nbsp;&nbsp;&nbsp;&nbsp;' : ''}${H.escapeHtml(label)}</option>`;
+    return dataset.themes.map((t) => {
+      if (kind === 'objective') return opt('theme', t.id, t.name);
+      const regels = [];
+      t.objectives.forEach((o) => {
+        regels.push(opt('objective', o.id, `Doel: ${o.title}`));
+        if (kind === 'project' || kind === 'action') {
+          o.measurableResults.forEach((m) => regels.push(opt('measurableResult', m.id, `Meetbaar resultaat: ${m.name}`, true)));
+        }
+        if (kind === 'action') o.projects.forEach((p) => regels.push(opt('project', p.id, `Project: ${p.name}`, true)));
+      });
+      return regels.length ? `<optgroup label="${H.escapeHtml(t.name)}">${regels.join('')}</optgroup>` : '';
+    }).join('');
+  }
+
+  // Van de gekozen plek naar de context van het formulier, of null.
+  function newItemContext(dataset, kind, plek) {
+    const i = (plek || '').indexOf(':');
+    if (i < 1) return null;
+    const type = plek.slice(0, i);
+    const id = plek.slice(i + 1);
+    if (kind === 'objective') return type === 'theme' && ObeyaData.findTheme(dataset, id) ? { themeId: id } : null;
+    const info = ObeyaData.describeItem(dataset, id);
+    if (!info || info.type !== type || !info.objective) return null;
+    const objectiveId = info.objective.id;
+    if (kind === 'measurableResult') return type === 'objective' ? { objectiveId } : null;
+    if (kind === 'project') {
+      if (type === 'objective') return { objectiveId };
+      if (type === 'measurableResult') return { objectiveId, measurableResultId: id };
+      return null;
+    }
+    if (kind === 'action') {
+      if (type === 'objective') return { objectiveId };
+      if (type === 'measurableResult') return { objectiveId, measurableResultId: id };
+      if (type === 'project') return { objectiveId, projectId: id };
+    }
+    return null;
+  }
+
+  function viewNewItem(dataset, context) {
+    const kind = NEW_KINDS.some(([k]) => k === context.kind) ? context.kind : 'objective';
+    const vraag = NEW_KINDS.find(([k]) => k === kind)[2];
+    const opties = newItemParents(dataset, kind);
+    return `
+      ${closeBtn()}
+      <h2 class="modal__title">Toevoegen</h2>
+      <p class="modal__description">Kies wat je toevoegt en waar het onder komt. Daarna vul je het gewone formulier in.</p>
+      <form data-action="new-item-continue">
+        <fieldset class="new-item__kind">
+          <legend>Wat voeg je toe?</legend>
+          ${NEW_KINDS.map(([k, label]) => `<label><input type="radio" name="new-kind" value="${k}"${k === kind ? ' checked' : ''}> ${label}</label>`).join('')}
+        </fieldset>
+        <div class="field">
+          <label for="f-new-parent">${vraag}</label>
+          ${opties ? `<select id="f-new-parent" required>${opties}</select>` : `<p class="muted" id="f-new-parent">${kind === 'objective' ? 'Er is nog geen thema. Voeg eerst een thema toe op het Bord.' : 'Er is nog geen doel. Voeg eerst een doel toe.'}</p>`}
+        </div>
+        <div class="modal-actions">
+          <span></span>
+          <div class="modal-actions__right">
+            <button class="btn btn--ghost" type="button" data-action="close-modal">Annuleren</button>
+            <button class="btn btn--primary" type="submit"${opties ? '' : ' disabled'}>Verder</button>
+          </div>
+        </div>
+      </form>`;
+  }
+
   function viewBulkResults(dataset, context) {
     const objective = ObeyaData.findObjective(dataset, context.objectiveId);
     if (!objective) return '<p>Doel niet gevonden.</p>';
@@ -2018,5 +2097,5 @@ const ObeyaModal = (function () {
       </section>`;
   }
 
-  return { render, bulkPreview, viewDisplaySettings, principleRowNew, elsewhereChip, formulationSignal, signalHtml };
+  return { render, bulkPreview, viewDisplaySettings, principleRowNew, elsewhereChip, formulationSignal, signalHtml, newItemContext };
 })();

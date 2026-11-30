@@ -354,6 +354,7 @@ const ObeyaToolbar = (function () {
       <div class="toolbar">
         <div class="toolbar__group" role="group" aria-label="Weergave en sessie">
           ${['board', 'list'].includes(state.getView ? state.getView() : 'board') ? renderZoomToggle(state.getZoomLevel()) : ''}
+          <button class="btn btn--small" data-action="new-item" title="Een doel, meetbaar resultaat, project of actie toevoegen; je kiest zelf waar het onder komt">+ Toevoegen</button>
           <button class="btn btn--ghost btn--small" data-action="open-review" title="Eén voor één langs wat nog geen oordeel, &quot;Klaar als&quot; of duidelijke eigenaar heeft, of te laat is">${state.getReview && state.getReview() ? 'Verder met beoordelen' : 'Beoordelingsronde'}</button>
           ${state.canUndo() ? `<button class="btn btn--ghost btn--small" data-action="undo" title="Ongedaan maken: ${H.escapeHtml(state.getUndoLabel())}. Werkt ook met Ctrl/Cmd+Z." aria-label="Ongedaan maken: ${H.escapeHtml(state.getUndoLabel())}">↶</button>` : ''}
           ${(() => { const aan = !!(state.isPresentationMode && state.isPresentationMode()); return `<button class="btn btn--small" data-action="toggle-presentation" aria-pressed="${aan}" title="${aan ? 'Terug naar de gewone weergave (ook met Escape)' : 'Vergrote weergave zonder bediening, voor een vergaderscherm'}">${aan ? 'Kamer-modus uit' : 'Kamer-modus'}</button>`; })()}

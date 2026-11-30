@@ -11,6 +11,10 @@ volgorde: 1
 - **Doel:** + Doel onder een thema, of in het detailscherm van het thema.
 - **Meetbaar resultaat, project of actie:** in het detailscherm van het doel (+ Meetbaar resultaat, + Project, + Actie). Een actie onder een project voeg je toe in het detailscherm van dat project.
 
+::: nieuw 2026-11-30
+**+ Toevoegen** in de knoppenbalk bovenaan werkt op elk tabblad. Kies wat je toevoegt (doel, meetbaar resultaat, project of actie) en waar het onder komt, en vul daarna het gewone formulier in. In de keten van [Samenhang](pagina:samenhang#toevoegen-in-de-keten) staan de knoppen ook op de plek zelf; daar is de plek al gekozen.
+:::
+
 ::: nieuw 2026-11-23
 **Meerdere meetbare resultaten tegelijk:** in het detailscherm van het doel, met **+ Meerdere tegelijk**. Typ of plak een lijst met één resultaat per regel; streepjes en nummers vooraan vallen weg, een komma blijft in de naam. Onder het tekstvak zie je hoeveel resultaten het worden. Een eigenaar en streefkwartaal kun je in één keer voor allemaal kiezen. Een naam die het doel al heeft, wordt overgeslagen. Vul daarna per resultaat het "Klaar als" in; zolang dat ontbreekt, staat het resultaat bij de gaten op de [Agenda](pagina:agenda). Eén keer ongedaan maken haalt de hele lijst weer weg.
 :::

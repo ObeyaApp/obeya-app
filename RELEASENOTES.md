@@ -4,6 +4,15 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.59.0 — 2026-11-30
+
+### Nieuw
+- **+ Toevoegen** in de knoppenbalk: kies wat je toevoegt (doel, meetbaar resultaat, project of actie) en waar het onder komt.
+- **Toevoegen in de keten** — in Samenhang → Keten staat aan het eind van elke rij een knop die de plek al meegeeft, ook in het Organogram.
+
+### Gewijzigd
+- **Organogram** — bij openklappen schuift de muur vanzelf naar de briefjes die eronder verschijnen.
+
 ## 0.58.0 — 2026-11-30
 
 ### Gewijzigd

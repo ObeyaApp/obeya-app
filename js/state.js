@@ -1816,6 +1816,14 @@ const ObeyaState = (function () {
     notify();
   }
 
+  // Eén briefje open zetten (niet wisselen), bijv. de ouder van een nieuw item.
+  function openCanvasNode(id) {
+    if (!id || canvas.opened.has(id)) return;
+    canvas.opened.add(id);
+    canvas.layoutWidth = null;
+    notify();
+  }
+
   function setCanvasOpen(ids) {
     canvas.opened = new Set(ids || []);
     canvas.layoutWidth = null;
@@ -1881,6 +1889,7 @@ const ObeyaState = (function () {
     setChainLayout,
     toggleCanvasOpen,
     setCanvasOpen,
+    openCanvasNode,
     consumeMindmapCenter,
     toggleCanvasExpand,
     toggleCanvasFold,

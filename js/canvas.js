@@ -271,6 +271,32 @@ const ObeyaCanvas = (function () {
     return `<button class="cv-expand" type="button" data-action="canvas-expand" data-id="${H.escapeHtml(id)}" aria-expanded="${open}" aria-label="${open ? 'Minder details' : 'Meer details'}" title="${open ? 'Minder details' : 'Meer details'}">${open ? '▾' : '▸'}</button>`;
   }
 
+  // Toevoegen op de plek zelf (30 november 2026): een knop aan het eind van
+  // een rij in de keten, die de context meegeeft (thema, doel, resultaat of
+  // project). data-canvas-open klapt in het organogram de ouder open, zodat
+  // het nieuwe item meteen te zien is. Niet op papier.
+  function addBtn(ctx, action, label, attrs, waar, openId) {
+    if (ctx.print) return '';
+    const data = Object.entries(attrs).map(([k, v]) => ` data-${k}="${H.escapeHtml(v)}"`).join('');
+    return `<button class="cv-add" type="button" data-action="${action}"${data}${openId ? ` data-canvas-open="${H.escapeHtml(openId)}"` : ''} aria-label="${H.escapeHtml(`${label} toevoegen aan ${waar}`)}">+ ${H.escapeHtml(label)}</button>`;
+  }
+
+  // Wat je onder een item in de keten kunt toevoegen.
+  function addButtonsFor(kind, entity, objective, ctx) {
+    if (ctx.print) return '';
+    if (kind === 'theme') return addBtn(ctx, 'new-objective', 'Doel', { 'theme-id': entity.id }, entity.name, entity.id);
+    if (kind === 'objective') {
+      return addBtn(ctx, 'new-measurableResult', 'Meetbaar resultaat', { 'objective-id': entity.id }, entity.title, entity.id)
+        + addBtn(ctx, 'new-project', 'Project', { 'objective-id': entity.id }, entity.title, entity.id);
+    }
+    if (kind === 'measurableResult') {
+      return addBtn(ctx, 'new-project', 'Project', { 'objective-id': objective.id, 'mr-id': entity.id }, entity.name, entity.id)
+        + addBtn(ctx, 'new-action', 'Actie', { 'objective-id': objective.id, 'mr-id': entity.id }, entity.name, entity.id);
+    }
+    if (kind === 'project') return addBtn(ctx, 'new-action', 'Actie', { 'objective-id': objective.id, 'project-id': entity.id }, entity.name, entity.id);
+    return '';
+  }
+
   // De laatste notitie bij een item, voor het detailniveau.
   function latestNote(objective, id) {
     const notes = (objective.notes || []).filter((n) => n.relatedItemId === id);
@@ -610,17 +636,17 @@ const ObeyaCanvas = (function () {
       return `
         <div class="kt-row" data-id="${H.escapeHtml(w.entity.id)}" data-kind="${w.type}">
           <div class="kt-cell kt-cell--project">${workCard(dataset, w, kctx)}</div>
-          <div class="kt-cell kt-cell--actions"${w.type === 'project' ? ` data-sort="actions" data-project-id="${H.escapeHtml(w.entity.id)}"` : ''}>${acties.map((a) => actionCard(w, a)).join('')}</div>
+          <div class="kt-cell kt-cell--actions"${w.type === 'project' ? ` data-sort="actions" data-project-id="${H.escapeHtml(w.entity.id)}"` : ''}>${acties.map((a) => actionCard(w, a)).join('')}${w.type === 'project' ? addButtonsFor('project', w.entity, w.objective, kctx) : ''}</div>
         </div>`;
     };
 
     // mrId: het resultaat van deze groep, '' = niet gekoppeld, 'elders' =
     // bijdrage aan een resultaat in een ander doel (daar kun je niets in
     // neerzetten; koppelen aan een resultaat elders gaat met verbinden).
-    const groep = (ankerHtml, rijen, leegTekst, o, mrId, extraClass) => `
+    const groep = (ankerHtml, rijen, leegTekst, o, mrId, extraClass, toevoegen) => `
       <div class="kt-mrgroup${mrId && mrId !== 'elders' ? '' : ' kt-mrgroup--fixed'}${extraClass ? ` ${extraClass}` : ''}"${mrId && mrId !== 'elders' ? ` data-id="${H.escapeHtml(mrId)}"` : ''}>
         <div class="kt-cell kt-cell--mr">${ankerHtml}</div>
-        <div class="kt-rows" data-sort="work" data-objective-id="${H.escapeHtml(o.id)}" data-mr-id="${H.escapeHtml(mrId)}">${rijen.length ? rijen.join('') : `<div class="kt-row kt-row--empty"><p class="kt-none">${leegTekst}</p></div>`}</div>
+        <div class="kt-rows" data-sort="work" data-objective-id="${H.escapeHtml(o.id)}" data-mr-id="${H.escapeHtml(mrId)}">${rijen.length ? rijen.join('') : `<div class="kt-row kt-row--empty"><p class="kt-none">${leegTekst}</p></div>`}${toevoegen ? `<div class="kt-add">${toevoegen}</div>` : ''}</div>
       </div>`;
 
     const doelen = theme.objectives.map((o) => {
@@ -646,7 +672,9 @@ const ObeyaCanvas = (function () {
       });
       o.measurableResults.forEach((m) => links.push({ from: m.id, to: o.id, kind: 'tree', h: true }));
 
-      const groepen = o.measurableResults.map((m) => groep(mrCard(dataset, o, m, kctx, theme), perMr.get(m.id).map(rij), 'Nog geen werk', o, m.id));
+      const groepen = o.measurableResults.map((m) => groep(mrCard(dataset, o, m, kctx, theme), perMr.get(m.id).map(rij), 'Nog geen werk', o, m.id, '', addButtonsFor('measurableResult', m, o, kctx)));
+      // Direct onder de resultaten: nog een resultaat toevoegen.
+      if (o.measurableResults.length && !ctx.print) groepen.push(`<div class="kt-add kt-add--mr">${addBtn(kctx, 'new-measurableResult', 'Meetbaar resultaat', { 'objective-id': o.id }, o.title)}</div>`);
       if (!o.measurableResults.length) {
         // Op het scherm meteen een knop om het gat te dichten; daarna sleep je
         // het werk naar het nieuwe resultaat.
@@ -686,7 +714,7 @@ const ObeyaCanvas = (function () {
             <span class="cv-theme__status">${H.statusPill(theme.status, { entityType: 'theme' })}${theme.owner ? ` ${H.ownerBadge(theme.owner)}` : ''}</span>
           </header>
         </div>
-        <div class="kt-doelen" data-sort="objectives" data-theme-id="${H.escapeHtml(theme.id)}">${doelen.length ? doelen.join('') : '<p class="muted">Nog geen doelen.</p>'}</div>
+        <div class="kt-doelen" data-sort="objectives" data-theme-id="${H.escapeHtml(theme.id)}">${doelen.length ? doelen.join('') : '<p class="muted">Nog geen doelen.</p>'}${ctx.print ? '' : `<div class="kt-add kt-add--doel">${addButtonsFor('theme', theme, null, kctx)}</div>`}</div>
       </section>`;
     return { html, links };
   }
@@ -824,10 +852,17 @@ const ObeyaCanvas = (function () {
   function renderOrg(dataset, themes, work, ctx) {
     const root = chainTree(dataset, themes, work);
     const tctx = { ...ctx, lens: 'chain' };
-    const item = (n) => `<div class="og-item og-item--${n.kind}">${treeCard(dataset, n, tctx)}${openToggle(n, ctx)}</div>`;
+    // Toevoegen: aan het eind van de kinderen als het briefje open is, en
+    // direct onder het briefje als er nog niets onder hangt.
+    const erbij = (n) => (n.kind === 'vision' ? '' : addButtonsFor(n.kind === 'work' ? (n.w && n.w.type) : n.kind, n.entity, n.objective, ctx));
+    const item = (n) => {
+      const knoppen = !n.children.length ? erbij(n) : '';
+      return `<div class="og-item og-item--${n.kind}">${treeCard(dataset, n, tctx)}${openToggle(n, ctx)}${knoppen ? `<div class="og-add">${knoppen}</div>` : ''}</div>`;
+    };
     const tak = (n) => {
       const open = n.kind === 'vision' || ctx.opened.has(n.id);
-      return `<div class="og-node">${item(n)}${open && n.children.length ? `<div class="og-children">${n.children.map(tak).join('')}</div>` : ''}</div>`;
+      const knoppen = open && n.children.length ? erbij(n) : '';
+      return `<div class="og-node">${item(n)}${open && n.children.length ? `<div class="og-children">${n.children.map(tak).join('')}${knoppen ? `<div class="og-node og-node--add"><div class="og-add">${knoppen}</div></div>` : ''}</div>` : ''}</div>`;
     };
     return stage(`<div class="og-tree">${tak(root)}</div>`, treeLinks(root, ctx, 'org'), ctx);
   }

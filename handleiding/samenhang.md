@@ -18,6 +18,16 @@ Bovenaan kies je het niveau (ook met de toetsen 1, 2 en 3):
 De filters gelden in **Strategisch** ook voor de meetbare resultaten in een doelkaart: kies je bijvoorbeeld alleen "Buiten koers", dan zie je alleen die resultaten. Onder in de kaart staat hoeveel resultaten verborgen zijn. Zoek je op de naam van een doel, dan blijven al zijn resultaten staan. Een doel blijft in beeld als iets eronder bij het filter past, bijvoorbeeld een project van de gekozen eigenaar.
 :::
 
+::: nieuw 2026-11-30
+# Toevoegen in de keten
+
+Aan het eind van elke rij in de keten staat een knop met een stippelrand: **+ Doel** onder de doelen van een thema, **+ Meetbaar resultaat** onder de resultaten van een doel, **+ Project** en **+ Actie** bij een resultaat, en **+ Actie** bij de acties van een project. Het formulier weet dan al waar het nieuwe item bij hoort: een project of actie bij een resultaat staat meteen aan dat resultaat gekoppeld.
+
+In het **Organogram** staan de knoppen onder een opengeklapt briefje, of direct onder een briefje waar nog niets onder hangt. Na het toevoegen blijft dat deel open, zodat je het nieuwe item ziet. Klap je een briefje open, dan schuift de muur vanzelf naar wat eronder verschijnt.
+
+In de kamermodus en op papier staan deze knoppen er niet. Toevoegen zonder vaste plek kan met **+ Toevoegen** bovenaan; zie [toevoegen](pagina:items#toevoegen).
+:::
+
 # Lezen
 
 - Een doorgetrokken lijn betekent "draagt bij aan".

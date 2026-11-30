@@ -537,6 +537,23 @@
     }, 50);
   }
 
+  // Organogram: na openklappen de nieuwe briefjes in beeld schuiven. Ze staan
+  // vaak net onder de rand, en het muiswiel zoomt in plaats van te schuiven.
+  function showOpenedChildren(id) {
+    requestAnimationFrame(() => {
+      const knop = root.querySelector(`.og-toggle[data-id="${CSS.escape(id)}"]`);
+      const vp = root.querySelector('.canvas-viewport');
+      const kinderen = knop && knop.closest('.og-node') && knop.closest('.og-node').querySelector(':scope > .og-children');
+      if (!kinderen || !vp) return;
+      const v = vp.getBoundingClientRect();
+      const k = kinderen.getBoundingClientRect();
+      const t = knop.getBoundingClientRect();
+      if (k.bottom > v.bottom) vp.scrollTop += Math.min(k.bottom - v.bottom + 24, t.top - v.top - 24);
+      if (k.left < v.left || k.right > v.right) vp.scrollLeft += (k.left + k.width / 2) - (v.left + v.width / 2);
+      knop.focus({ preventScroll: true });
+    });
+  }
+
   function openChipName() {
     const sel = ObeyaState.getSelection();
     return (sel && sel.context && sel.context.chip) || null;
@@ -1122,9 +1139,11 @@
         ObeyaState.select('theme', null, 'new', {});
         break;
       case 'new-objective':
+        ObeyaState.openCanvasNode(target.dataset.canvasOpen);
         ObeyaState.select('objective', null, 'new', { themeId: target.dataset.themeId });
         break;
       case 'new-measurableResult':
+        ObeyaState.openCanvasNode(target.dataset.canvasOpen);
         ObeyaState.select('measurableResult', null, 'new', { objectiveId: target.dataset.objectiveId });
         break;
       case 'bulk-measurableResults':
@@ -1363,10 +1382,17 @@
         newMeasurableResultForProject(target);
         break;
       case 'new-project':
-        ObeyaState.select('project', null, 'new', { objectiveId: target.dataset.objectiveId });
+        ObeyaState.openCanvasNode(target.dataset.canvasOpen);
+        ObeyaState.select('project', null, 'new', { objectiveId: target.dataset.objectiveId, measurableResultId: target.dataset.mrId || null });
         break;
       case 'new-action':
-        ObeyaState.select('action', null, 'new', { objectiveId: target.dataset.objectiveId, projectId: target.dataset.projectId || null });
+        ObeyaState.openCanvasNode(target.dataset.canvasOpen);
+        ObeyaState.select('action', null, 'new', { objectiveId: target.dataset.objectiveId, projectId: target.dataset.projectId || null, measurableResultId: target.dataset.mrId || null });
+        break;
+      // Toevoegen zonder plek: eerst kiezen wat en waaronder.
+      case 'new-item':
+        ObeyaState.select('newItem', null, 'edit', { kind: 'objective' });
+        { const keuze = document.querySelector('input[name="new-kind"]:checked'); if (keuze) keuze.focus(); }
         break;
       case 'edit':
         ObeyaState.select(target.dataset.type, target.dataset.id, 'edit', {});
@@ -1488,9 +1514,12 @@
       case 'canvas-focus':
         ObeyaState.toggleCanvasFocus(target.dataset.id);
         break;
-      case 'canvas-open':
-        ObeyaState.toggleCanvasOpen(target.dataset.id);
+      case 'canvas-open': {
+        const id = target.dataset.id;
+        ObeyaState.toggleCanvasOpen(id);
+        if (ObeyaState.getCanvasState().opened.includes(id)) showOpenedChildren(id);
         break;
+      }
       case 'canvas-open-all': {
         const mode = target.dataset.mode;
         ObeyaState.setCanvasOpen(mode === 'none' ? [] : ObeyaCanvas.openableIds(ObeyaState.getDataset(), ObeyaState.getFilters(), mode === 'themes'));
@@ -1779,6 +1808,12 @@
       ObeyaState.setShowAllChanges(e.target.checked);
       const vinkje = root.querySelector(`[data-show-all-changes="${waar}"]`);
       if (vinkje) vinkje.focus();
+      return;
+    }
+    if (e.target.matches('input[name="new-kind"]')) {
+      ObeyaState.updateSelectionContext({ kind: e.target.value });
+      const keuze = document.querySelector(`input[name="new-kind"][value="${e.target.value}"]`);
+      if (keuze) keuze.focus();
       return;
     }
     if (e.target.matches('[data-me-pick]')) {
@@ -2138,6 +2173,21 @@
       const objectiveId = noteForm.dataset.objectiveId;
       const relatedItemId = noteForm.dataset.relatedId;
       ObeyaState.mutate((ds) => ObeyaData.createNote(ds, objectiveId, { text, author, type, relatedItemId }));
+      return;
+    }
+
+    // + Toevoegen: met de gekozen soort en plek het gewone formulier openen.
+    const newItemForm = e.target.closest('[data-action="new-item-continue"]');
+    if (newItemForm) {
+      e.preventDefault();
+      const kind = (newItemForm.querySelector('input[name="new-kind"]:checked') || {}).value;
+      const plek = val('f-new-parent');
+      const context = ObeyaModal.newItemContext(ObeyaState.getDataset(), kind, plek);
+      if (!context) return;
+      ObeyaState.openCanvasNode(plek.slice(plek.indexOf(':') + 1));
+      ObeyaState.select(kind, null, 'new', context);
+      const veld = document.getElementById(kind === 'objective' ? 'f-title' : 'f-name') || document.getElementById('f-title');
+      if (veld) veld.focus();
       return;
     }
 

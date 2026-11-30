@@ -2521,3 +2521,25 @@ body.presentation-mode .status-legend .status-pill--quiet { font-size: 20px; }
 .modal--detail .type-badge--measurableResult { background: var(--type-measurableResult, var(--line-soft)); }
 .modal--detail .type-badge--project { background: var(--type-project, var(--line-soft)); }
 .modal--detail .type-badge--action { background: var(--type-action, var(--line-soft)); }
+
+/* Toevoegen op de plek zelf in de keten (30 november 2026): een rustige
+   knop met stippelrand aan het eind van een rij; in de kamermodus en op
+   papier niet. */
+.cv-add {
+  font: inherit; font-size: 12.5px; font-weight: 600;
+  color: var(--ink); background: transparent;
+  border: 1px dashed #6f807b; border-radius: 8px;
+  padding: 6px 10px; min-height: 32px; cursor: pointer;
+}
+.cv-add:hover, .cv-add:focus-visible { background: var(--panel); border-style: solid; }
+.kt-add { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 8px; }
+.kt-cell--actions > .cv-add { justify-self: start; }
+.og-add { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 6px; }
+.og-node--add { align-self: flex-start; }
+@media (pointer: coarse) { .cv-add { min-height: 44px; } }
+body.presentation-mode .cv-add, body.presentation-mode .kt-add, body.presentation-mode .og-add { display: none; }
+@media print { .cv-add, .kt-add, .og-add { display: none; } }
+.new-item__kind { border: 0; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.new-item__kind legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
+.new-item__kind label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.new-item__kind input[type="radio"] { width: auto; margin: 0; }
