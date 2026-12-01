@@ -924,7 +924,7 @@ const ObeyaData = (function () {
   };
   const DETAIL_LEVELS = ['head', 'standard', 'detail'];
   // Tabbladen die het team tijdelijk kan uitzetten (idee 83). Het Bord kan niet uit.
-  const HIDEABLE_VIEWS = ['canvas', 'list', 'matrix', 'execution', 'timeline', 'agenda', 'documents'];
+  const HIDEABLE_VIEWS = ['canvas', 'list', 'matrix', 'execution', 'timeline', 'agenda', 'teamplan', 'documents'];
   function cleanHiddenViews(lijst) {
     return Array.isArray(lijst) ? HIDEABLE_VIEWS.filter((v) => lijst.includes(v)) : null;
   }
@@ -2144,6 +2144,53 @@ const ObeyaData = (function () {
     return { themes, count };
   }
 
+  // Wat binnen het teamplan aandacht vraagt (tabblad Teamplan en de
+  // presentatie): buiten koers, te laat of aandacht nodig, rood eerst, met de
+  // laatste notitie bij het item als toelichting.
+  function teamPlanAttention(dataset, plan) {
+    const uit = [];
+    (plan || teamPlan(dataset)).themes.forEach(({ theme, objectives }) => objectives.forEach(({ objective, results, projects }) => {
+      [...results.map((x) => ['measurableResult', x]), ...projects.map((x) => ['project', x])].forEach(([type, item]) => {
+        const late = type === 'measurableResult' && isLate(item);
+        if (item.status !== 'red' && item.status !== 'amber' && !late) return;
+        const notities = (objective.notes || []).filter((n) => n.relatedItemId === item.id)
+          .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        uit.push({ theme, objective, type, item, late, reason: notities[0] ? notities[0].text : '' });
+      });
+    }));
+    const gewicht = (i) => (i.item.status === 'red' ? 0 : i.late ? 1 : 2);
+    return uit.sort((a, b) => gewicht(a) - gewicht(b));
+  }
+
+  // Gaten binnen het teamplan: wat erin staat maar geen eigenaar heeft, en
+  // een meetbaar resultaat waar nog geen enkel project aan bijdraagt.
+  function teamPlanGaps(dataset, plan) {
+    const leeg = (v) => !String(v || '').trim();
+    const projecten = allProjects(dataset);
+    const uit = [];
+    (plan || teamPlan(dataset)).themes.forEach(({ theme, objectives }) => objectives.forEach(({ objective, results, projects }) => {
+      results.forEach((item) => {
+        if (leeg(item.owner)) uit.push({ theme, objective, type: 'measurableResult', item, gap: 'geen eigenaar' });
+        if (!projecten.some((p) => (p.measurableResultIds || []).includes(item.id))) uit.push({ theme, objective, type: 'measurableResult', item, gap: 'nog geen project' });
+      });
+      projects.forEach((item) => {
+        if (leeg(item.owner)) uit.push({ theme, objective, type: 'project', item, gap: 'geen eigenaar' });
+      });
+    }));
+    return uit;
+  }
+
+  // Wat buiten het teamplan staat maar buiten koers is: de selectie mag een
+  // afwijking niet verstoppen.
+  function redOutsideTeamPlan(dataset) {
+    const uit = [];
+    (dataset.themes || []).forEach((theme) => theme.objectives.forEach((objective) => {
+      objective.measurableResults.forEach((item) => { if (!item.inTeamPlan && item.status === 'red') uit.push({ theme, objective, type: 'measurableResult', item }); });
+      objective.projects.forEach((item) => { if (!item.inTeamPlan && item.status === 'red') uit.push({ theme, objective, type: 'project', item }); });
+    }));
+    return uit;
+  }
+
   // De volgorde van de thema's (slepen op het Bord).
   function moveTheme(dataset, themeId, opts) {
     const theme = findTheme(dataset, themeId);
@@ -2870,6 +2917,9 @@ const ObeyaData = (function () {
     removeItemsOf,
     moveTheme,
     teamPlan,
+    teamPlanAttention,
+    teamPlanGaps,
+    redOutsideTeamPlan,
     moveObjective,
     moveMeasurableResult,
     moveProject,

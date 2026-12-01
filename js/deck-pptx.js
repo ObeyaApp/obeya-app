@@ -43,7 +43,7 @@ const ObeyaDeckPptx = (function () {
     s.background = { color: DONKER };
     s.addText('TEAMPLAN', { x: M, y: 2.2, w: 8, h: 0.5, fontSize: 18, color: 'B8C4D0', charSpacing: 6, fontFace: FONT });
     s.addText(meta.name || 'Obeya', { x: M, y: 2.7, w: W - 2 * M, h: 1.2, fontSize: 44, bold: true, color: 'FFFFFF', fontFace: 'Georgia' });
-    s.addText(`${plan.themes.length} thema's · ${plan.themes.reduce((t, x) => t + x.objectives.length, 0)} doelen · ${plan.count} deelproducten en projecten in het teamplan`, { x: M, y: 3.9, w: W - 2 * M, h: 0.5, fontSize: 18, color: 'DFE6EC', fontFace: FONT });
+    s.addText(`${plan.themes.length} thema's · ${plan.themes.reduce((t, x) => t + x.objectives.length, 0)} doelen · ${plan.count} meetbare resultaten en projecten in het teamplan`, { x: M, y: 3.9, w: W - 2 * M, h: 0.5, fontSize: 18, color: 'DFE6EC', fontFace: FONT });
     voet(s, dataset, n, true);
 
     // 2. Waarom
@@ -105,7 +105,7 @@ const ObeyaDeckPptx = (function () {
             { text: objective.owner || 'geen eigenaar', options: { fill: { color: 'EEF1F3' } } },
           ]);
           results.forEach((m) => rijen.push([
-            'Deelproduct',
+            'Meetbaar resultaat',
             `${m.name}${m.doneCriterion ? `\nKlaar als: ${m.doneCriterion}` : ''}`,
             `${P.statusText(m.status, 'measurableResult', dataset)}${ObeyaData.isLate(m) ? ' · ⏰ te laat' : ''}`,
             m.periodYear ? ObeyaData.formatPeriod(m.periodYear, m.periodQuarter) : (m.owner || ''),
@@ -114,7 +114,7 @@ const ObeyaDeckPptx = (function () {
           const meer = projects.length - D.PROJECTEN_PER_DOEL;
           if (meer > 0) rijen.push(['', `+ ${meer} project${meer === 1 ? '' : 'en'} in het teamplan`, '', '']);
         });
-        s.addTable(rijen, { x: M, y: 1.35, w: W - 2 * M, colW: [1.5, 6.6, 2.5, 1.53], fontSize: 13, fontFace: FONT, color: '111111', border: { type: 'solid', pt: 0.5, color: 'D5DBE0' }, valign: 'middle', autoPage: false });
+        s.addTable(rijen, { x: M, y: 1.35, w: W - 2 * M, colW: [1.9, 6.2, 2.5, 1.53], fontSize: 13, fontFace: FONT, color: '111111', border: { type: 'solid', pt: 0.5, color: 'D5DBE0' }, valign: 'middle', autoPage: false });
         voet(s, dataset, n);
       });
     });
@@ -126,7 +126,7 @@ const ObeyaDeckPptx = (function () {
     if (items.length) {
       s.addTable([
         ['Wat', 'Status', 'Eigenaar', 'Toelichting'].map((t) => ({ text: t, options: { bold: true, color: GRIJS, fill: { color: 'EEF1F3' } } })),
-        ...items.map((it) => [it.item.name, `${P.statusText(it.item.status, it.type, dataset)}${it.laat ? ' · ⏰ te laat' : ''}`, it.item.owner || '', it.reden || '']),
+        ...items.map((it) => [it.item.name, `${P.statusText(it.item.status, it.type, dataset)}${it.late ? ' · ⏰ te laat' : ''}`, it.item.owner || '', it.reason || '']),
       ], { x: M, y: 1.35, w: W - 2 * M, colW: [4.6, 2.8, 1.8, 2.93], fontSize: 13, fontFace: FONT, color: '111111', border: { type: 'solid', pt: 0.5, color: 'D5DBE0' }, autoPage: false });
     } else {
       s.addText('Niets in het teamplan staat op aandacht nodig, buiten koers of te laat.', { x: M, y: 1.5, w: W - 2 * M, h: 1, fontSize: 18, color: GRIJS, fontFace: FONT });

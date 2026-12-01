@@ -19,6 +19,7 @@ const ObeyaRouter = (function () {
     execution: 'uitvoering',
     timeline: 'tijdlijn',
     agenda: 'agenda',
+    teamplan: 'teamplan',
     documents: 'stukken',
     help: 'hulp',
   };

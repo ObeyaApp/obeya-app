@@ -164,10 +164,16 @@ button {
 
 .filter-bar {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
   margin-bottom: 6px;
 }
+
+/* Het open paneel neemt een eigen regel, tussen de knop Filters en het
+   zoekveld met de actieve filters. */
+.filter-bar > .filter-panel { flex: 1 0 100%; }
+.filter-bar__current { flex: 1 1 auto; }
 
 .filter-panel {
   display: flex;
@@ -1510,14 +1516,6 @@ body.presentation-mode .tabs { font-size: 15px; }
 .has-focus .cv-link { opacity: .12; }
 .has-focus .cv-link.is-chain { opacity: 1; stroke: var(--canal); stroke-width: 2.6; }
 
-.cv-vision {
-  position: relative; z-index: 1;
-  background: var(--canal); color: #fff;
-  border-radius: var(--radius); padding: 12px 18px; max-width: 900px;
-}
-.cv-vision__label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; opacity: .8; }
-.cv-vision p { margin: 2px 0 0; font-size: 15px; line-height: 1.45; }
-
 .cv-themes, .cv-groups, .cv-worklanes { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
 .cv-worklanes { margin-top: 70px; }
 .cv-theme, .cv-group { display: grid; gap: 10px; align-content: start; }
@@ -1588,7 +1586,6 @@ body.presentation-mode .cv-card { font-size: 14.5px; }
 body.presentation-mode .cv-mr__name, body.presentation-mode .cv-action__name { font-size: 14px; }
 body.presentation-mode .cv-theme { min-width: 320px; flex-basis: 320px; }
 body.presentation-mode .cv-lane { width: 320px; }
-body.presentation-mode .cv-vision p { font-size: 18px; }
 .canvas-viewport { cursor: grab; }
 .canvas-viewport.is-panning { cursor: grabbing; user-select: none; }
 .canvas-viewport .cv-card, .canvas-viewport .cv-theme__head { cursor: auto; }
@@ -1697,7 +1694,7 @@ body.presentation-mode .cv-vision p { font-size: 18px; }
 .slide__goal header { display: flex; align-items: baseline; justify-content: space-between; gap: 1em; border-bottom: 2px solid var(--theme-color, #234559); padding-bottom: .2em; }
 .slide__goal h3 { margin: 0; font-size: 1.6em; line-height: 1.2; }
 .slide__goal ul { list-style: none; margin: .3em 0 0; padding: 0; display: grid; gap: .25em; }
-.slide__item { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) auto; gap: 1em; align-items: baseline; font-size: 1.3em; }
+.slide__item { display: grid; grid-template-columns: 9em minmax(0, 1fr) auto; gap: 1em; align-items: baseline; font-size: 1.3em; }
 .slide__type { font-size: .8em; text-transform: uppercase; letter-spacing: .06em; color: #5a6672; }
 .slide__name small { display: block; color: #5a6672; font-size: .85em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .slide__meta { display: inline-flex; align-items: center; gap: .6em; white-space: nowrap; font-size: .95em; }
@@ -2543,3 +2540,47 @@ body.presentation-mode .cv-add, body.presentation-mode .kt-add, body.presentatio
 .new-item__kind legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
 .new-item__kind label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
 .new-item__kind input[type="radio"] { width: auto; margin: 0; }
+
+/* ---------- teamplan (tabblad) ---------- */
+
+.teamplan { max-width: 960px; margin: 0 auto; }
+.teamplan__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; margin-bottom: 16px; }
+.teamplan__title { margin: 0 0 4px; font-size: 22px; }
+.teamplan__head .muted { margin: 0; }
+.teamplan__export { display: flex; flex-wrap: wrap; gap: 8px; }
+.teamplan__empty { padding: 16px; border: 1px dashed var(--column-border); border-radius: var(--radius); }
+.teamplan__empty p { margin: 0 0 8px; }
+.teamplan__principles { margin: 16px 0; }
+.teamplan .modal-section__head h3, .teamplan__principles h3 { font-size: 18px; margin: 0 0 8px; color: var(--ink); }
+.teamplan__principles ul { margin: 0; padding-left: 20px; }
+.teamplan__principles li { margin-bottom: 4px; }
+.teamplan__theme { margin-top: 24px; }
+.teamplan__theme-title { display: flex; align-items: center; gap: 8px; font-size: 18px; margin: 0 0 8px; padding-bottom: 8px; border-bottom: 2px solid var(--line); }
+.teamplan__goal { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 12px; background: var(--panel); }
+.teamplan__goal-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.teamplan__goal-head h4 { margin: 0; font-size: 17px; }
+.teamplan__items { list-style: none; margin: 8px 0 0; padding: 0; }
+.teamplan__item { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line-soft); }
+.teamplan__type { font-size: 13px; color: var(--ink-soft); }
+.teamplan__name { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--ink); text-align: left; cursor: pointer; min-height: 24px; }
+.teamplan__name:hover { text-decoration: underline; color: var(--canal); }
+.teamplan__name:focus-visible { outline: 2px solid var(--canal); outline-offset: 2px; border-radius: 2px; }
+.teamplan__done, .teamplan__extra { margin: 2px 0 0; font-size: 14px; color: var(--ink-soft); }
+.teamplan__meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 10px; }
+.teamplan__owner { font-size: 14px; font-weight: 500; color: var(--ink); }
+.teamplan .timeline-item__text { font-size: 16px; font-weight: 600; }
+.teamplan__owner--none { font-weight: 400; font-style: italic; }
+.teamplan__late { font-size: 14px; color: var(--red); }
+@media (max-width: 640px) {
+  .teamplan .timeline-item { flex-direction: column; gap: 4px; }
+  .teamplan .timeline-item__date { flex: none; }
+  .teamplan .agenda-owner { margin-left: 0; }
+  .teamplan__item { grid-template-columns: minmax(0, 1fr); }
+  .teamplan__meta { justify-content: flex-start; }
+  .teamplan__name { min-height: 44px; }
+}
+@media (pointer: coarse) { .teamplan__name { min-height: 44px; } }
+body.presentation-mode .teamplan { max-width: 1200px; }
+body.presentation-mode .teamplan__goal-head h4, body.presentation-mode .teamplan__name { font-size: 20px; }
+body.presentation-mode .teamplan__done, body.presentation-mode .teamplan__extra, body.presentation-mode .teamplan__owner { font-size: 17px; }
+body.presentation-mode .teamplan__export { display: none; }

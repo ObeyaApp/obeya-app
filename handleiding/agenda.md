@@ -40,7 +40,7 @@ Nieuwe ingevingen en verzoeken komen eerst in de inbox, niet meteen op het bord.
 
 - **Vastleggen:** *Agenda → Inbox → + Nieuw*, of als issue met het label `inbox` in het data-repo (ook via GitHub op je telefoon). De teller in de hoofdbalk laat zien hoeveel er wachten.
 - **In het overleg** kies je per item:
-  - **Landen** op het bord, als doel, deelproduct, project of actie, met een eigenaar;
+  - **Landen** op het bord, als doel, meetbaar resultaat, project of actie, met een eigenaar;
   - **Samenvoegen** met iets dat er al staat, als notitie;
   - **Parkeren** tot een datum;
   - **Afwijzen**, met een reden.

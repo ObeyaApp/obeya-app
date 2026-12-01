@@ -36,7 +36,7 @@ const ObeyaModal = (function () {
       'f-owner': { tekst: `${EIGENAAR} Zorgt dat het doel gehaald wordt, ook als anderen het werk doen.` },
     },
     measurableResult: {
-      'f-name': { tekst: 'Het deelproduct, kort: iets wat je oplevert of afleest.', voorbeeld: 'Bijv. Aanvragen parkeervergunning online' },
+      'f-name': { tekst: 'Het meetbare resultaat, kort: iets wat je oplevert of afleest.', voorbeeld: 'Bijv. Aanvragen parkeervergunning online' },
       'f-done-criterion': { tekst: 'Met een getal of een ja/nee-toets, zo concreet dat iemand die er niet bij was kan zien of het klaar is. Noem de nulmeting als die er is.', voorbeeld: 'Bijv. Inwoners vragen de parkeervergunning online aan, zonder papier' },
       'f-period-year': { tekst: 'In welk jaar moet het af zijn?', alleenNieuw: true },
       'f-period-quarter': { tekst: 'Eén kwartaal. Past het er niet in, splits het resultaat dan op.' },
@@ -1753,7 +1753,7 @@ const ObeyaModal = (function () {
         </div>
         <fieldset class="print-form__group">
           <legend>Teamplan als presentatie</legend>
-          <p class="field-hint">Dia's in breedbeeld met alles wat in het teamplan staat: titel, waarom, richting, per thema de doelen met hun deelproducten en projecten, en wat aandacht vraagt. Kies in het afdrukvenster <strong>Opslaan als PDF</strong>.</p>
+          <p class="field-hint">Dia's in breedbeeld met alles wat in het teamplan staat: titel, waarom, richting, per thema de doelen met hun meetbare resultaten en projecten, en wat aandacht vraagt. Kies in het afdrukvenster <strong>Opslaan als PDF</strong>.</p>
           <span class="print-form__presets">
             <button class="btn btn--small" type="button" data-action="print-deck">Presentatie maken (PDF)</button>
             <button class="btn btn--ghost btn--small" type="button" data-action="download-deck-pptx">PowerPoint downloaden</button>

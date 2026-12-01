@@ -38,7 +38,7 @@ const ObeyaDeck = (function () {
       <div class="slide__title-block">
         <p class="slide__kicker">Teamplan</p>
         <h1 class="slide__title">${esc(meta.name || 'Obeya')}</h1>
-        <p class="slide__sub">${plan.themes.length} thema's · ${plan.themes.reduce((n, t) => n + t.objectives.length, 0)} doelen · ${plan.count} deelproducten en projecten in het teamplan</p>
+        <p class="slide__sub">${plan.themes.length} thema's · ${plan.themes.reduce((n, t) => n + t.objectives.length, 0)} doelen · ${plan.count} meetbare resultaten en projecten in het teamplan</p>
       </div>`;
   }
 
@@ -89,27 +89,16 @@ const ObeyaDeck = (function () {
       <article class="slide__goal">
         <header><h3>${esc(objective.title)}</h3><span class="slide__meta">${P.statusMark(objective.status, 'objective', dataset)}${objective.owner ? `<span>${esc(objective.owner)}</span>` : '<span class="slide__noowner">geen eigenaar</span>'}</span></header>
         <ul>
-          ${results.map((m) => `<li class="slide__item"><span class="slide__type">Deelproduct</span><span class="slide__name">${esc(m.name)}${m.doneCriterion ? `<small>Klaar als: ${esc(m.doneCriterion)}</small>` : ''}</span><span class="slide__meta">${P.statusMark(m.status, 'measurableResult', dataset)}${m.periodYear ? `<span>${esc(ObeyaData.formatPeriod(m.periodYear, m.periodQuarter))}</span>` : ''}${ObeyaData.isLate(m) ? '<strong class="slide__late">⏰ te laat</strong>' : ''}</span></li>`).join('')}
+          ${results.map((m) => `<li class="slide__item"><span class="slide__type">Meetbaar resultaat</span><span class="slide__name">${esc(m.name)}${m.doneCriterion ? `<small>Klaar als: ${esc(m.doneCriterion)}</small>` : ''}</span><span class="slide__meta">${P.statusMark(m.status, 'measurableResult', dataset)}${m.periodYear ? `<span>${esc(ObeyaData.formatPeriod(m.periodYear, m.periodQuarter))}</span>` : ''}${ObeyaData.isLate(m) ? '<strong class="slide__late">⏰ te laat</strong>' : ''}</span></li>`).join('')}
           ${zichtbaar.map((p) => `<li class="slide__item"><span class="slide__type">Project</span><span class="slide__name">${esc(p.name)}</span><span class="slide__meta">${P.statusMark(p.status, 'project', dataset)}${p.owner ? `<span>${esc(p.owner)}</span>` : ''}</span></li>`).join('')}
           ${projects.length > zichtbaar.length ? `<li class="slide__item slide__more"><span></span><span>+ ${projects.length - zichtbaar.length} project${projects.length - zichtbaar.length === 1 ? '' : 'en'} in het teamplan</span><span></span></li>` : ''}
         </ul>
       </article>`;
   }
 
-  // Wat aandacht vraagt: amber, rood of te laat, binnen het teamplan, met de
-  // laatste notitie bij het item als toelichting.
+  // Wat aandacht vraagt: dezelfde selectie als het tabblad Teamplan.
   function aandachtItems(dataset, plan) {
-    const uit = [];
-    plan.themes.forEach(({ theme, objectives }) => objectives.forEach(({ objective, results, projects }) => {
-      [...results.map((x) => ['measurableResult', x]), ...projects.map((x) => ['project', x])].forEach(([type, x]) => {
-        const laat = type === 'measurableResult' && ObeyaData.isLate(x);
-        if (x.status !== 'red' && x.status !== 'amber' && !laat) return;
-        const notities = (objective.notes || []).filter((n) => n.relatedItemId === x.id).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-        uit.push({ theme, type, item: x, laat, reden: notities[0] ? notities[0].text : '' });
-      });
-    }));
-    const gewicht = (i) => (i.item.status === 'red' ? 0 : i.laat ? 1 : 2);
-    return uit.sort((a, b) => gewicht(a) - gewicht(b));
+    return ObeyaData.teamPlanAttention(dataset, plan);
   }
 
   function aandachtDia(dataset, items) {
@@ -121,9 +110,9 @@ const ObeyaDeck = (function () {
         <tbody>${items.map((i) => `
           <tr>
             <td><span class="slide__swatch" style="background:${esc(ObeyaData.themeColor(i.theme))}" aria-hidden="true"></span>${esc(i.item.name)}</td>
-            <td>${P.statusMark(i.item.status, i.type, dataset)}${i.laat ? ' <strong class="slide__late">⏰ te laat</strong>' : ''}</td>
+            <td>${P.statusMark(i.item.status, i.type, dataset)}${i.late ? ' <strong class="slide__late">⏰ te laat</strong>' : ''}</td>
             <td>${esc(i.item.owner || '')}</td>
-            <td>${esc(i.reden)}</td>
+            <td>${esc(i.reason)}</td>
           </tr>`).join('')}</tbody>
       </table>` : '<p class="slide__empty">Niets in het teamplan staat op aandacht nodig, buiten koers of te laat.</p>'}`;
   }

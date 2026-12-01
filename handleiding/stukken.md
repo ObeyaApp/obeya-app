@@ -1,7 +1,7 @@
 ---
 titel: Stukken
 groep: Weergaven
-volgorde: 8
+volgorde: 9
 weergave: documents
 ---
 **Waarom:** adviezen en voorbereidingen horen bij het gesprek aan het bord, niet in losse mails. Zie [Waarom een Obeya?](pagina:obeya-methode#waarom-een-obeya).

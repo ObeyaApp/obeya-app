@@ -167,6 +167,8 @@
         ObeyaState.isFilterPanelOpen())}
       <main class="board-main">${view === 'canvas'
         ? ObeyaCanvas.render(dataset, filters, ObeyaState.getCanvasState())
+        : view === 'teamplan'
+          ? ObeyaTeamPlanView.render(dataset)
         : view === 'documents'
           ? ObeyaDocsView.render(ObeyaState.getDocuments(), ObeyaState.getOpenDocument())
         : view === 'help'
@@ -212,6 +214,8 @@
       }
     }
 
+    toonActieveTab(root);
+
     // De lijnen van het canvas kunnen pas getekend worden als de kaarten er
     // staan en hun maat hebben; daarna pas de scrollpositie terugzetten, want
     // die hangt af van de maat die drawConnections het canvas geeft.
@@ -238,6 +242,22 @@
     // Slepen op het Bord (doelen en thema's).
     if (view === 'board') ObeyaWall.attachBoard(root, wallApi);
     restoreScroll(scrollInfo);
+  }
+
+  // Op een smal scherm schuift de tabbalk; het open tabblad moet in beeld zijn.
+  // Alleen horizontaal in de balk zelf, zodat de pagina niet verspringt.
+  function toonActieveTab(root) {
+    // Na de opmaak: de balk krijgt pas dan zijn definitieve breedte.
+    requestAnimationFrame(() => schuifNaarActieveTab(root));
+  }
+
+  function schuifNaarActieveTab(root) {
+    const tab = root.querySelector('.tabs .tab--active');
+    const balk = tab && tab.parentElement;
+    if (!balk || balk.scrollWidth <= balk.clientWidth) return;
+    const t = tab.getBoundingClientRect();
+    const b = balk.getBoundingClientRect();
+    if (t.left < b.left || t.right > b.right) balk.scrollLeft += t.left - b.left - (b.width - t.width) / 2;
   }
 
   // Wat de muur (js/wall.js) mag doen: muteren via de state (dus met
@@ -298,7 +318,7 @@
   root.addEventListener('pointerdown', (e) => {
     const viewport = e.target.closest('.canvas-viewport');
     if (!viewport || e.button !== 0) return;
-    if (e.target.closest('.cv-card, .cv-theme__head, .cv-group__head, .cv-lane__head, .cv-vision, button, a, select, input')) return;
+    if (e.target.closest('.cv-card, .cv-theme__head, .cv-group__head, .cv-lane__head, button, a, select, input')) return;
     pan = { viewport, x: e.clientX, y: e.clientY, left: viewport.scrollLeft, top: viewport.scrollTop, id: e.pointerId };
     viewport.setPointerCapture(e.pointerId);
     viewport.classList.add('is-panning');

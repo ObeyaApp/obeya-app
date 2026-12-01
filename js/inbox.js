@@ -83,7 +83,7 @@ const ObeyaInbox = (function () {
     return `Geparkeerd tot: ${date}${reason ? ` — ${String(reason).trim()}` : ''}\n\n${zonder}`.trim();
   }
 
-  const SOORT = { objective: 'doel', measurableResult: 'deelproduct', project: 'project', action: 'actie' };
+  const SOORT = { objective: 'doel', measurableResult: 'meetbaar resultaat', project: 'project', action: 'actie' };
 
   function decisionComment(d) {
     if (d.kind === 'land') return `Geland op het bord als ${SOORT[d.type] || d.type} "${d.name}" onder "${d.where}", eigenaar ${d.owner}.`;

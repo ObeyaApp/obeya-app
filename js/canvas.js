@@ -462,9 +462,8 @@ const ObeyaCanvas = (function () {
   function renderStrategic(dataset, filters, ctx) {
     const themes = H.visibleThemes(dataset, filters);
     const visible = new Set(themes.map((t) => t.id));
-    const vision = dataset.meta && dataset.meta.vision;
+    // De visie staat al in de balk onder de kop; hier niet nog een keer.
     const content = `
-      ${vision ? `<div class="cv-vision"><span class="cv-vision__label">Visie</span><p>${H.escapeHtml(vision)}</p></div>` : ''}
       <div class="cv-themes">
         ${themes.map((t) => `
           <section class="cv-theme" style="--theme-color:${H.escapeHtml(ObeyaData.themeColor(t))}" aria-label="Thema ${H.escapeHtml(t.name)}">

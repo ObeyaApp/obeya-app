@@ -49,7 +49,7 @@ const ObeyaState = (function () {
     principle: '', // '' = alle; een principe-id; of NO_PRINCIPLE voor werk zonder principe
   };
 
-  let view = 'board'; // 'board' | 'canvas' | 'list' | 'matrix' | 'execution' | 'timeline' | 'agenda' | 'documents' | 'help'
+  let view = 'board'; // 'board' | 'canvas' | 'list' | 'matrix' | 'execution' | 'timeline' | 'agenda' | 'teamplan' | 'documents' | 'help'
   // Bepaalt wat een eerste klik op een filterchip doet: 'exclude' (standaard,
   // huidig gedrag) start van "alles" en haalt het aangeklikte item weg;
   // 'include' start van "niets" en toont dan alleen wat je aanklikt (isoleren

@@ -18,7 +18,7 @@ const ObeyaInboxView = (function () {
   const SOORTEN = [
     ['project', 'Project'],
     ['action', 'Actie'],
-    ['measurableResult', 'Deelproduct'],
+    ['measurableResult', 'Meetbaar resultaat'],
     ['objective', 'Doel'],
   ];
 
@@ -162,7 +162,7 @@ const ObeyaInboxView = (function () {
       const regels = [];
       t.objectives.forEach((o) => {
         regels.push(opt(o.id, `Doel: ${o.title}`));
-        o.measurableResults.forEach((m) => regels.push(opt(m.id, `\u00a0\u00a0\u00a0Deelproduct: ${m.name}`)));
+        o.measurableResults.forEach((m) => regels.push(opt(m.id, `\u00a0\u00a0\u00a0Meetbaar resultaat: ${m.name}`)));
         o.projects.forEach((p) => regels.push(opt(p.id, `\u00a0\u00a0\u00a0Project: ${p.name}`)));
       });
       return regels.length ? `<optgroup label="${esc(t.name)}">${regels.join('')}</optgroup>` : '';

@@ -100,6 +100,8 @@ const ObeyaToolbar = (function () {
     // De Agenda toont altijd alle bespreekpunten: wat gemarkeerd is plus alles
     // wat nog gekoppeld moet worden.
     if (view === 'agenda') return new Set();
+    // Het teamplan is het hele plan, zoals het team het koos.
+    if (view === 'teamplan') return new Set();
     // Stukken zijn tekst, geen bord-items: filters doen daar niets.
     if (view === 'documents' || view === 'help') return new Set();
     return new Set(ALLE_FILTERS);
@@ -139,6 +141,9 @@ const ObeyaToolbar = (function () {
   // dat standaard dicht is, zodat het bord hoog op het scherm begint (idee 55).
   // Het paneel staat altijd in de HTML (hidden als het dicht is), zodat de
   // focus na een klik op een chip terugkomt op dezelfde chip.
+  // Volgorde: de knop Filters, het paneel dat eronder openklapt, en daaronder
+  // (direct boven de inhoud) het zoekveld en wat er nu gefilterd is. Met het
+  // paneel dicht staat alles op één regel.
   function renderFilterBar(dataset, filters, hasActive, chipMode, available, panelOpen) {
     const toon = new Set(available || ALLE_FILTERS);
     if (!ObeyaData.getPrinciples(dataset).length) toon.delete('principle');
@@ -153,17 +158,11 @@ const ObeyaToolbar = (function () {
     const heeftPaneel = heeftChips || overige;
     return `
       <div class="filter-bar">
-        <div class="filter-bar__row">
-          ${heeftPaneel ? `<button class="btn btn--ghost btn--small filter-toggle" id="filter-toggle" data-action="toggle-filter-panel" aria-expanded="${panelOpen ? 'true' : 'false'}" aria-controls="filter-panel">Filters${aantal ? ` (${aantal})` : ''} ${panelOpen ? '▴' : '▾'}</button>` : ''}
-          ${toon.has('search') ? `<input type="search" id="filter-search" placeholder="Zoeken..." value="${H.escapeHtml(filters.search)}" aria-label="Zoeken in de Obeya">` : ''}
-          ${actief.length ? `<div class="filter-active" role="group" aria-label="Actieve filters">
-            ${actief.map(([key, label]) => `<span class="filter-active__chip">${H.escapeHtml(label)}<button class="filter-active__remove" data-action="clear-filter" data-filter-key="${key}" aria-label="Filter ${H.escapeHtml(label)} weghalen" title="Weghalen">×</button></span>`).join('')}
-          </div>` : ''}
-          ${hasActive ? '<button class="btn btn--ghost btn--small" data-action="clear-filters">Filters wissen</button>' : ''}
-        </div>
+        ${heeftPaneel ? `<button class="btn btn--ghost btn--small filter-toggle" id="filter-toggle" data-action="toggle-filter-panel" aria-expanded="${panelOpen ? 'true' : 'false'}" aria-controls="filter-panel">Filters${aantal ? ` (${aantal})` : ''} ${panelOpen ? '▴' : '▾'}</button>` : ''}
         ${heeftPaneel ? `<div class="filter-panel" id="filter-panel" ${panelOpen ? '' : 'hidden'}>
-          ${heeftChips ? `<div class="filter-bar__row">${renderChipModeToggle(chipMode)}</div>` : ''}
+          ${heeftChips && !toon.has('themes') ? `<div class="filter-bar__row">${renderChipModeToggle(chipMode)}</div>` : ''}
           ${toon.has('themes') ? `<div class="filter-bar__row">
+            ${heeftChips ? renderChipModeToggle(chipMode) : ''}
             <div class="filter-group" role="group" aria-label="Filter op thema">
               ${dataset.themes.map((t) => `
                 <button class="chip filter-chip ${filters.themeIds === null || filters.themeIds.has(t.id) ? 'chip--on' : ''}" id="filter-theme-${H.escapeHtml(t.id)}" data-filter-theme="${t.id}" title="${chipHint}: ${H.escapeHtml(t.name)}">
@@ -201,6 +200,13 @@ const ObeyaToolbar = (function () {
             </label>` : ''}
           </div>` : ''}
         </div>` : ''}
+        <div class="filter-bar__row filter-bar__current">
+          ${toon.has('search') ? `<input type="search" id="filter-search" placeholder="Zoeken..." value="${H.escapeHtml(filters.search)}" aria-label="Zoeken in de Obeya">` : ''}
+          ${actief.length ? `<div class="filter-active" role="group" aria-label="Actieve filters">
+            ${actief.map(([key, label]) => `<span class="filter-active__chip">${H.escapeHtml(label)}<button class="filter-active__remove" data-action="clear-filter" data-filter-key="${key}" aria-label="Filter ${H.escapeHtml(label)} weghalen" title="Weghalen">×</button></span>`).join('')}
+          </div>` : ''}
+          ${hasActive ? '<button class="btn btn--ghost btn--small" data-action="clear-filters">Filters wissen</button>' : ''}
+        </div>
       </div>`;
   }
 

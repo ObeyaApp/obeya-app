@@ -4,6 +4,16 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.60.0 — 2026-12-01
+
+### Nieuw
+- **Tabblad Teamplan** — het teamplan als pagina: wat aandacht vraagt bovenaan, per thema de doelen met hun meetbare resultaten en projecten uit het plan, en de knoppen voor de presentatie als PDF of PowerPoint.
+
+### Gewijzigd
+- **Eén naam: meetbaar resultaat** — de inbox, de presentatie en de muurvellen zeggen nu ook "meetbaar resultaat" in plaats van "deelproduct".
+- **Filters** — het zoekveld en de actieve filters staan onder het filterpaneel, direct boven de inhoud.
+- **Samenhang → Strategisch** toont de visie niet meer apart; die staat al in de balk bovenaan.
+
 ## 0.59.1 — 2026-11-30
 
 ### Opgelost

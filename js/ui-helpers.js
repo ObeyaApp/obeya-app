@@ -491,6 +491,7 @@ const ObeyaUI = (function () {
     ['execution', 'Uitvoering'],
     ['timeline', 'Tijdlijn'],
     ['agenda', 'Agenda'],
+    ['teamplan', 'Teamplan'],
     ['documents', 'Stukken'],
   ];
 

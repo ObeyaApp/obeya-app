@@ -42,4 +42,8 @@ De status staat op papier als symbool en tekst. De kleur van een thema stel je i
 
 # Teamplan als presentatie
 
-Het teamplan als dia's in breedbeeld: als PDF, of als PowerPoint die je zelf nog kunt aanpassen. Alleen wat het vinkje **In teamplan** heeft komt erin: de visie en principes, de thema's met hun doelen en deelproducten, en wat aandacht vraagt.
+Het teamplan als dia's in breedbeeld: als PDF, of als PowerPoint die je zelf nog kunt aanpassen. Alleen wat het vinkje **In teamplan** heeft komt erin: de visie en principes, de thema's met hun doelen, meetbare resultaten en projecten, en wat aandacht vraagt.
+
+::: nieuw 2026-12-01
+Het plan zelf bekijk je op het tabblad [Teamplan](pagina:teamplan); daar staan dezelfde knoppen voor de PDF en de PowerPoint.
+:::

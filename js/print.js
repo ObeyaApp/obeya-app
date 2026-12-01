@@ -220,7 +220,7 @@ const ObeyaPrint = (function () {
     const delen = [];
     const mr = o.measurableResults.length;
     const laat = o.measurableResults.filter((m) => ObeyaData.isLate(m)).length;
-    delen.push(mr ? `${mr} deelproduct${mr === 1 ? '' : 'en'}` : 'nog geen deelproduct');
+    delen.push(mr ? `${mr} ${mr === 1 ? 'meetbaar resultaat' : 'meetbare resultaten'}` : 'nog geen meetbaar resultaat');
     if (laat) delen.push(`<strong class="pw-late">⏰ ${laat} te laat</strong>`);
     delen.push(`${o.projects.length} project${o.projects.length === 1 ? '' : 'en'}`);
     return delen.join(' · ');
