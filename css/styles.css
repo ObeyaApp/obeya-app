@@ -4,8 +4,68 @@
    alone. */
 
 :root {
+  /* ---- Tokens (redesign stap 1, docs/redesign-advies.md) ----
+     Eén set schalen voor de hele app, met voorvoegsel zodat ze later op NL
+     Design System-tokens zijn te mappen. De oude namen hieronder verwijzen
+     ernaar, zodat bestaande regels blijven werken tot ze zijn omgezet. */
+
+  /* typografie: één schreefloze familie, gewichten 400 en 600 */
+  --obeya-font: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --obeya-font-size-xs: 0.75rem;   /* 12: meta, labels */
+  --obeya-font-size-sm: 0.875rem;  /* 14: standaard UI */
+  --obeya-font-size-md: 1rem;      /* 16: kaarttitel, lopende tekst */
+  --obeya-font-size-lg: 1.25rem;   /* 20: kolom- en sectiekop */
+  --obeya-font-size-xl: 1.5rem;    /* 24: venstertitel */
+  --obeya-font-size-2xl: 2rem;     /* 32: paginatitel */
+  --obeya-line-height: 1.45;
+  --obeya-line-height-tight: 1.25;
+  --obeya-weight-regular: 400;
+  --obeya-weight-strong: 600;
+
+  /* ruimte: basis 4 */
+  --obeya-space-1: 0.25rem;  /* 4 */
+  --obeya-space-2: 0.5rem;   /* 8 */
+  --obeya-space-3: 0.75rem;  /* 12 */
+  --obeya-space-4: 1rem;     /* 16 */
+  --obeya-space-5: 1.5rem;   /* 24 */
+  --obeya-space-6: 2rem;     /* 32 */
+  --obeya-space-7: 3rem;     /* 48 */
+
+  /* radius */
+  --obeya-radius-sm: 4px;   /* badge, label */
+  --obeya-radius-md: 8px;   /* knop, veld, kaart */
+  --obeya-radius-lg: 12px;  /* venster */
+  --obeya-radius-pill: 999px;
+
+  /* neutraal */
+  --obeya-n-0: #ffffff;
+  --obeya-n-50: #f6f8f8;    /* pagina */
+  --obeya-n-100: #eef1f1;   /* vlak, hover */
+  --obeya-n-200: #dfe4e4;   /* lijn */
+  --obeya-n-300: #c5cdce;   /* veldrand (decoratief) */
+  --obeya-field-border: #7d8a90; /* veldrand die als bediening telt: ≥ 3:1 */
+
+  /* tekst en merk */
+  --obeya-ink: #1c2b33;
+  --obeya-ink-muted: #5b6b73;    /* 5,6:1 op wit; ook voor meta */
+  --obeya-brand: #234559;
+  --obeya-brand-hover: #16303f;
+  --obeya-focus: #2b6ca3;
+
+  /* status: tekst / vlak (symbool en woord staan altijd bij de kleur) */
+  --obeya-status-green: #2f7a4d;   --obeya-status-green-bg: #e4f3e9;
+  --obeya-status-amber: #8a5a0f;   --obeya-status-amber-bg: #fbf1dc;
+  --obeya-status-red: #a23f30;     --obeya-status-red-bg: #fbe8e4;
+  --obeya-status-grey: #5b6b73;    --obeya-status-grey-bg: #eceff0;
+  --obeya-status-blue: #2b6ca3;    --obeya-status-blue-bg: #e2eef7;
+
+  /* schaduw: alleen voor wat zweeft */
+  --obeya-shadow-1: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.10);
+  --obeya-shadow-3: 0 12px 32px rgba(16, 24, 40, 0.18);
+
+  /* ---- Oude namen, nu als verwijzing ---- */
   --bg: #f1f4f3;
-  --panel: #ffffff;
+  --panel: var(--obeya-n-0);
   --panel-soft: #eef1f0;
   /* Distinct from --bg (deliberately, not just a shade off) so a theme
      column reads as its own tray rather than blending into the page —
@@ -14,26 +74,28 @@
      inset on white panels elsewhere. */
   --column-bg: #d7e2dc;
   --column-border: #a9bcb5;
-  --ink: #1c2b33;
-  --ink-soft: #5b6b73;
-  --ink-faint: #8a969c;
+  --ink: var(--obeya-ink);
+  --ink-soft: var(--obeya-ink-muted);
+  /* Was #8a969c (3,0:1): te zwak voor tekst. Nu gelijk aan ink-muted. */
+  --ink-faint: var(--obeya-ink-muted);
   --line: #dbe2e0;
   --line-soft: #e9edec;
 
-  --canal: #234559;
-  --canal-deep: #16303f;
+  --canal: var(--obeya-brand);
+  --canal-deep: var(--obeya-brand-hover);
   --amber-accent: #d9a441;
 
-  --green: #2f7a4d;
-  --green-bg: #e4f3e9;
-  --amber: #a9711a;
+  --green: var(--obeya-status-green);
+  --green-bg: var(--obeya-status-green-bg);
+  /* Was #a9711a: te licht als tekst op het ambervlak. */
+  --amber: var(--obeya-status-amber);
   --amber-bg: #faf0dc;
-  --red: #a23f30;
-  --red-bg: #fbe8e4;
-  --grey: #5b6b73;
-  --grey-bg: #eceff0;
-  --blue: #2b6ca3;
-  --blue-bg: #e2eef7;
+  --red: var(--obeya-status-red);
+  --red-bg: var(--obeya-status-red-bg);
+  --grey: var(--obeya-status-grey);
+  --grey-bg: var(--obeya-status-grey-bg);
+  --blue: var(--obeya-status-blue);
+  --blue-bg: var(--obeya-status-blue-bg);
 
   --radius-sm: 6px;
   --radius: 10px;
@@ -41,7 +103,7 @@
   --shadow: 0 1px 2px rgba(20, 30, 35, 0.07), 0 6px 18px rgba(20, 30, 35, 0.06);
   --shadow-modal: 0 24px 60px rgba(10, 20, 25, 0.3);
 
-  --font: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font: var(--obeya-font);
 }
 
 * {
@@ -888,6 +950,8 @@ table.matrix th { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); p
 
 .mcell--zero { background: var(--line-soft) !important; color: var(--ink-faint); }
 .mcell--diag { background: var(--canal-deep) !important; color: #fff; }
+/* Op een donker vak een licht cijfer (contrast). */
+.mcell--dark { color: #fff; }
 
 /* ---------- modal ---------- */
 

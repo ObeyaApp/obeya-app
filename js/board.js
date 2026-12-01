@@ -205,7 +205,7 @@ const ObeyaBoard = (function () {
                   const n = overlap(row.id, col.id);
                   const alpha = n === 0 ? 0 : 0.2 + 0.8 * (n / max);
                   const interactive = n ? `data-action="filter-theme-pair" data-theme-a="${row.id}" data-theme-b="${col.id}" tabindex="0" role="button"` : '';
-                  return `<td><div class="mcell ${n === 0 ? 'mcell--zero' : ''}" style="${n ? `--mcell-alpha:${alpha}` : ''}" ${interactive} title="${n} gedeelde doelen tussen ${H.escapeHtml(row.name)} en ${H.escapeHtml(col.name)}${n ? ' — klik om te filteren' : ''}">${n || ''}</div></td>`;
+                  return `<td><div class="mcell ${n === 0 ? 'mcell--zero' : ''}${alpha > 0.55 ? ' mcell--dark' : ''}" style="${n ? `--mcell-alpha:${alpha}` : ''}" ${interactive} title="${n} gedeelde doelen tussen ${H.escapeHtml(row.name)} en ${H.escapeHtml(col.name)}${n ? ' — klik om te filteren' : ''}">${n || ''}</div></td>`;
                 }).join('')}
               </tr>`).join('')}
           </tbody>
@@ -244,7 +244,7 @@ const ObeyaBoard = (function () {
                   const n = perThemeCounts[i][owner] || 0;
                   const alpha = n === 0 ? 0 : 0.2 + 0.8 * (n / max);
                   const interactive = n ? `data-action="filter-owner-theme" data-owner="${H.escapeHtml(owner)}" data-theme-id="${t.id}" tabindex="0" role="button"` : '';
-                  return `<td><div class="mcell ${n === 0 ? 'mcell--zero' : ''}" style="${n ? `--mcell-alpha:${alpha}` : ''}" ${interactive} title="${n} item${n === 1 ? '' : 's'} van ${H.escapeHtml(owner)} bij ${H.escapeHtml(t.name)}${n ? ' — klik om te filteren' : ''}">${n || ''}</div></td>`;
+                  return `<td><div class="mcell ${n === 0 ? 'mcell--zero' : ''}${alpha > 0.55 ? ' mcell--dark' : ''}" style="${n ? `--mcell-alpha:${alpha}` : ''}" ${interactive} title="${n} item${n === 1 ? '' : 's'} van ${H.escapeHtml(owner)} bij ${H.escapeHtml(t.name)}${n ? ' — klik om te filteren' : ''}">${n || ''}</div></td>`;
                 }).join('')}
                 <td><div class="mcell mcell--diag" title="${totals[owner]} items totaal voor ${H.escapeHtml(owner)}">${totals[owner]}</div></td>
               </tr>`).join('')}

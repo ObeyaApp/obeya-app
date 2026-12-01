@@ -4,6 +4,11 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.69.0 — 2026-12-02
+
+### Gewijzigd
+- **Beter leesbaar** — grijze tekst en de ambertekst hebben meer contrast, en de cijfers in Verbindingen zijn op een donker vak wit.
+
 ## 0.68.1 — 2026-12-02
 
 ### Opgelost
