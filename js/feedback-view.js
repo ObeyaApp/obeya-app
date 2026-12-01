@@ -82,7 +82,7 @@ const ObeyaFeedbackView = (function () {
         </div>
         <p class="error-text" id="f-feedback-error" role="alert">${esc(ctx.error || '')}</p>
         ${ctx.configured ? `<div class="feedback-similar" id="feedback-similar" aria-live="polite">${fb.loading ? '<p class="muted">Bestaande feedback ophalen…</p>' : similarList(fb.items, ctx.text, c.view)}</div>` : ''}
-        <details class="feedback-context">
+        <details class="feedback-context" id="feedback-context">
           <summary>Wat de app meestuurt: ${esc(contextSamenvatting(c))}</summary>
           <ul>${regels.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
           ${c.item && c.item.name ? `<label class="field-checkbox"><input type="checkbox" id="f-feedback-itemname" ${ctx.withItemName ? 'checked' : ''}> Ook de naam van het laatst geopende item meesturen</label>` : ''}

@@ -4,6 +4,11 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.62.1 — 2026-12-01
+
+### Opgelost
+- **Feedback** — het blok "Wat de app meestuurt" blijft open als je het vinkje voor de naam van het item zet.
+
 ## 0.62.0 — 2026-12-01
 
 ### Nieuw
