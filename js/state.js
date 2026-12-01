@@ -828,6 +828,47 @@ const ObeyaState = (function () {
     return id ? id.login : '';
   }
 
+  // --- feedback (idee 100, js/feedback.js) ---------------------------------
+  // Open feedback-issues, om dubbel indienen te voorkomen. Mislukt het lezen,
+  // dan kan indienen gewoon doorgaan.
+  let feedback = { items: [], loading: false, error: null, sending: false };
+
+  function getFeedback() {
+    return feedback;
+  }
+
+  async function loadFeedback() {
+    if (!ObeyaGitBackend.isConfigured() || typeof ObeyaGitBackend.listFeedbackIssues !== 'function') return;
+    feedback = { ...feedback, loading: true, error: null };
+    try {
+      const res = await ObeyaGitBackend.listFeedbackIssues();
+      feedback = res.ok
+        ? { ...feedback, items: ObeyaFeedback.fromIssues(res.issues), loading: false, error: null }
+        : { ...feedback, loading: false, error: res.error };
+    } catch (err) {
+      feedback = { ...feedback, loading: false, error: 'network' };
+    }
+    notify();
+  }
+
+  // Eén verzending tegelijk: een dubbelklik maakt geen tweede issue.
+  async function sendFeedback(fields) {
+    if (feedback.sending) return { ok: false, error: 'busy' };
+    const issue = ObeyaFeedback.newIssue({ ...fields, login: wieBenIk() });
+    if (!issue) return { ok: false, error: 'empty' };
+    feedback = { ...feedback, sending: true };
+    try {
+      const res = await ObeyaGitBackend.createIssue(null, issue);
+      if (!res.ok) return res;
+      feedback = { ...feedback, items: [...ObeyaFeedback.fromIssues([res.issue]), ...feedback.items] };
+      return { ok: true, url: res.issue && res.issue.html_url, number: res.issue && res.issue.number, labelsMissing: ObeyaFeedback.labelsKwijt(res.issue) };
+    } catch (err) {
+      return { ok: false, error: 'network' };
+    } finally {
+      feedback = { ...feedback, sending: false };
+    }
+  }
+
   async function addInboxItem(fields) {
     const issue = ObeyaInbox.newIssue({ ...fields, login: wieBenIk() });
     if (!issue) return { ok: false, error: 'empty' };
@@ -1970,6 +2011,9 @@ const ObeyaState = (function () {
     getInbox,
     loadInbox,
     addInboxItem,
+    getFeedback,
+    loadFeedback,
+    sendFeedback,
     landInboxItem,
     mergeInboxItem,
     parkInboxItem,

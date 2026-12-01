@@ -4,6 +4,14 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.62.0 — 2026-12-01
+
+### Nieuw
+- **Feedback** — rechtsboven: schrijf een idee of opmerking over de app. De app zet erbij waar je was en maakt er een issue van in het data-repo, met het label `feedback`. Terwijl je typt, zie je feedback die erop lijkt, en onder **Alle feedback** lees je alles wat er al is ingediend.
+
+### Opgelost
+- **De tabbladen verspringen niet meer** bij het wisselen tussen Bord en Samenhang.
+
 ## 0.61.0 — 2026-12-01
 
 ### Gewijzigd

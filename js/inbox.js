@@ -31,10 +31,16 @@ const ObeyaInbox = (function () {
     return tekst.split('\n').filter((r) => !PARK_RE.test(r) && !/^_?Vastgelegd via het Obeya-bord/.test(r)).join(' ').trim();
   }
 
+  function heeftLabel(issue, naam) {
+    return (issue.labels || []).some((l) => (typeof l === 'string' ? l : l && l.name) === naam);
+  }
+
+  // Feedback (label "feedback") is geen nieuw werk voor het bord en komt hier
+  // nooit in, ook niet als het per ongeluk ook het label "inbox" heeft.
   function fromIssues(issues, today) {
     const vandaag = today || new Date().toISOString().slice(0, 10);
     return (issues || [])
-      .filter((i) => i && !i.pull_request)
+      .filter((i) => i && !i.pull_request && !heeftLabel(i, 'feedback'))
       .map((i) => {
         const park = PARK_RE.exec(i.body || '');
         const parkedUntil = park ? park[1] : null;

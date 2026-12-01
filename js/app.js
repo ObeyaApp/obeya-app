@@ -184,7 +184,7 @@
                 since: ObeyaHistoryView.since(dataset),
                 toggleAll: ObeyaHistoryView.allToggle(ObeyaState.getShowAllChanges(), 'timeline'),
               } : { mode: 'notes' } })}</main>
-      ${ObeyaModal.render(dataset, selection, ObeyaState.getEditingNoteId(), ObeyaState.getGitTestResult(), ObeyaState.getPendingMerge(), ObeyaState.getReview(), { me: ObeyaState.getMe(), gate: ObeyaState.getConfirmGate(), rejecting: ObeyaState.getRejectingChange(), problems: ObeyaState.getRevertProblems(), showAll: ObeyaState.getShowAllChanges() })}
+      ${ObeyaModal.render(dataset, selection, ObeyaState.getEditingNoteId(), ObeyaState.getGitTestResult(), ObeyaState.getPendingMerge(), ObeyaState.getReview(), { me: ObeyaState.getMe(), gate: ObeyaState.getConfirmGate(), rejecting: ObeyaState.getRejectingChange(), problems: ObeyaState.getRevertProblems(), showAll: ObeyaState.getShowAllChanges(), feedback: ObeyaState.getFeedback() })}
     `;
 
     openDetails.forEach((id) => { const d = document.getElementById(id); if (d) d.open = true; });
@@ -359,9 +359,14 @@
 
   // Een venster sluiten en de focus terugzetten op de knop die het opende,
   // zodat wie met het toetsenbord werkt niet bovenaan de pagina begint.
-  const OPENERS = { settings: '[data-action="open-settings"]', printSheets: '[data-action="open-print"]', reviewRound: '[data-action="open-review"]', inboxNew: '[data-action="inbox-new"]' };
+  const OPENERS = { settings: '[data-action="open-settings"]', printSheets: '[data-action="open-print"]', reviewRound: '[data-action="open-review"]', inboxNew: '[data-action="inbox-new"]', feedback: '[data-action="open-feedback"]' };
+  // Het laatst geopende item, voor de context van de feedback (idee 100).
+  let laatsteItem = null;
+  const ITEMSOORTEN = { theme: 'Thema', objective: 'Doel', measurableResult: 'Meetbaar resultaat', project: 'Project', action: 'Actie' };
+
   function closeModal() {
     const sel = ObeyaState.getSelection();
+    if (sel && ITEMSOORTEN[sel.type] && sel.id) laatsteItem = { type: sel.type, id: sel.id };
     flushReviewFields();
     ObeyaState.closeSelection();
     const opener = sel && (sel.type === 'inboxTriage'
@@ -442,6 +447,100 @@
       if (document.getElementById(id)) uit[k] = val(id);
     });
     return uit;
+  }
+
+  function feedbackRepoUrl() {
+    const s = ObeyaGitBackend.getSettings();
+    if (s && s.owner && s.repo) return `https://github.com/${s.owner}/${s.repo}`;
+    return (typeof ObeyaTeamConfig !== 'undefined' && ObeyaTeamConfig.dataRepo) || '';
+  }
+
+  const LENZEN = { strategic: 'Strategisch', operational: 'Operationeel', chain: 'Keten' };
+  const INDELINGEN = { rows: 'Onder elkaar', org: 'Organogram', mindmap: 'Mindmap' };
+
+  function feedbackContext() {
+    const dataset = ObeyaState.getDataset();
+    const view = ObeyaState.getView();
+    const cs = ObeyaState.getCanvasState();
+    const opts = { matrixMode: ObeyaState.getMatrixMode(), canvasLens: cs.lens };
+    let item = null;
+    if (laatsteItem) {
+      const gevonden = ObeyaData.findAny(dataset, laatsteItem.id);
+      const e = gevonden && gevonden.entity;
+      item = { type: laatsteItem.type, typeLabel: ITEMSOORTEN[laatsteItem.type], id: laatsteItem.id, name: e ? (e.title || e.name || '') : '' };
+    }
+    const me = ObeyaState.getMe();
+    return {
+      view,
+      viewLabel: ObeyaToolbar.viewLabel(view),
+      detail: view === 'canvas' ? [LENZEN[cs.lens] || cs.lens, cs.lens === 'chain' ? INDELINGEN[cs.chainLayout] : ''].filter(Boolean).join(', ') : '',
+      filters: ObeyaToolbar.activeFilterLabels(dataset, ObeyaState.getFilters(), view, opts),
+      item,
+      width: window.innerWidth,
+      version: OBEYA_APP_VERSION,
+      me: me ? me.name : '',
+    };
+  }
+
+  function openFeedback() {
+    const configured = ObeyaState.isGitConfigured();
+    const repo = feedbackRepoUrl();
+    ObeyaState.select('feedback', null, 'view', {
+      soort: 'opmerking', text: '', withItemName: false, error: '', sent: null,
+      context: feedbackContext(), configured, repoUrl: repo,
+      allUrl: repo ? `${repo}/issues?q=is%3Aissue+is%3Aopen+label%3Afeedback` : '',
+    });
+    const veld = root.querySelector('#f-feedback-text');
+    if (veld) veld.focus({ preventScroll: true });
+    if (configured) ObeyaState.loadFeedback();
+  }
+
+  // Terwijl je typt: de tekst bewaren zonder opnieuw te tekenen, en na een
+  // korte pauze de lijst met vergelijkbare feedback bijwerken.
+  let feedbackTimer = null;
+  function feedbackTyping(veld) {
+    const sel = ObeyaState.getSelection();
+    if (!sel || sel.type !== 'feedback') return;
+    sel.context.text = veld.value;
+    clearTimeout(feedbackTimer);
+    feedbackTimer = setTimeout(() => {
+      const doel = root.querySelector('#feedback-similar');
+      const fb = ObeyaState.getFeedback();
+      if (doel && !fb.loading) doel.innerHTML = ObeyaFeedbackView.similarList(fb.items, veld.value, sel.context.context.view);
+    }, 300);
+  }
+
+  async function submitFeedback() {
+    const sel = ObeyaState.getSelection();
+    if (!sel || sel.type !== 'feedback') return;
+    const c = sel.context;
+    const veld = root.querySelector('#f-feedback-text');
+    const text = veld ? veld.value : c.text;
+    const kind = root.querySelector('input[name="feedback-kind"]:checked');
+    const naam = root.querySelector('#f-feedback-itemname');
+    const fields = { text, soort: kind ? kind.value : c.soort, context: { ...c.context, withItemName: naam ? naam.checked : false } };
+    if (!String(text || '').trim()) {
+      ObeyaState.updateSelectionContext({ text, soort: fields.soort, error: 'Schrijf eerst wat je kwijt wilt.' });
+      const v = root.querySelector('#f-feedback-text');
+      if (v) v.focus();
+      return;
+    }
+    if (!c.configured) {
+      const url = ObeyaFeedback.newIssueUrl(c.repoUrl, ObeyaFeedback.newIssue(fields));
+      if (url) window.open(url, '_blank', 'noopener');
+      closeModal();
+      return;
+    }
+    ObeyaState.updateSelectionContext({ text, soort: fields.soort, withItemName: fields.context.withItemName, error: '' });
+    const res = await ObeyaState.sendFeedback(fields);
+    if (res.error === 'busy') return;
+    if (res.ok) {
+      ObeyaState.updateSelectionContext({ sent: res });
+      const sluit = root.querySelector('.modal [data-action="close-modal"].btn');
+      if (sluit) sluit.focus();
+    } else {
+      ObeyaState.updateSelectionContext({ error: `Versturen lukte niet: ${H.gitErrorMessage(res.error)} Je tekst staat er nog; probeer het opnieuw.` });
+    }
   }
 
   function focusFirstField() {
@@ -1380,6 +1479,9 @@
         convertItem(target.dataset.type, target.dataset.id, keuze ? { objectiveId: keuze.value } : undefined);
         break;
       }
+      case 'open-feedback':
+        openFeedback();
+        break;
       case 'inbox-new':
         ObeyaState.select('inboxNew', null, 'view', { inbox: ObeyaState.getInbox() });
         focusFirstField();
@@ -1821,6 +1923,14 @@
   });
 
   root.addEventListener('change', (e) => {
+    if (e.target.name === 'feedback-kind' || e.target.id === 'f-feedback-itemname') {
+      const sel = ObeyaState.getSelection();
+      if (sel && sel.type === 'feedback') {
+        if (e.target.name === 'feedback-kind') sel.context.soort = e.target.value;
+        else ObeyaState.updateSelectionContext({ withItemName: e.target.checked });
+      }
+      return;
+    }
     if (e.target.matches('[data-canvas-group]')) {
       ObeyaState.setCanvasGroupBy(e.target.value);
       return;
@@ -2044,6 +2154,7 @@
   });
 
   root.addEventListener('input', (e) => {
+    if (e.target.id === 'f-feedback-text') feedbackTyping(e.target);
     if (e.target.id === 'filter-search') {
       debouncedSearch(e.target.value);
     }
@@ -2092,6 +2203,11 @@
   });
 
   root.addEventListener('submit', (e) => {
+    if (e.target.closest('[data-action="feedback-form"]')) {
+      e.preventDefault();
+      submitFeedback();
+      return;
+    }
     if (e.target.closest('[data-action="review-note"]')) {
       e.preventDefault();
       const note = document.getElementById('rv-note');

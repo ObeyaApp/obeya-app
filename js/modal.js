@@ -239,6 +239,8 @@ const ObeyaModal = (function () {
         inner = viewSettings(dataset, gitTestResult, context.section, context, (extra || {}).me || null, (extra || {}).gate || null);
       } else if (type === 'printSheets') {
         inner = viewPrintSheets(dataset);
+      } else if (type === 'feedback') {
+        inner = ObeyaFeedbackView.viewForm(context, (extra || {}).feedback);
       } else if (type === 'inboxNew') {
         inner = ObeyaInboxView.viewNew(context, context.inbox);
       } else if (type === 'inboxTriage') {

@@ -33,3 +33,16 @@ Heeft een collega intussen ook gedeeld, dan voegt de app beide versies samen, pe
 # Nieuwere versie van de app
 
 Is er met een nieuwere versie van de app aan het bord gewerkt, dan zegt de app dat. Herlaad de pagina om de nieuwste versie te krijgen.
+
+::: nieuw 2026-12-01
+# Feedback geven
+
+Zie je iets dat beter kan, werkt iets niet, of heb je een idee voor de app? Klik op **Feedback** rechtsboven.
+
+- Kies de soort (idee, iets werkt niet, opmerking) en schrijf in een paar zinnen wat je kwijt wilt.
+- Terwijl je typt, zie je eronder feedback die erop lijkt; klik een melding open om de tekst te lezen. Onder **Alle feedback** staat alles wat er al is ingediend, nieuwste eerst. Staat jouw punt er al, dan hoef je het niet nog een keer in te dienen.
+- De app zet erbij waar je was: het tabblad, de filters, het item dat je het laatst open had, de schermbreedte en de versie. Onder **Wat de app meestuurt** zie je precies wat. De naam van het item gaat alleen mee als je dat aanvinkt.
+- **Versturen** maakt een issue in het data-repo van het team, met het label `feedback`. Feedback komt niet in de [inbox](pagina:agenda#de-inbox): het gaat over de app, niet over het werk op het bord.
+
+Ben je niet met het team verbonden, dan opent **Verder op GitHub** een ingevuld issue op GitHub; daar klik je nog op *Submit*. In de kamermodus staat de knop er niet.
+:::

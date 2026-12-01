@@ -444,6 +444,15 @@ const ObeyaGitBackend = (function () {
     return { ok: true, issues: res.json };
   }
 
+  // Feedback (idee 100): open issues met het label "feedback", één pagina.
+  async function listFeedbackIssues(config) {
+    const cfg = config || getConfig();
+    if (!cfg) return { ok: false, error: 'not-configured' };
+    const res = await request(cfg, 'GET', `${repoPath(cfg)}/issues?labels=feedback&state=open&per_page=100`);
+    if (!res.ok || !Array.isArray(res.json)) return { ok: false, error: issueError(res.status), status: res.status };
+    return { ok: true, issues: res.json };
+  }
+
   async function createIssue(config, issue) {
     const cfg = config || getConfig();
     if (!cfg) return { ok: false, error: 'not-configured' };
@@ -475,6 +484,7 @@ const ObeyaGitBackend = (function () {
 
   return {
     listInboxIssues,
+    listFeedbackIssues,
     getIssue,
     createIssue,
     commentIssue,

@@ -35,6 +35,7 @@ const ObeyaToolbar = (function () {
             ${renderTeamStatus(state)}
             <button class="topbar-btn topbar-btn--icon" data-action="open-print" title="Afdrukken: muurvellen om op te hangen" aria-label="Afdrukken">${ICONS.print}</button>
             <button class="topbar-btn topbar-btn--icon" data-action="open-settings" data-section="board" title="Instellingen: bord, eigenaren, statuslabels, weergave, team en data" aria-label="Instellingen">${ICONS.settings}</button>
+            ${ObeyaFeedbackView.button()}
             ${helpButton(state)}
           </div>` : ''}
         </div>
@@ -370,5 +371,13 @@ const ObeyaToolbar = (function () {
       </div>`;
   }
 
-  return { renderHeader, renderTabs, renderFilterBar, renderToolbar, renderNotices, renderVersionNotice, filtersForView, viewLabel };
+  // De actieve filters van een weergave in woorden, voor de feedback (idee 100).
+  function activeFilterLabels(dataset, filters, view, opts) {
+    const toon = filtersForView(view, opts);
+    const labels = activeFilterChips(dataset, filters, toon).map(([, label]) => label);
+    if (toon.has('search') && filters.search) labels.push(`Zoeken: ${filters.search}`);
+    return labels;
+  }
+
+  return { activeFilterLabels, renderHeader, renderTabs, renderFilterBar, renderToolbar, renderNotices, renderVersionNotice, filtersForView, viewLabel };
 })();
