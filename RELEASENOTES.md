@@ -4,6 +4,11 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.68.0 — 2026-12-02
+
+### Gewijzigd
+- **Detailscherm** — **Bewerken** staat rechtsboven; Dupliceren en Verwijderen staan in het menu ⋯ ernaast.
+
 ## 0.67.0 — 2026-12-02
 
 ### Gewijzigd

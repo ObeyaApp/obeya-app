@@ -266,7 +266,10 @@ const ObeyaModal = (function () {
     // Een vaste kop per soort (idee 101, stap 2): het soortlabel boven de
     // titel en een streep links in de kleur van de soort, zodat je meteen
     // ziet of het een doel, meetbaar resultaat, project of actie is.
-    if (detail) inner = inner.replace('<h2 class="modal__title">', `<p class="modal__kind modal__kind--${type}">${SOORT_LABELS[type]}</p><h2 class="modal__title">`);
+    if (detail) {
+      const { kop, rest } = actiesNaarBoven(inner);
+      inner = rest.replace('<h2 class="modal__title">', `<div class="modal__kindrow"><p class="modal__kind modal__kind--${type}">${SOORT_LABELS[type]}</p>${kop}</div><h2 class="modal__title">`);
+    }
     // Per soort: de labels MR, PRJ en ACT in de kleur van hun geeltje.
     const disp = ObeyaData.getDisplaySettings(dataset);
     const soortKleuren = detail && disp.stickyColors === 'type'
@@ -278,6 +281,39 @@ const ObeyaModal = (function () {
           ${inner}
         </div>
       </div>`;
+  }
+
+  // Bewerken bovenin, de rest in een menu ⋯ (idee 101, stap 5): de knoppen
+  // onderaan het detailscherm worden opgesplitst. Bewerken komt naast het
+  // soortlabel, Dupliceren en Verwijderen in het menu; wat er verder onderaan
+  // stond (zoals + Doel) blijft daar.
+  function actiesNaarBoven(inner) {
+    const start = inner.lastIndexOf('<div class="modal-actions">');
+    if (start < 0) return { kop: '', rest: inner };
+    // Het einde van dit blok: tel de div's.
+    const tag = /<\/?div\b[^>]*>/g;
+    tag.lastIndex = start;
+    let diepte = 0;
+    let eind = -1;
+    let m;
+    while ((m = tag.exec(inner))) {
+      diepte += m[0][1] === '/' ? -1 : 1;
+      if (diepte === 0) { eind = tag.lastIndex; break; }
+    }
+    if (eind < 0) return { kop: '', rest: inner };
+    const knoppen = inner.slice(start, eind).match(/<button\b[^>]*>[\s\S]*?<\/button>/g) || [];
+    const bewerk = knoppen.find((b) => /data-action="edit"/.test(b));
+    const inMenu = knoppen.filter((b) => /data-action="(delete|duplicate)"/.test(b));
+    const overig = knoppen.filter((b) => b !== bewerk && !inMenu.includes(b));
+    const menu = inMenu.length ? `<details class="more-menu" id="more-menu">
+        <summary class="btn btn--ghost btn--small more-menu__btn" aria-label="Meer acties" title="Meer acties">⋯</summary>
+        <div class="more-menu__list" role="group" aria-label="Meer acties">${inMenu
+          .sort((a, b) => (/delete/.test(a) ? 1 : 0) - (/delete/.test(b) ? 1 : 0))
+          .map((b) => b.replace(/class="btn[^"]*"/, `class="more-menu__item${/delete/.test(b) ? ' more-menu__item--danger' : ''}"`)).join('')}</div>
+      </details>` : '';
+    const kop = `<div class="modal__head-actions">${bewerk ? bewerk.replace(/class="btn btn--primary"/, 'class="btn btn--primary btn--small" id="detail-edit"') : ''}${menu}</div>`;
+    const onder = overig.length ? `<div class="modal-actions"><span></span><div class="modal-actions__right">${overig.join('')}</div></div>` : '';
+    return { kop, rest: inner.slice(0, start) + onder + inner.slice(eind) };
   }
 
   const SOORT_LABELS = { theme: 'Thema', objective: 'Doel', measurableResult: 'Meetbaar resultaat', project: 'Project', action: 'Actie' };

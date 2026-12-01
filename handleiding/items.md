@@ -26,7 +26,7 @@ volgorde: 1
 - Nieuw werk dat nog niet besproken is, hoort eerst in de [inbox](pagina:agenda#de-inbox).
 
 ::: nieuw 2026-11-23
-**Dupliceren:** in het detailscherm van een meetbaar resultaat, project of actie staat de knop **Dupliceren**. De kopie komt direct na het origineel, met "(kopie)" achter de naam, en opent meteen om aan te passen. Alleen het item zelf gaat mee: een kopie is nog niet beoordeeld, staat niet in het teamplan of op de agenda, en heeft geen notities of stand. Van een project gaan de acties niet mee, de koppelingen aan meetbare resultaten wel. Bedoel je het toch niet, dan haal je de kopie weg met ongedaan maken of Verwijderen.
+**Dupliceren:** in het detailscherm van een meetbaar resultaat, project of actie staat **Dupliceren** in het menu **⋯** rechtsboven. De kopie komt direct na het origineel, met "(kopie)" achter de naam, en opent meteen om aan te passen. Alleen het item zelf gaat mee: een kopie is nog niet beoordeeld, staat niet in het teamplan of op de agenda, en heeft geen notities of stand. Van een project gaan de acties niet mee, de koppelingen aan meetbare resultaten wel. Bedoel je het toch niet, dan haal je de kopie weg met ongedaan maken of Verwijderen.
 :::
 
 # Bekijken en bewerken
@@ -40,7 +40,12 @@ Boven de titel staat welke soort het is (thema, doel, meetbaar resultaat, projec
 ::: vervallen 2026-12-01
 Het veld **Praktijkstatus** staat niet meer in de formulieren. Wat er al in stond, blijft bewaard en zichtbaar. Leg de stand in de praktijk vast als notitie.
 :::
- **Bewerken** opent het formulier; **Verwijderen** vraagt eerst om bevestiging. Alles is [ongedaan te maken](pagina:overleg#ongedaan-maken).
+ **Bewerken** opent het formulier; **Verwijderen** vraagt eerst om bevestiging.
+
+::: gewijzigd 2026-12-02
+**Bewerken** staat rechtsboven, naast de soort. **Dupliceren** en **Verwijderen** staan in het menu **⋯** ernaast. Knoppen om iets toe te voegen, zoals **+ Doel**, staan onderaan.
+:::
+ Alles is [ongedaan te maken](pagina:overleg#ongedaan-maken).
 
 ::: nieuw 2026-11-08
 **Het detailscherm van een doel volgt de keten.** Onder elk meetbaar resultaat staan de projecten die eraan bijdragen, ook projecten uit een ander doel ("uit doel …"). Een project dat aan twee resultaten bijdraagt, staat onder allebei. Staat er onder een resultaat "Nog geen project draagt hieraan bij", dan is dat een gat in de keten om te bespreken.

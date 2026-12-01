@@ -1188,6 +1188,9 @@
   root.addEventListener('click', (e) => {
     // Klikken buiten een open filtermenu sluit het.
     if (ObeyaState.getOpenFilterMenu() && !e.target.closest('.filter-menu')) ObeyaState.closeFilterMenu();
+    // Zo ook het menu ⋯ in het detailscherm.
+    const meer = root.querySelector('#more-menu[open]');
+    if (meer && !e.target.closest('#more-menu')) meer.open = false;
     // Theme picker checkboxes inside the objective edit form are purely
     // cosmetic until Save is pressed (their checked state is only read when
     // the form is submitted) — the browser handles the toggle natively and
@@ -1879,6 +1882,9 @@
       return;
     }
     if (e.key === 'Escape') {
+      // Het menu ⋯ in het detailscherm sluit eerst, met de focus op ⋯.
+      const meerMenu = root.querySelector('#more-menu[open]');
+      if (meerMenu) { meerMenu.open = false; meerMenu.querySelector('summary').focus(); return; }
       // Een open filtermenu sluit eerst, met de focus op zijn knop.
       const menuOpen = ObeyaState.getOpenFilterMenu();
       if (menuOpen) {
