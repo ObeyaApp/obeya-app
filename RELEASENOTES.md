@@ -4,6 +4,11 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.68.1 — 2026-12-02
+
+### Opgelost
+- **Detailscherm** — de eigenschappen (status, eigenaar, betrokken, teamplan, agenda) staan als overzichtelijke lijst in plaats van een rij knoppen die afbrak.
+
 ## 0.68.0 — 2026-12-02
 
 ### Gewijzigd

@@ -367,7 +367,7 @@ const ObeyaModal = (function () {
   const HAS_OWN_STATUS = ['measurableResult', 'project', 'action'];
 
   function statusChip(dataset, type, entity) {
-    if (!HAS_OWN_STATUS.includes(type)) return H.statusPill(entity.status, { entityType: type });
+    if (!HAS_OWN_STATUS.includes(type)) return `<div class="value-chip value-chip--static"><span class="value-chip__label">Status</span> ${H.statusPill(entity.status, { entityType: type })}</div>`;
     const key = ObeyaData.STATUS_META[entity.status] ? entity.status : 'grey';
     const label = ObeyaData.statusLabelFor(type, key, dataset);
     return `<button type="button" class="value-chip value-chip--status status-${key}" id="chip-status" data-action="toggle-chip" data-chip="status" aria-expanded="${openChip === 'status'}" aria-controls="chip-panel-status"><span class="value-chip__label">Status</span> <span class="status-dot" aria-hidden="true"></span><strong>${H.escapeHtml(label)}</strong> <span class="value-chip__caret" aria-hidden="true">▾</span></button>`;
@@ -396,7 +396,10 @@ const ObeyaModal = (function () {
     return {
       // Eén vaste volgorde in elk detailscherm (idee 101, stap 3): status,
       // eigenaar, betrokken, teamplan (alleen resultaat en project), agenda.
-      chips: `${statusChip(dataset, type, entity)} ${H.pendingBadge(entity.id)} ${chip('owner', 'Eigenaar', entity.owner, 'geen eigenaar')} ${chip('involved', 'Betrokken', betrokken.join(', '), 'niemand')} ${TEAMPLAN_TYPES.includes(type) ? teamPlanToggle(type, entity) : ''} ${flagToggleBtn(entity)}`,
+      // Als eigenschappenlijst: één regel per eigenschap, label links, de
+      // waarde om op te klikken rechts; breed in twee kolommen (David: de
+      // knoppen liepen door elkaar en braken af).
+      chips: `${H.pendingBadge(entity.id)}<div class="props">${statusChip(dataset, type, entity)} ${chip('owner', 'Eigenaar', entity.owner, 'geen eigenaar')} ${chip('involved', 'Betrokken', betrokken.join(', '), 'niemand')} ${TEAMPLAN_TYPES.includes(type) ? teamPlanToggle(type, entity) : ''} <div class="value-chip value-chip--static"><span class="value-chip__label">Agenda</span> ${flagToggleBtn(entity)}</div></div>`,
       panel: paneel + ObeyaHistoryView.detailBlock(dataset, entity.id, reviewExtra.me || null, reviewExtra.rejecting || null, reviewExtra.problems || null, reviewExtra.gate || null),
     };
   }

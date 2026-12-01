@@ -2703,3 +2703,24 @@ body.presentation-mode .app-topbar__meta { display: flex; }
 .more-menu__item:focus-visible { box-shadow: inset 0 0 0 2px var(--canal); }
 .more-menu__item--danger { color: var(--red); border-top: 1px solid var(--line-soft); }
 @media (pointer: coarse) { .more-menu__item, .more-menu > summary { min-height: 44px; } }
+
+/* ---------- detailscherm: eigenschappen als lijst (idee 101) ---------- */
+
+.modal--detail .modal__row { flex-wrap: wrap; }
+.props { flex: 1 0 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin: 4px 0; }
+.props .value-chip { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 4px 8px; margin: 0; border: 0; border-bottom: 1px solid var(--line-soft); border-radius: 0; background: none; text-align: left; font-size: 14px; }
+.props .value-chip:hover { background: var(--panel); }
+.props button.value-chip:focus-visible { outline: 2px solid var(--canal); outline-offset: -2px; }
+.props .value-chip[aria-expanded="true"] { background: var(--panel); }
+.props .value-chip__label { color: var(--ink-soft); font-size: 13px; }
+.props .value-chip > strong, .props .value-chip > span:not(.value-chip__label):not(.value-chip__caret):not(.status-dot) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.props .value-chip--status { grid-template-columns: 96px auto minmax(0, 1fr) auto; }
+.props .value-chip--static { cursor: default; }
+.props .value-chip--static > :not(.value-chip__label) { justify-self: start; }
+.props .value-chip--on { background: none; }
+.props .value-chip--on strong { color: var(--canal); }
+.props .flag-toggle { min-height: 28px; white-space: nowrap; }
+.props .value-chip--static { grid-template-columns: 96px auto; }
+@media (max-width: 640px) { .props { grid-template-columns: minmax(0, 1fr); } }
+@media (pointer: coarse) { .props .value-chip { min-height: 44px; } }
+@media (max-width: 640px) { .app-topbar__date { display: none; } }

@@ -116,6 +116,6 @@ Draagt een project ook bij aan een meetbaar resultaat van een ander doel, kies d
 - **In teamplan** bepaalt wat er in het teamplan en de presentatie komt; zie [afdrukken](pagina:afdrukken).
 
 ::: gewijzigd 2026-12-01
-Bovenin elk detailscherm staan de knoppen altijd in dezelfde volgorde: **Status**, **Eigenaar**, **Betrokken**, **Teamplan** (alleen bij een meetbaar resultaat of project) en **Op de agenda zetten**. Met **Teamplan** zet je het item in één klik in het teamplan of haal je het eruit, zonder Bewerken.
+Bovenin elk detailscherm staan de eigenschappen als lijst, altijd in dezelfde volgorde: **Status**, **Eigenaar**, **Betrokken**, **Teamplan** (alleen bij een meetbaar resultaat of project) en **Agenda**. Klik op een waarde om hem te wijzigen. Met **Teamplan** zet je het item in één klik in het teamplan of haal je het eruit, zonder Bewerken.
 :::
 - **Principes** uit de visie zijn labels op doelen en projecten; zie [Instellingen](pagina:instellingen).
