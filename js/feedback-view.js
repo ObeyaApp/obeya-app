@@ -45,8 +45,14 @@ const ObeyaFeedbackView = (function () {
       ? (lijst.length ? `Lijkt op bestaande feedback (${lijst.length})` : 'Geen vergelijkbare feedback gevonden')
       : (lijst.length ? `Al ingediend bij dit tabblad (${lijst.length})` : '');
     if (!kop) return '';
-    return `<p class="feedback-similar__head">${esc(kop)}</p>
-      ${lijst.length ? `<ul class="feedback-similar__list">${lijst.map(melding).join('')}</ul>` : ''}`;
+    if (!lijst.length) return `<p class="feedback-similar__none">${esc(kop)}</p>`;
+    // Treffers springen eruit: een gekleurd blok met kaartjes, en één zin wat
+    // je ermee doet (UX: dubbel indienen voorkomen waar je typt).
+    return `<div class="feedback-match">
+      <p class="feedback-match__head"><span aria-hidden="true">💡</span> ${esc(kop)}</p>
+      <p class="feedback-match__hint">Staat jouw punt erbij? Dan hoef je het niet opnieuw in te dienen. Klik een melding open om hem te lezen.</p>
+      <ul class="feedback-match__list">${lijst.map(melding).join('')}</ul>
+    </div>`;
   }
 
   function contextSamenvatting(ctx) {

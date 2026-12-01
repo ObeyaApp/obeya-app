@@ -4,6 +4,11 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.62.2 — 2026-12-01
+
+### Opgelost
+- **Feedback** — feedback die lijkt op wat je typt, staat nu opvallend in een eigen blok onder het tekstvak.
+
 ## 0.62.1 — 2026-12-01
 
 ### Opgelost
