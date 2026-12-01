@@ -31,7 +31,16 @@ volgorde: 1
 
 # Bekijken en bewerken
 
-Klik op een item, waar dan ook in de app, om het detailscherm te openen. Daar staat alles over het item en wat eronder hangt. **Bewerken** opent het formulier; **Verwijderen** vraagt eerst om bevestiging. Alles is [ongedaan te maken](pagina:overleg#ongedaan-maken).
+Klik op een item, waar dan ook in de app, om het detailscherm te openen. Daar staat alles over het item en wat eronder hangt.
+
+::: nieuw 2026-12-01
+Boven de titel staat welke soort het is (thema, doel, meetbaar resultaat, project of actie), en een streep links in de kleur van die soort.
+:::
+
+::: vervallen 2026-12-01
+Het veld **Praktijkstatus** staat niet meer in de formulieren. Wat er al in stond, blijft bewaard en zichtbaar. Leg de stand in de praktijk vast als notitie.
+:::
+ **Bewerken** opent het formulier; **Verwijderen** vraagt eerst om bevestiging. Alles is [ongedaan te maken](pagina:overleg#ongedaan-maken).
 
 ::: nieuw 2026-11-08
 **Het detailscherm van een doel volgt de keten.** Onder elk meetbaar resultaat staan de projecten die eraan bijdragen, ook projecten uit een ander doel ("uit doel …"). Een project dat aan twee resultaten bijdraagt, staat onder allebei. Staat er onder een resultaat "Nog geen project draagt hieraan bij", dan is dat een gat in de keten om te bespreken.

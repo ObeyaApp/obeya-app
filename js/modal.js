@@ -42,7 +42,6 @@ const ObeyaModal = (function () {
       'f-period-quarter': { tekst: 'Eén kwartaal. Past het er niet in, splits het resultaat dan op.' },
       'f-owner': { tekst: `${EIGENAAR} Houdt de stand bij en licht die toe in het overleg.` },
       'f-status': { tekst: 'Je oordeel over de koers naar "Klaar als", niet of er gewerkt wordt.' },
-      'f-source-status': { tekst: 'Waar het in de praktijk staat, in eigen woorden. Alleen als het helpt.', voorbeeld: 'Bijv. loopt, wacht op leverancier' },
       'f-team-plan': { tekst: 'Aanvinken als dit in het teamplan en de presentatie hoort.' },
       'f-monitoring-text': { tekst: 'Wat volg je, en wanneer? Bijvoorbeeld de laatste meting of een obstakel.', voorbeeld: 'Bijv. Meting mei: 40% van de aanvragen online' },
       'f-value-current': { tekst: 'Waar het nu staat, als getal.', voorbeeld: 'Bijv. 5' },
@@ -56,7 +55,6 @@ const ObeyaModal = (function () {
       'f-status': { tekst: 'Hoe het werk loopt: nog niet opgepakt, bezig, aandacht nodig, geblokkeerd of klaar.', alleenNieuw: true },
       'f-period-year': { tekst: 'In welk jaar is het project klaar?', alleenNieuw: true },
       'f-period-quarter': { tekst: 'En in welk kwartaal?', alleenNieuw: true },
-      'f-source-status': { tekst: 'Wat er in de praktijk al te zien is, in eigen woorden.', voorbeeld: 'Bijv. loopt, wacht op leverancier' },
       'f-team-plan': { tekst: 'Aanvinken als dit in het teamplan en de presentatie hoort.' },
       'f-work-type': { tekst: 'Beheer, doorontwikkeling of vernieuwing. Helpt bij het kiezen van prioriteiten.' },
       'f-monitoring-text': { tekst: 'Wat moet het team volgen? Bijvoorbeeld een risico of een afhankelijkheid.', voorbeeld: 'Bijv. Wacht op de koppeling van de leverancier' },
@@ -265,6 +263,10 @@ const ObeyaModal = (function () {
     // UX-ontwerper, 27 november 2026). Bewerken en instellingen niet.
     const detail = mode === 'view' && ['theme', 'objective', 'measurableResult', 'project', 'action'].includes(type);
     if (detail) inner = accentRows(dataset, inner);
+    // Een vaste kop per soort (idee 101, stap 2): het soortlabel boven de
+    // titel en een streep links in de kleur van de soort, zodat je meteen
+    // ziet of het een doel, meetbaar resultaat, project of actie is.
+    if (detail) inner = inner.replace('<h2 class="modal__title">', `<p class="modal__kind modal__kind--${type}">${SOORT_LABELS[type]}</p><h2 class="modal__title">`);
     // Per soort: de labels MR, PRJ en ACT in de kleur van hun geeltje.
     const disp = ObeyaData.getDisplaySettings(dataset);
     const soortKleuren = detail && disp.stickyColors === 'type'
@@ -272,11 +274,13 @@ const ObeyaModal = (function () {
       : '';
     return `
       <div class="overlay" data-close-overlay>
-        <div class="modal${detail ? ' modal--detail' : ''}"${soortKleuren} role="dialog" aria-modal="true" data-stop-close>
+        <div class="modal${detail ? ` modal--detail modal--kind-${type}` : ''}"${soortKleuren} role="dialog" aria-modal="true" data-stop-close>
           ${inner}
         </div>
       </div>`;
   }
+
+  const SOORT_LABELS = { theme: 'Thema', objective: 'Doel', measurableResult: 'Meetbaar resultaat', project: 'Project', action: 'Actie' };
 
   // Sluitknop en titel van een los venster; ingebed in Instellingen staan die
   // er al (één titel per sectie in het instellingenvenster).
@@ -897,7 +901,6 @@ const ObeyaModal = (function () {
       </fieldset>
       ${H.involvedPicker(dataset, mr)}
       <div class="field-row">
-        <div class="field"><label for="f-source-status">Praktijkstatus (optioneel)</label><input id="f-source-status" type="text" value="${H.escapeHtml(mr.sourceStatus || '')}" placeholder="bijv. loopt, wacht, afgerond"></div>
         <div class="field field--checkbox"><label><input id="f-team-plan" type="checkbox" ${mr.inTeamPlan ? 'checked' : ''}> Opgenomen in teamplan</label></div>
       </div>
       <div class="field">
@@ -1070,7 +1073,6 @@ const ObeyaModal = (function () {
             ${[1, 2, 3, 4].map((q) => `<option value="${q}" ${project.periodQuarter === q ? 'selected' : ''}>Q${q}</option>`).join('')}
           </select>
         </div>
-        <div class="field"><label for="f-source-status">Praktijkstatus (optioneel)</label><input id="f-source-status" type="text" value="${H.escapeHtml(project.sourceStatus || '')}" placeholder="bijv. loopt, wacht, afgerond"></div>
         <div class="field field--checkbox"><label><input id="f-team-plan" type="checkbox" ${project.inTeamPlan ? 'checked' : ''}> Opgenomen in teamplan</label></div>
       </div>
       <div class="field"><label for="f-work-type">Soort werk</label>

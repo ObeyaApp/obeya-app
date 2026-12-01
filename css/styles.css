@@ -2677,3 +2677,13 @@ body.presentation-mode .app-topbar__meta { display: flex; }
 .vision-view__date { margin: 0; font-size: 14px; color: var(--ink-soft); }
 .teamplan__vision { margin: 0 0 16px; padding: 12px 16px; border-left: 4px solid var(--canal); background: var(--panel-soft); border-radius: var(--radius-sm); font-size: 17px; line-height: 1.45; }
 .teamplan__vision span { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
+
+/* ---------- detailscherm: kop per soort (idee 101) ---------- */
+
+.modal--kind-theme { --kind: #234559; --kind-bg: #dde6ec; }
+.modal--kind-objective { --kind: #2f6b4a; --kind-bg: var(--type-objective, #dcefe3); }
+.modal--kind-measurableResult { --kind: #8a5a10; --kind-bg: var(--type-measurableResult, #f7e8c9); }
+.modal--kind-project { --kind: #2b5f8f; --kind-bg: var(--type-project, #dbe9f6); }
+.modal--kind-action { --kind: #5b4a8a; --kind-bg: var(--type-action, #e6e0f3); }
+.modal--detail[class*="modal--kind-"] { border-left: 6px solid var(--kind); }
+.modal__kind { display: inline-block; margin: 0 0 4px; padding: 2px 10px; border-radius: 999px; background: var(--kind-bg); color: var(--kind); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }

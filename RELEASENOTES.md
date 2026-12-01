@@ -4,6 +4,12 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.66.0 — 2026-12-01
+
+### Gewijzigd
+- **Detailscherm** — boven de titel staat welke soort het is, met een streep in de kleur van die soort.
+- **Praktijkstatus** — staat niet meer in de formulieren; ingevulde tekst blijft bewaard.
+
 ## 0.65.0 — 2026-12-01
 
 ### Gewijzigd
