@@ -174,8 +174,10 @@
         : view === 'help'
           ? ObeyaHelpView.render(ObeyaState.getHelpPage(), { back: ObeyaToolbar.viewLabel(ObeyaState.getViewBeforeHelp()) })
           : ObeyaBoard.render(dataset, filters, view, ObeyaState.getZoomLevel(), ObeyaState.getMatrixMode(),
-            { agendaTop: view === 'agenda' ? ObeyaHistoryView.agendaBlock(dataset, ObeyaState.getMe(), ObeyaState.getRejectingChange(), ObeyaState.getReviewNotice(), ObeyaState.getRevertProblems(), ObeyaState.getConfirmGate()) + ObeyaInboxView.block(ObeyaState.getInbox(), ObeyaState.isGitConfigured(), ObeyaState.landedFromInbox) : '',
-              agendaBottom: view === 'agenda' ? ObeyaHistoryView.meetingButton(dataset) : '',
+            { agendaTop: view === 'agenda' ? ObeyaHistoryView.agendaBlock(dataset, ObeyaState.getMe(), ObeyaState.getRejectingChange(), ObeyaState.getReviewNotice(), ObeyaState.getRevertProblems(), ObeyaState.getConfirmGate()) : '',
+              // De inbox na de bespreekpunten: eerst de afwijkingen, dan het nieuwe werk
+              // (advies Obeya-coach en teamcoördinator, 1 december 2026).
+              agendaBottom: view === 'agenda' ? ObeyaInboxView.block(ObeyaState.getInbox(), ObeyaState.isGitConfigured(), ObeyaState.landedFromInbox) + ObeyaHistoryView.meetingButton(dataset) : '',
               timeline: view === 'timeline' && ObeyaState.getTimelineMode() !== 'notes' ? {
                 mode: ObeyaState.getTimelineMode(),
                 changes: ObeyaHistoryView.timelineChanges(dataset, ObeyaState.getShowAllChanges()),

@@ -426,7 +426,7 @@ const ObeyaBoard = (function () {
     return `
       <div class="timeline-wrap">
         ${top || ''}
-        <p class="matrix-intro">Bespreekpunten voor het volgende overleg: wat iemand expliciet heeft gemarkeerd (📌 op een item), plus de gaten in de keten.</p>
+        <p class="matrix-intro">Bespreekpunten voor het volgende overleg: wat iemand expliciet heeft gemarkeerd (📌 op een item), de gaten in de keten, en onderaan het nieuwe werk in de inbox.</p>
         <section class="modal-section">
           <div class="modal-section__head"><h3>Gemarkeerd voor bespreking (${flagged.length})</h3></div>
           ${flagged.length

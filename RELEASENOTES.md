@@ -4,6 +4,12 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.61.0 — 2026-12-01
+
+### Gewijzigd
+- **Inbox onderaan de Agenda** — eerst de bespreekpunten, dan het nieuwe werk.
+- **Duidelijker koppen** op de Agenda en het Teamplan.
+
 ## 0.60.0 — 2026-12-01
 
 ### Nieuw

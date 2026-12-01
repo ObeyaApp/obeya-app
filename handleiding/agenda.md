@@ -46,4 +46,8 @@ Nieuwe ingevingen en verzoeken komen eerst in de inbox, niet meteen op het bord.
   - **Afwijzen**, met een reden.
 - Oudste eerst. Na twee weken staat er "⏳ Lang gewacht"; boven de zeven items waarschuwt de app.
 
+::: gewijzigd 2026-12-01
+De inbox staat onderaan de Agenda, na de bespreekpunten en vóór **Overleg afgerond**: eerst wat uit koers is, dan het nieuwe werk. Laat één persoon de inbox vóór het overleg voorsorteren, zodat het overleg alleen nog besluit. Spreek af hoeveel tijd de inbox per overleg krijgt.
+:::
+
 Voor de inbox moet je met het team verbonden zijn, met een token dat issues mag lezen en schrijven. Zie [samenwerken](pagina:samenwerken).

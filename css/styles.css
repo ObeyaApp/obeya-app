@@ -2325,7 +2325,7 @@ body.presentation-mode .modal:has(.review__progress) .field-hint { font-size: 15
    zodat de agenda zelf ook boven de vouw blijft. */
 .inbox { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--amber-accent); border-radius: var(--radius); padding: 10px 16px; margin-bottom: 20px; }
 .inbox__head { margin-bottom: 4px; }
-.inbox__head h3 { font-size: 15px; }
+.inbox__head h3 { font-size: 18px; }
 .inbox__head h3:focus { outline: none; }
 .inbox__head h3:focus-visible { outline: 2px solid var(--canal); outline-offset: 2px; }
 .inbox__sub { font-weight: 400; color: var(--ink-soft); font-size: 13px; margin-left: 4px; }
@@ -2342,7 +2342,7 @@ body.presentation-mode .modal:has(.review__progress) .field-hint { font-size: 15
 .inbox-item__open::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-sm); }
 .inbox-item__open:focus-visible { outline: none; }
 .inbox-item__open:focus-visible::after { outline: 2px solid var(--canal); outline-offset: -2px; }
-.inbox-item__title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; max-width: 60%; }
+.inbox-item__title { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; max-width: 60%; }
 .inbox-item__why { color: var(--ink-soft); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .inbox-item__meta { flex: none; display: flex; align-items: baseline; gap: 10px; font-size: 13px; color: var(--ink-soft); }
 .inbox-item__meta a { position: relative; z-index: 1; color: var(--ink-soft); padding: 8px 2px; }
@@ -2551,7 +2551,10 @@ body.presentation-mode .cv-add, body.presentation-mode .kt-add, body.presentatio
 .teamplan__empty { padding: 16px; border: 1px dashed var(--column-border); border-radius: var(--radius); }
 .teamplan__empty p { margin: 0 0 8px; }
 .teamplan__principles { margin: 16px 0; }
-.teamplan .modal-section__head h3, .teamplan__principles h3 { font-size: 18px; margin: 0 0 8px; color: var(--ink); }
+.teamplan__principles h3 { font-size: 18px; margin: 0 0 8px; color: var(--ink); }
+/* Leesbare pagina's (Agenda, Teamplan): een sectiekop is duidelijk groter dan de regels eronder. */
+.timeline-wrap .modal-section__head h3 { font-size: 18px; color: var(--ink); }
+.timeline-wrap .modal-section__head { padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
 .teamplan__principles ul { margin: 0; padding-left: 20px; }
 .teamplan__principles li { margin-bottom: 4px; }
 .teamplan__theme { margin-top: 24px; }
