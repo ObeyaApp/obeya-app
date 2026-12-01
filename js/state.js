@@ -1670,7 +1670,27 @@ const ObeyaState = (function () {
     return viewBeforeHelp;
   }
 
+  // Het label "Nieuw" bij het versienummer (idee 107): per browser onthouden
+  // welke versie iemand al zag. Wie de app voor het eerst opent, krijgt het
+  // label niet; na een update wel, tot "Wat is er nieuw" open is geweest.
+  const GEZIEN_KEY = 'obeya-geziene-versie';
+
+  function hasUnseenVersion() {
+    let gezien = null;
+    try { gezien = localStorage.getItem(GEZIEN_KEY); } catch (err) { return false; }
+    if (!gezien) {
+      try { localStorage.setItem(GEZIEN_KEY, OBEYA_APP_VERSION); } catch (err) { /* geen opslag: geen label */ }
+      return false;
+    }
+    return gezien !== OBEYA_APP_VERSION;
+  }
+
+  function markVersionSeen() {
+    try { localStorage.setItem(GEZIEN_KEY, OBEYA_APP_VERSION); } catch (err) { /* geen opslag */ }
+  }
+
   function openHelp(page) {
+    if (page === 'nieuw') markVersionSeen();
     if (view !== 'help') viewBeforeHelp = view;
     helpPage = page;
     setView('help');
@@ -1988,6 +2008,8 @@ const ObeyaState = (function () {
     getLastSavedAt,
     getDatasetSource,
     getVersionInfo,
+    hasUnseenVersion,
+    markVersionSeen,
     getFilters,
     getChipFilterMode,
     setChipFilterMode,

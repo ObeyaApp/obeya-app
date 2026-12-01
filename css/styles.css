@@ -1716,6 +1716,10 @@ body.presentation-mode .cv-lane { width: 320px; }
 .app-topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; margin: -12px -24px 0; padding: 4px 24px; background: #14263a; color: #fff; }
 .app-topbar__brand { display: flex; flex-direction: column; min-width: 0; }
 .app-topbar__version { font-size: 11px; font-weight: 500; color: #b8c4d0; line-height: 1.1; letter-spacing: .02em; }
+/* Label "Nieuw" na een update (idee 107): opvallend, maar klein naast het versienummer. */
+.app-topbar__new { margin-left: 4px; padding: 1px 7px; border: 0; border-radius: 999px; background: #ffe9b8; color: #6b4300; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.app-topbar__new:hover { background: #ffdc8f; }
+.app-topbar__new:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .app-topbar .app-header__title { color: #fff; font-size: 20px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app-topbar__actions { display: flex; align-items: center; gap: 8px; flex: none; }
 .app-topbar :focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 4px #14263a; }

@@ -35,6 +35,10 @@ Heeft een collega intussen ook gedeeld, dan voegt de app beide versies samen, pe
 Is er met een nieuwere versie van de app aan het bord gewerkt, dan zegt de app dat. Herlaad de pagina om de nieuwste versie te krijgen.
 
 ::: nieuw 2026-12-01
+Na een update staat **Nieuw** naast het versienummer linksboven. Klik erop om te zien wat er veranderd is; daarna verdwijnt het label. Dat geldt per browser.
+:::
+
+::: nieuw 2026-12-01
 # Feedback geven
 
 Zie je iets dat beter kan, werkt iets niet, of heb je een idee voor de app? Klik op **Feedback** rechtsboven.

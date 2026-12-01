@@ -27,7 +27,7 @@ const ObeyaToolbar = (function () {
       <header class="app-header">
         <div class="app-topbar">
           <div class="app-topbar__brand">
-            <span class="app-topbar__version" title="Versie van de app">v${H.escapeHtml(OBEYA_APP_VERSION)}</span>
+            <span class="app-topbar__version" title="Versie van de app">v${H.escapeHtml(OBEYA_APP_VERSION)}${state && state.hasUnseenVersion && state.hasUnseenVersion() ? ` <button class="app-topbar__new" data-action="open-help" data-page="nieuw" title="Er is een nieuwe versie: bekijk wat er nieuw is">Nieuw</button>` : ''}</span>
             <h1 class="app-header__title">${H.escapeHtml(meta.name || 'Obeya')}</h1>
           </div>
           ${state ? `<div class="app-topbar__actions">

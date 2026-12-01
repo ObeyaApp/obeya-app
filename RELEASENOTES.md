@@ -4,6 +4,11 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.63.0 — 2026-12-01
+
+### Nieuw
+- **Label Nieuw** — na een update staat **Nieuw** naast het versienummer; een klik toont wat er nieuw is.
+
 ## 0.62.2 — 2026-12-01
 
 ### Opgelost
