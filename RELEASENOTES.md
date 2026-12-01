@@ -4,6 +4,11 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.67.0 — 2026-12-02
+
+### Gewijzigd
+- **Detailscherm** — bovenin altijd dezelfde knoppen in dezelfde volgorde, met **Teamplan** als aan/uit-knop: in één klik in of uit het teamplan.
+
 ## 0.66.0 — 2026-12-01
 
 ### Gewijzigd

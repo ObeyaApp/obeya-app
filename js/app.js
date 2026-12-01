@@ -1488,6 +1488,18 @@
         convertItem(target.dataset.type, target.dataset.id, keuze ? { objectiveId: keuze.value } : undefined);
         break;
       }
+      case 'toggle-teamplan': {
+        const fns = { measurableResult: ObeyaData.updateMeasurableResult, project: ObeyaData.updateProject };
+        const fn = fns[target.dataset.type];
+        const id = target.dataset.id;
+        if (fn) {
+          const nu = target.getAttribute('aria-pressed') === 'true';
+          ObeyaState.mutate((ds) => fn(ds, id, { inTeamPlan: !nu }), nu ? 'uit het teamplan' : 'in het teamplan');
+          const knop = root.querySelector('#chip-teamplan');
+          if (knop) knop.focus({ preventScroll: true });
+        }
+        break;
+      }
       case 'open-vision':
         ObeyaState.select('vision', null, 'view', {});
         { const sluit = root.querySelector('.modal .modal__close'); if (sluit) sluit.focus({ preventScroll: true }); }

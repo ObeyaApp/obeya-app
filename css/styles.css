@@ -2687,3 +2687,4 @@ body.presentation-mode .app-topbar__meta { display: flex; }
 .modal--kind-action { --kind: #5b4a8a; --kind-bg: var(--type-action, #e6e0f3); }
 .modal--detail[class*="modal--kind-"] { border-left: 6px solid var(--kind); }
 .modal__kind { display: inline-block; margin: 0 0 4px; padding: 2px 10px; border-radius: 999px; background: var(--kind-bg); color: var(--kind); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.value-chip--on { background: #e8eef7; border-color: var(--canal); }

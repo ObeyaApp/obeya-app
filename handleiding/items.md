@@ -109,4 +109,8 @@ Draagt een project ook bij aan een meetbaar resultaat van een ander doel, kies d
 - **Op de agenda zetten** (📌) zet een item op de [Agenda](pagina:agenda) voor het volgende overleg. Staat het erop, dan zegt de knop **Staat op de agenda** en is hij oranje gevuld. Op een kaart op het Bord is een grijze, vage punaise uit; een punaise in kleur op een oranje rondje is aan.
 :::
 - **In teamplan** bepaalt wat er in het teamplan en de presentatie komt; zie [afdrukken](pagina:afdrukken).
+
+::: gewijzigd 2026-12-01
+Bovenin elk detailscherm staan de knoppen altijd in dezelfde volgorde: **Status**, **Eigenaar**, **Betrokken**, **Teamplan** (alleen bij een meetbaar resultaat of project) en **Op de agenda zetten**. Met **Teamplan** zet je het item in één klik in het teamplan of haal je het eruit, zonder Bewerken.
+:::
 - **Principes** uit de visie zijn labels op doelen en projecten; zie [Instellingen](pagina:instellingen).

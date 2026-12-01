@@ -337,6 +337,13 @@ const ObeyaModal = (function () {
     return `<button type="button" class="value-chip value-chip--status status-${key}" id="chip-status" data-action="toggle-chip" data-chip="status" aria-expanded="${openChip === 'status'}" aria-controls="chip-panel-status"><span class="value-chip__label">Status</span> <span class="status-dot" aria-hidden="true"></span><strong>${H.escapeHtml(label)}</strong> <span class="value-chip__caret" aria-hidden="true">▾</span></button>`;
   }
 
+  // Teamplan als aan/uit-knop met tekst, op dezelfde plek in elk detailscherm.
+  const TEAMPLAN_TYPES = ['measurableResult', 'project'];
+  function teamPlanToggle(type, entity) {
+    const aan = !!entity.inTeamPlan;
+    return `<button type="button" class="value-chip value-chip--toggle${aan ? ' value-chip--on' : ' value-chip--empty'}" id="chip-teamplan" data-action="toggle-teamplan" data-type="${type}" data-id="${H.escapeHtml(entity.id)}" aria-pressed="${aan}" title="${aan ? 'Uit het teamplan halen' : 'In het teamplan zetten'}"><span class="value-chip__label">Teamplan</span> ${aan ? '<strong>In teamplan</strong>' : '<span>Niet in teamplan</span>'}</button>`;
+  }
+
   function valueChips(dataset, type, entity) {
     const attrs = `data-type="${type}" data-id="${H.escapeHtml(entity.id)}"`;
     const betrokken = Array.isArray(entity.involved) ? entity.involved : [];
@@ -351,7 +358,9 @@ const ObeyaModal = (function () {
     // Ook het label "Te bevestigen" en de knoppen om te beslissen horen in
     // de kopregel (advies UX-designer: niemand hoeft te scrollen).
     return {
-      chips: `${statusChip(dataset, type, entity)} ${H.pendingBadge(entity.id)} ${chip('owner', 'Eigenaar', entity.owner, 'geen eigenaar')} ${chip('involved', 'Betrokken', betrokken.join(', '), 'niemand')}`,
+      // Eén vaste volgorde in elk detailscherm (idee 101, stap 3): status,
+      // eigenaar, betrokken, teamplan (alleen resultaat en project), agenda.
+      chips: `${statusChip(dataset, type, entity)} ${H.pendingBadge(entity.id)} ${chip('owner', 'Eigenaar', entity.owner, 'geen eigenaar')} ${chip('involved', 'Betrokken', betrokken.join(', '), 'niemand')} ${TEAMPLAN_TYPES.includes(type) ? teamPlanToggle(type, entity) : ''} ${flagToggleBtn(entity)}`,
       panel: paneel + ObeyaHistoryView.detailBlock(dataset, entity.id, reviewExtra.me || null, reviewExtra.rejecting || null, reviewExtra.problems || null, reviewExtra.gate || null),
     };
   }
@@ -363,7 +372,7 @@ const ObeyaModal = (function () {
       ${closeBtn()}
       ${crumbs([{ label: 'Obeya', type: '', id: '' }, { label: theme.name, color: ObeyaData.themeColor(theme) }])}
       <h2 class="modal__title">${H.escapeHtml(theme.name)}</h2>
-      ${(() => { const c = valueChips(dataset, 'theme', theme); return `<div class="modal__row">${c.chips} ${flagToggleBtn(theme)}</div>${c.panel}`; })()}
+      ${(() => { const c = valueChips(dataset, 'theme', theme); return `<div class="modal__row">${c.chips}</div>${c.panel}`; })()}
       <p class="rollup-hint muted">Status wordt automatisch bepaald op basis van de doelen bij dit thema. ${H.coverageSentence(ObeyaData.themeCoverage(theme), 'doelen')}</p>
       <p class="modal__description">${theme.description ? H.nl2br(theme.description) : '<span class="muted">Geen beschrijving toegevoegd.</span>'}</p>
       <h3 class="modal__subtitle">${H.entityTypeBadge('objective')} Doelen (${theme.objectives.length})</h3>
@@ -593,7 +602,6 @@ const ObeyaModal = (function () {
       ${(() => { const c = valueChips(dataset, 'objective', objective); return `<div class="modal__row">
         ${c.chips} ${H.principleBadge(objective)}
         ${otherThemes.length > 1 ? `<span class="muted">raakt ${otherThemes.length} thema’s</span>` : ''}
-        ${flagToggleBtn(objective)}
       </div>${c.panel}`; })()}
       ${otherThemes.length > 1 ? `<div class="theme-tags">${otherThemes.map((t) => `<span class="theme-tag">${H.themeSwatch(t)} ${H.escapeHtml(t.name)}</span>`).join('')}</div>` : ''}
       <p class="rollup-hint muted">Status wordt automatisch bepaald op basis van de meetbare resultaten, projecten en acties hieronder. ${H.coverageSentence(ObeyaData.objectiveCoverage(objective), 'onderdelen')}</p>
@@ -673,13 +681,12 @@ const ObeyaModal = (function () {
       ${closeBtn()}
       ${crumbs([{ label: theme.name, type: 'theme', id: theme.id, color: ObeyaData.themeColor(theme) }, { label: objective.title, type: 'objective', id: objective.id }, { label: mr.name }])}
       <h2 class="modal__title">${H.escapeHtml(mr.name)}</h2>
-      ${(() => { const c = valueChips(dataset, 'measurableResult', mr); return `<div class="modal__row">${c.chips} ${H.teamPlanBadge(mr.inTeamPlan)} ${flagToggleBtn(mr)}</div>${c.panel}`; })()}
+      ${(() => { const c = valueChips(dataset, 'measurableResult', mr); return `<div class="modal__row">${c.chips}</div>${c.panel}`; })()}
       <dl class="detail-grid">
         <dt>Klaar als</dt><dd>${mr.doneCriterion ? H.nl2br(mr.doneCriterion) : '<span class="muted">nog niet bepaald</span>'}</dd>
         <dt>Streefkwartaal</dt><dd>${mr.periodYear ? H.escapeHtml(ObeyaData.formatPeriod(mr.periodYear, mr.periodQuarter)) : '<span class="muted">nog niet bepaald</span>'} ${H.lateBadge(mr)}</dd>
         ${ObeyaData.valueText(mr) ? `<dt>Stand</dt><dd>${H.escapeHtml(ObeyaData.valueText(mr))}</dd>` : ''}
         ${mr.sourceStatus ? `<dt>Praktijkstatus</dt><dd>${H.escapeHtml(mr.sourceStatus)}</dd>` : ''}
-        <dt>In teamplan</dt><dd>${mr.inTeamPlan ? 'Ja' : 'Nee'}</dd>
       </dl>
       ${mr.monitoringText ? `<div class="callout"><strong>Monitoren:</strong> ${H.nl2br(mr.monitoringText)}</div>` : ''}
 
@@ -929,7 +936,7 @@ const ObeyaModal = (function () {
       ${closeBtn()}
       ${crumbs([{ label: theme.name, type: 'theme', id: theme.id, color: ObeyaData.themeColor(theme) }, { label: objective.title, type: 'objective', id: objective.id }, { label: project.name }])}
       <h2 class="modal__title">${H.escapeHtml(project.name)}</h2>
-      ${(() => { const c = valueChips(dataset, 'project', project); return `<div class="modal__row">${c.chips} ${H.teamPlanBadge(project.inTeamPlan)} ${H.workTypeBadge(project)} ${H.principleBadge(project)} ${project.periodYear ? `<span class="muted">${H.escapeHtml(ObeyaData.formatPeriod(project.periodYear, project.periodQuarter))}</span>` : ''} ${flagToggleBtn(project)}</div>${c.panel}`; })()}
+      ${(() => { const c = valueChips(dataset, 'project', project); return `<div class="modal__row">${c.chips} ${H.workTypeBadge(project)} ${H.principleBadge(project)} ${project.periodYear ? `<span class="muted">${H.escapeHtml(ObeyaData.formatPeriod(project.periodYear, project.periodQuarter))}</span>` : ''}</div>${c.panel}`; })()}
       <div class="modal__row">${H.relationTags(objective, project)}</div>
       <p class="modal__description">${project.description ? H.nl2br(project.description) : ''}</p>
       ${project.sourceStatus ? `<p class="muted">Praktijkstatus: ${H.escapeHtml(project.sourceStatus)}</p>` : ''}
@@ -1131,7 +1138,7 @@ const ObeyaModal = (function () {
       ${closeBtn()}
       ${crumbs(crumbParts)}
       <h2 class="modal__title">${H.escapeHtml(action.title)}</h2>
-      ${(() => { const c = valueChips(dataset, 'action', action); return `<div class="modal__row">${c.chips} ${action.dueDate ? `<span class="muted">Deadline: ${H.formatDate(action.dueDate)}</span>` : ''} ${flagToggleBtn(action)}</div>${c.panel}`; })()}
+      ${(() => { const c = valueChips(dataset, 'action', action); return `<div class="modal__row">${c.chips} ${action.dueDate ? `<span class="muted">Deadline: ${H.formatDate(action.dueDate)}</span>` : ''}</div>${c.panel}`; })()}
       <p class="modal__description">${action.description ? H.nl2br(action.description) : '<span class="muted">Geen beschrijving toegevoegd.</span>'}</p>
 
 
