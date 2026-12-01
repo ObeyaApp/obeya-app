@@ -10,7 +10,7 @@ weergave: canvas
 
 Bovenaan kies je het niveau (ook met de toetsen 1, 2 en 3):
 
-- **Strategisch:** de thema's en de doelen met hun meetbare resultaten. De visie staat bovenaan in de balk onder de naam van het bord.
+- **Strategisch:** de visie, de thema's en de doelen met hun meetbare resultaten.
 - **Operationeel:** de projecten en acties, te groeperen op doel, thema, eigenaar of status.
 - **Keten:** van thema via doel, meetbaar resultaat en project naar actie, van links naar rechts. Kies hoeveel er per kaart staat (Kop, Standaard, Detail) en hoe de keten ligt (Onder elkaar, Organogram, Mindmap).
 

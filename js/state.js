@@ -1243,14 +1243,30 @@ const ObeyaState = (function () {
   // Het filterpaneel staat standaard dicht, zodat het bord hoog begint; wat
   // er actief is, staat als chips naast de knop. Net als de kamermodus niet
   // opgeslagen.
-  let filterPanelOpen = false;
+  // Welk filtermenu open is (idee 99): 'themes', 'status', 'owner', 'period',
+  // 'more' of null. Hooguit één tegelijk; niet opgeslagen.
+  let openFilterMenu = null;
 
-  function isFilterPanelOpen() {
-    return filterPanelOpen;
+  function getOpenFilterMenu() {
+    return openFilterMenu;
   }
 
-  function toggleFilterPanel() {
-    filterPanelOpen = !filterPanelOpen;
+  function toggleFilterMenu(id) {
+    openFilterMenu = openFilterMenu === id ? null : (id || null);
+    notify();
+  }
+
+  function closeFilterMenu() {
+    if (openFilterMenu === null) return false;
+    openFilterMenu = null;
+    notify();
+    return true;
+  }
+
+  // Alles of niets aanvinken in het menu Thema of Status.
+  function setFilterAll(key, alles) {
+    if (key === 'themes') filters.themeIds = alles ? null : new Set();
+    else if (key === 'status') filters.status = alles ? null : new Set();
     notify();
   }
 
@@ -1278,7 +1294,7 @@ const ObeyaState = (function () {
     view = v;
     // Een open filterpaneel duwt de inhoud omlaag; op een ander tabblad
     // begint het bord weer hoog. Wat er gefilterd is, blijft als chips staan.
-    filterPanelOpen = false;
+    openFilterMenu = null;
     notify();
   }
 
@@ -2043,8 +2059,10 @@ const ObeyaState = (function () {
     landedFromInbox,
     finishLandedInboxItem,
     updateSelectionContext,
-    isFilterPanelOpen,
-    toggleFilterPanel,
+    getOpenFilterMenu,
+    toggleFilterMenu,
+    closeFilterMenu,
+    setFilterAll,
     hasActiveFilters,
     getView,
     setView,

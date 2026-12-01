@@ -239,6 +239,13 @@ const ObeyaModal = (function () {
         inner = viewSettings(dataset, gitTestResult, context.section, context, (extra || {}).me || null, (extra || {}).gate || null);
       } else if (type === 'printSheets') {
         inner = viewPrintSheets(dataset);
+      } else if (type === 'vision') {
+        const meta = dataset.meta || {};
+        inner = `<button class="icon-btn modal__close" data-action="close-modal" aria-label="Sluiten">✕</button>
+          <p class="vision-view__kicker">${H.escapeHtml(meta.name || 'Obeya')}</p>
+          <h2 class="modal__title" id="vision-title">Visie</h2>
+          <p class="vision-view__text">${H.escapeHtml(meta.vision || 'Nog geen visie ingevuld. Vul hem in bij Instellingen → Bord.')}</p>
+          ${meta.lastUpdated ? `<p class="vision-view__date">Peildatum ${H.escapeHtml(H.formatDate(meta.lastUpdated))}</p>` : ''}`;
       } else if (type === 'feedback') {
         inner = ObeyaFeedbackView.viewForm(context, (extra || {}).feedback);
       } else if (type === 'inboxNew') {

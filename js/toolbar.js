@@ -9,6 +9,7 @@ const ObeyaToolbar = (function () {
   // Pictogrammen in de hoofdbalk: lijnen in de tekstkleur, verborgen voor
   // schermlezers; de knop zelf draagt de naam (aria-label) en een tooltip.
   const ICONS = {
+    vision: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>',
     pull: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>',
     push: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M4 17v3h16v-3"/></svg>',
     print: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>',
@@ -27,21 +28,18 @@ const ObeyaToolbar = (function () {
       <header class="app-header">
         <div class="app-topbar">
           <div class="app-topbar__brand">
-            <span class="app-topbar__version" title="Versie van de app">v${H.escapeHtml(OBEYA_APP_VERSION)}${state && state.hasUnseenVersion && state.hasUnseenVersion() ? ` <button class="app-topbar__new" data-action="open-help" data-page="nieuw" title="Er is een nieuwe versie: bekijk wat er nieuw is">Nieuw</button>` : ''}</span>
+            <span class="app-topbar__meta"><span class="app-topbar__version" title="Versie van de app">v${H.escapeHtml(OBEYA_APP_VERSION)}${state && state.hasUnseenVersion && state.hasUnseenVersion() ? ` <button class="app-topbar__new" data-action="open-help" data-page="nieuw" title="Er is een nieuwe versie: bekijk wat er nieuw is">Nieuw</button>` : ''}</span>${meta.lastUpdated ? `<span class="app-topbar__date">Peildatum <strong>${H.formatDate(meta.lastUpdated)}</strong></span>` : ''}</span>
             <h1 class="app-header__title">${H.escapeHtml(meta.name || 'Obeya')}</h1>
           </div>
           ${state ? `<div class="app-topbar__actions">
             ${state.getInbox ? ObeyaInboxView.topbarCounter(state.getInbox(), state.isGitConfigured()) : ''}
             ${renderTeamStatus(state)}
+            ${meta.vision ? `<button class="topbar-btn topbar-btn--labeled topbar-btn--vision" data-action="open-vision" aria-haspopup="dialog" title="De visie groot in beeld">${ICONS.vision}<span>Visie</span></button>` : ''}
             <button class="topbar-btn topbar-btn--icon" data-action="open-print" title="Afdrukken: muurvellen om op te hangen" aria-label="Afdrukken">${ICONS.print}</button>
             <button class="topbar-btn topbar-btn--icon" data-action="open-settings" data-section="board" title="Instellingen: bord, eigenaren, statuslabels, weergave, team en data" aria-label="Instellingen">${ICONS.settings}</button>
             ${ObeyaFeedbackView.button()}
             ${helpButton(state)}
           </div>` : ''}
-        </div>
-        <div class="app-visionbar">
-          ${meta.vision ? `<p class="app-header__vision" title="${H.escapeHtml(meta.vision)}"><strong>Visie:</strong> ${H.escapeHtml(meta.vision)}</p>` : '<span></span>'}
-          ${meta.lastUpdated ? `<p class="app-visionbar__date">Peildatum <strong>${H.formatDate(meta.lastUpdated)}</strong></p>` : ''}
         </div>
       </header>`;
   }
@@ -70,22 +68,6 @@ const ObeyaToolbar = (function () {
     return `<div class="tabs" role="tablist">
       ${tabs.map(([id, label]) => `<button class="tab ${view === id ? 'tab--active' : ''}" role="tab" aria-selected="${view === id}" data-view="${id}">${label}</button>`).join('')}
     </div>`;
-  }
-
-  // Zelfde segmented-toggle-patroon/CSS als Overzicht/Detail. Bewust een
-  // zichtbare, tekstueel gelabelde knop i.p.v. een verborgen modifier-klik —
-  // dat laatste is minder ontdekbaar en riskeert een "mode error": klikken
-  // en het tegenovergestelde krijgen van wat je verwachtte. Zie ROADMAP
-  // idee 36.
-  function renderChipModeToggle(mode) {
-    const opt = (value, label, title) => `
-      <button class="zoom-toggle__btn ${mode === value ? 'zoom-toggle__btn--active' : ''}" data-action="set-chip-mode" data-chip-mode="${value}" aria-pressed="${mode === value}" title="${title}">${label}</button>`;
-    return `
-      <span class="muted filter-chipmode-label">Klikken op een filterchip:</span>
-      <div class="zoom-toggle" role="group" aria-label="Klikgedrag filterchips">
-        ${opt('exclude', 'Uitsluiten', 'Klikken sluit dat item uit, de rest blijft zichtbaar')}
-        ${opt('include', 'Insluiten', 'Klikken toont alleen dat item (en wat je verder aanklikt)')}
-      </div>`;
   }
 
   // Welke filters een weergave werkelijk toepast. De filterbalk toont alleen
@@ -137,77 +119,102 @@ const ObeyaToolbar = (function () {
     return chips;
   }
 
-  // Eén regel: de knop Filters (met het aantal actieve), zoeken, en de actieve
-  // filters als chips die je los weghaalt. De chips zelf staan in een paneel
-  // dat standaard dicht is, zodat het bord hoog op het scherm begint (idee 55).
-  // Het paneel staat altijd in de HTML (hidden als het dicht is), zodat de
-  // focus na een klik op een chip terugkomt op dezelfde chip.
-  // Volgorde: de knop Filters, het paneel dat eronder openklapt, en daaronder
-  // (direct boven de inhoud) het zoekveld en wat er nu gefilterd is. Met het
-  // paneel dicht staat alles op één regel.
-  function renderFilterBar(dataset, filters, hasActive, chipMode, available, panelOpen) {
+  // De filterbalk als één rij knoppen (idee 99, advies UX-designer 1 december
+  // 2026): Thema, Status, Eigenaar, Periode en Meer openen elk een klein
+  // paneel met vinkjes of keuzerondjes, de knop zegt wat er gekozen is.
+  // Daarnaast het zoekveld; eronder, alleen als er iets actief is, de
+  // actieve filters om één voor één weg te halen. Een vinkje betekent "tonen";
+  // de oude schakelaar Uitsluiten/Insluiten is weg.
+  function menuKnop(id, label, waarde, open, actief) {
+    return `<button type="button" class="filter-menu__btn${actief ? ' filter-menu__btn--on' : ''}" id="fm-btn-${id}" data-action="toggle-filter-menu" data-menu="${id}" aria-expanded="${open ? 'true' : 'false'}" aria-controls="fm-${id}">${H.escapeHtml(label)}${waarde ? `: <strong>${H.escapeHtml(waarde)}</strong>` : ''} <span aria-hidden="true">▾</span></button>`;
+  }
+
+  function menu(id, label, waarde, open, actief, inhoud) {
+    return `<div class="filter-menu${open ? ' filter-menu--open' : ''}">
+      ${menuKnop(id, label, waarde, open, actief)}
+      <div class="filter-menu__panel" id="fm-${id}" role="group" aria-label="${H.escapeHtml(label)}" ${open ? '' : 'hidden'}>${inhoud}
+        <button type="button" class="btn btn--primary filter-menu__done" data-action="toggle-filter-menu" data-menu="${id}">Klaar</button>
+      </div>
+    </div>`;
+  }
+
+  function vink(id, naam, waarde, aan, label, extra) {
+    return `<label class="filter-menu__option"><input type="checkbox" id="${id}" name="${naam}" value="${H.escapeHtml(waarde)}" ${aan ? 'checked' : ''}> ${extra || ''}<span>${H.escapeHtml(label)}</span></label>`;
+  }
+
+  function keuze(id, naam, waarde, aan, label) {
+    return `<label class="filter-menu__option"><input type="radio" id="${id}" name="${naam}" value="${H.escapeHtml(waarde)}" ${aan ? 'checked' : ''}> <span>${H.escapeHtml(label)}</span></label>`;
+  }
+
+  function allesNiets(key) {
+    return `<div class="filter-menu__quick"><button type="button" class="link-btn" data-action="filter-all" data-filter-key="${key}">Alles</button><button type="button" class="link-btn" data-action="filter-none" data-filter-key="${key}">Niets</button></div>`;
+  }
+
+  function telling(gekozen, alle, naam) {
+    if (gekozen === null || gekozen.length === alle.length) return '';
+    if (!gekozen.length) return 'geen';
+    if (gekozen.length === 1) return naam(gekozen[0]);
+    return `${gekozen.length} van ${alle.length}`;
+  }
+
+  function renderFilterBar(dataset, filters, hasActive, chipMode, available, openMenu) {
     const toon = new Set(available || ALLE_FILTERS);
     if (!ObeyaData.getPrinciples(dataset).length) toon.delete('principle');
     if (!toon.size) return '';
-    const owners = ObeyaData.getOwnerOptions(dataset);
     const years = ObeyaData.getAvailableYears(dataset);
-    const chipHint = chipMode === 'include' ? 'Klik om alleen dit te tonen' : 'Klik om dit uit te sluiten';
-    const heeftChips = toon.has('themes') || toon.has('status');
-    const overige = ['owner', 'period', 'teamPlan', 'principle'].some((k) => toon.has(k));
     const actief = activeFilterChips(dataset, filters, toon);
-    const aantal = actief.length + (toon.has('search') && filters.search ? 1 : 0);
-    const heeftPaneel = heeftChips || overige;
+    const knoppen = [];
+    if (toon.has('themes')) {
+      const gekozen = filters.themeIds === null ? null : dataset.themes.filter((t) => filters.themeIds.has(t.id));
+      const waarde = telling(gekozen && gekozen.map((t) => t.id), dataset.themes, (id) => dataset.themes.find((t) => t.id === id).name);
+      knoppen.push(menu('themes', 'Thema', waarde, openMenu === 'themes', !!waarde, `${allesNiets('themes')}
+        ${dataset.themes.map((t) => vink(`filter-theme-${H.escapeHtml(t.id)}`, 'filter-theme', t.id, filters.themeIds === null || filters.themeIds.has(t.id), t.name, H.themeSwatch(t))).join('')}`));
+    }
+    if (toon.has('status')) {
+      const alle = ObeyaData.STATUS_VALUES;
+      const gekozen = filters.status === null ? null : alle.filter((st) => filters.status.has(st));
+      const waarde = telling(gekozen, alle, (st) => ObeyaData.statusLabelFor('objective', st, dataset));
+      knoppen.push(menu('status', 'Status', waarde, openMenu === 'status', !!waarde, `${allesNiets('status')}
+        ${alle.map((st) => vink(`filter-status-${st}`, 'filter-status', st, filters.status === null || filters.status.has(st), ObeyaData.statusLabelFor('objective', st, dataset), `<span class="status-dot status-dot--${st}" aria-hidden="true"></span>`)).join('')}`));
+    }
+    if (toon.has('owner')) {
+      const groepen = ObeyaData.ownersByRole(dataset);
+      knoppen.push(menu('owner', 'Eigenaar', filters.owner || '', openMenu === 'owner', !!filters.owner, `
+        ${keuze('filter-owner-alle', 'filter-owner', '', !filters.owner, 'Iedereen')}
+        ${groepen.map((g) => `${g.label ? `<p class="filter-menu__group">${H.escapeHtml(g.label)}</p>` : ''}${g.names.map((o, i) => keuze(`filter-owner-${H.escapeHtml(g.label || '')}-${i}`.replace(/\s+/g, '-'), 'filter-owner', o, filters.owner === o, o)).join('')}`).join('')}`));
+    }
+    if (toon.has('period')) {
+      const waarde = [filters.year || '', filters.quarter ? `Q${filters.quarter}` : ''].filter(Boolean).join(' ');
+      knoppen.push(menu('period', 'Periode', waarde, openMenu === 'period', !!waarde, `
+        <fieldset class="filter-menu__set"><legend>Jaar</legend>
+          ${keuze('filter-year-alle', 'filter-year', '', !filters.year, 'Alle jaren')}
+          ${years.map((y) => keuze(`filter-year-${y}`, 'filter-year', y, filters.year === y, String(y))).join('')}
+        </fieldset>
+        <fieldset class="filter-menu__set"><legend>Kwartaal</legend>
+          ${keuze('filter-quarter-alle', 'filter-quarter', '', !filters.quarter, 'Alle kwartalen')}
+          ${[1, 2, 3, 4].map((q) => keuze(`filter-quarter-${q}`, 'filter-quarter', q, filters.quarter === q, `Q${q}`)).join('')}
+        </fieldset>`));
+    }
+    if (toon.has('principle') || toon.has('teamPlan')) {
+      const aantal = (toon.has('principle') && filters.principle ? 1 : 0) + (toon.has('teamPlan') && filters.teamPlanOnly ? 1 : 0);
+      knoppen.push(menu('more', 'Meer', aantal ? String(aantal) : '', openMenu === 'more', !!aantal, `
+        ${toon.has('teamPlan') ? `<label class="filter-menu__option"><input type="checkbox" id="filter-teamplan" ${filters.teamPlanOnly ? 'checked' : ''}> <span>Alleen teamplan</span></label>` : ''}
+        ${toon.has('principle') ? `<fieldset class="filter-menu__set"><legend>Principe</legend>
+          ${keuze('filter-principle-alle', 'filter-principle', '', !filters.principle, 'Alle principes')}
+          ${ObeyaData.getPrinciples(dataset).map((p, i) => keuze(`filter-principle-${i}`, 'filter-principle', p.id, filters.principle === p.id, p.name)).join('')}
+          ${keuze('filter-principle-geen', 'filter-principle', ObeyaData.NO_PRINCIPLE, filters.principle === ObeyaData.NO_PRINCIPLE, 'Zonder principe')}
+        </fieldset>` : ''}`));
+    }
     return `
       <div class="filter-bar">
-        ${heeftPaneel ? `<button class="btn btn--ghost btn--small filter-toggle" id="filter-toggle" data-action="toggle-filter-panel" aria-expanded="${panelOpen ? 'true' : 'false'}" aria-controls="filter-panel">Filters${aantal ? ` (${aantal})` : ''} ${panelOpen ? '▴' : '▾'}</button>` : ''}
-        ${heeftPaneel ? `<div class="filter-panel" id="filter-panel" ${panelOpen ? '' : 'hidden'}>
-          ${heeftChips && !toon.has('themes') ? `<div class="filter-bar__row">${renderChipModeToggle(chipMode)}</div>` : ''}
-          ${toon.has('themes') ? `<div class="filter-bar__row">
-            ${heeftChips ? renderChipModeToggle(chipMode) : ''}
-            <div class="filter-group" role="group" aria-label="Filter op thema">
-              ${dataset.themes.map((t) => `
-                <button class="chip filter-chip ${filters.themeIds === null || filters.themeIds.has(t.id) ? 'chip--on' : ''}" id="filter-theme-${H.escapeHtml(t.id)}" data-filter-theme="${t.id}" title="${chipHint}: ${H.escapeHtml(t.name)}">
-                  ${H.themeSwatch(t)}<span class="status-dot status-dot--${t.status}" aria-hidden="true"></span>${H.escapeHtml(t.name)}
-                </button>`).join('')}
-            </div>
-          </div>` : ''}
-          ${toon.has('status') || overige ? `<div class="filter-bar__row">
-            ${toon.has('status') ? `<div class="filter-group" role="group" aria-label="Filter op status">
-              ${ObeyaData.STATUS_VALUES.map((s) => `
-                <button class="chip filter-chip ${filters.status === null || filters.status.has(s) ? 'chip--on' : ''}" id="filter-status-${s}" data-filter-status="${s}" title="${chipHint}: ${H.escapeHtml(ObeyaData.statusLabelFor('objective', s, dataset))}">
-                  ${H.statusPill(s, { compact: true, entityType: 'objective' })}
-                </button>`).join('')}
-            </div>` : ''}
-            ${toon.has('owner') ? `<select id="filter-owner" aria-label="Filter op eigenaar">
-              <option value="">Alle eigenaren</option>
-              ${H.ownerOptionsHtml(dataset, filters.owner)}
-            </select>` : ''}
-            ${toon.has('period') ? `<select id="filter-year" aria-label="Filter op jaar">
-              <option value="">Alle jaren</option>
-              ${years.map((y) => `<option value="${y}" ${filters.year === y ? 'selected' : ''}>${y}</option>`).join('')}
-            </select>
-            <select id="filter-quarter" aria-label="Filter op kwartaal">
-              <option value="">Alle kwartalen</option>
-              ${[1, 2, 3, 4].map((q) => `<option value="${q}" ${filters.quarter === q ? 'selected' : ''}>Q${q}</option>`).join('')}
-            </select>` : ''}
-            ${toon.has('principle') ? `<select id="filter-principle" aria-label="Filter op principe">
-              <option value="">Alle principes</option>
-              ${ObeyaData.getPrinciples(dataset).map((p) => `<option value="${H.escapeHtml(p.id)}" ${filters.principle === p.id ? 'selected' : ''}>${H.escapeHtml(p.name)}</option>`).join('')}
-              <option value="${ObeyaData.NO_PRINCIPLE}" ${filters.principle === ObeyaData.NO_PRINCIPLE ? 'selected' : ''}>Zonder principe</option>
-            </select>` : ''}
-            ${toon.has('teamPlan') ? `<label class="filter-checkbox">
-              <input type="checkbox" id="filter-teamplan" ${filters.teamPlanOnly ? 'checked' : ''}>
-              Alleen teamplan
-            </label>` : ''}
-          </div>` : ''}
-        </div>` : ''}
-        <div class="filter-bar__row filter-bar__current">
+        <div class="filter-bar__row filter-bar__menus" role="group" aria-label="Filters">
+          ${knoppen.join('')}
           ${toon.has('search') ? `<input type="search" id="filter-search" placeholder="Zoeken..." value="${H.escapeHtml(filters.search)}" aria-label="Zoeken in de Obeya">` : ''}
-          ${actief.length ? `<div class="filter-active" role="group" aria-label="Actieve filters">
-            ${actief.map(([key, label]) => `<span class="filter-active__chip">${H.escapeHtml(label)}<button class="filter-active__remove" data-action="clear-filter" data-filter-key="${key}" aria-label="Filter ${H.escapeHtml(label)} weghalen" title="Weghalen">×</button></span>`).join('')}
-          </div>` : ''}
-          ${hasActive ? '<button class="btn btn--ghost btn--small" data-action="clear-filters">Filters wissen</button>' : ''}
         </div>
+        ${actief.length || hasActive ? `<div class="filter-active" role="group" aria-label="Actieve filters">
+          ${actief.map(([key, label]) => `<span class="filter-active__chip">${H.escapeHtml(label)}<button class="filter-active__remove" data-action="clear-filter" data-filter-key="${key}" aria-label="Filter ${H.escapeHtml(label)} weghalen" title="Weghalen">×</button></span>`).join('')}
+          ${hasActive ? '<button class="link-btn" data-action="clear-filters">Filters wissen</button>' : ''}
+        </div>` : ''}
       </div>`;
   }
 

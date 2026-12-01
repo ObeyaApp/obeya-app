@@ -164,7 +164,7 @@
       </div>
       ${ObeyaToolbar.renderFilterBar(dataset, filters, ObeyaState.hasActiveFilters(), ObeyaState.getChipFilterMode(),
         ObeyaToolbar.filtersForView(view, { matrixMode: ObeyaState.getMatrixMode(), canvasLens: ObeyaState.getCanvasState().lens }),
-        ObeyaState.isFilterPanelOpen())}
+        ObeyaState.getOpenFilterMenu())}
       <main class="board-main">${view === 'canvas'
         ? ObeyaCanvas.render(dataset, filters, ObeyaState.getCanvasState())
         : view === 'teamplan'
@@ -320,7 +320,7 @@
   root.addEventListener('pointerdown', (e) => {
     const viewport = e.target.closest('.canvas-viewport');
     if (!viewport || e.button !== 0) return;
-    if (e.target.closest('.cv-card, .cv-theme__head, .cv-group__head, .cv-lane__head, button, a, select, input')) return;
+    if (e.target.closest('.cv-card, .cv-theme__head, .cv-group__head, .cv-lane__head, .cv-vision, button, a, select, input')) return;
     pan = { viewport, x: e.clientX, y: e.clientY, left: viewport.scrollLeft, top: viewport.scrollTop, id: e.pointerId };
     viewport.setPointerCapture(e.pointerId);
     viewport.classList.add('is-panning');
@@ -359,7 +359,7 @@
 
   // Een venster sluiten en de focus terugzetten op de knop die het opende,
   // zodat wie met het toetsenbord werkt niet bovenaan de pagina begint.
-  const OPENERS = { settings: '[data-action="open-settings"]', printSheets: '[data-action="open-print"]', reviewRound: '[data-action="open-review"]', inboxNew: '[data-action="inbox-new"]', feedback: '[data-action="open-feedback"]' };
+  const OPENERS = { settings: '[data-action="open-settings"]', printSheets: '[data-action="open-print"]', reviewRound: '[data-action="open-review"]', inboxNew: '[data-action="inbox-new"]', feedback: '[data-action="open-feedback"]', vision: '[data-action="open-vision"]' };
   // Het laatst geopende item, voor de context van de feedback (idee 100).
   let laatsteItem = null;
   const ITEMSOORTEN = { theme: 'Thema', objective: 'Doel', measurableResult: 'Meetbaar resultaat', project: 'Project', action: 'Actie' };
@@ -1188,6 +1188,8 @@
   // -----------------------------------------------------------------------
 
   root.addEventListener('click', (e) => {
+    // Klikken buiten een open filtermenu sluit het.
+    if (ObeyaState.getOpenFilterMenu() && !e.target.closest('.filter-menu')) ObeyaState.closeFilterMenu();
     // Theme picker checkboxes inside the objective edit form are purely
     // cosmetic until Save is pressed (their checked state is only read when
     // the form is submitted) — the browser handles the toggle natively and
@@ -1253,8 +1255,17 @@
         if (knop) knop.focus({ preventScroll: true });
         break;
       }
-      case 'toggle-filter-panel':
-        ObeyaState.toggleFilterPanel();
+      case 'toggle-filter-menu': {
+        const id = target.dataset.menu;
+        ObeyaState.toggleFilterMenu(id);
+        const eerste = root.querySelector(`#fm-${id} input`);
+        if (eerste && ObeyaState.getOpenFilterMenu() === id) eerste.focus({ preventScroll: true });
+        else { const knop = root.querySelector(`#fm-btn-${id}`); if (knop) knop.focus({ preventScroll: true }); }
+        break;
+      }
+      case 'filter-all':
+      case 'filter-none':
+        ObeyaState.setFilterAll(target.dataset.filterKey, action === 'filter-all');
         break;
       case 'new-theme':
         ObeyaState.select('theme', null, 'new', {});
@@ -1479,6 +1490,10 @@
         convertItem(target.dataset.type, target.dataset.id, keuze ? { objectiveId: keuze.value } : undefined);
         break;
       }
+      case 'open-vision':
+        ObeyaState.select('vision', null, 'view', {});
+        { const sluit = root.querySelector('.modal .modal__close'); if (sluit) sluit.focus({ preventScroll: true }); }
+        break;
       case 'open-feedback':
         openFeedback();
         break;
@@ -1691,9 +1706,6 @@
       case 'set-zoom':
         ObeyaState.setZoomLevel(target.dataset.zoom);
         break;
-      case 'set-chip-mode':
-        ObeyaState.setChipFilterMode(target.dataset.chipMode);
-        break;
       case 'set-matrix-mode':
         ObeyaState.setMatrixMode(target.dataset.matrixMode);
         break;
@@ -1857,6 +1869,14 @@
       return;
     }
     if (e.key === 'Escape') {
+      // Een open filtermenu sluit eerst, met de focus op zijn knop.
+      const menuOpen = ObeyaState.getOpenFilterMenu();
+      if (menuOpen) {
+        ObeyaState.closeFilterMenu();
+        const knop = root.querySelector(`#fm-btn-${menuOpen}`);
+        if (knop) knop.focus({ preventScroll: true });
+        return;
+      }
       // Het statuspaneel van het team sluit eerst, met de focus op de chip.
       const paneel = document.querySelector('.team-status__menu[open]');
       if (paneel) { paneel.open = false; paneel.querySelector('summary').focus(); return; }
@@ -1882,12 +1902,6 @@
         return;
       }
       if (ObeyaState.getSelection()) { closeModal(); return; }
-      if (ObeyaState.isFilterPanelOpen() && !ObeyaState.isPresentationMode()) {
-        ObeyaState.toggleFilterPanel();
-        const knop = document.getElementById('filter-toggle');
-        if (knop) knop.focus({ preventScroll: true });
-        return;
-      }
       if (ObeyaState.getView() === 'canvas' && ObeyaState.getCanvasState().focusId) { ObeyaState.toggleCanvasFocus(null); return; }
       if (ObeyaState.getView() === 'canvas' && ObeyaState.getCanvasState().selecting) { ObeyaState.toggleCanvasSelecting(); const knop = root.querySelector('.canvas-controls [data-action="canvas-select-mode"]'); if (knop) knop.focus(); return; }
       if (ObeyaState.isPresentationMode()) { ObeyaState.togglePresentationMode(); return; }
@@ -2049,7 +2063,9 @@
       if (fn) ObeyaState.mutate((ds) => fn(ds, id, { owner: e.target.value.trim() }));
       return;
     }
-    if (e.target.id === 'filter-owner') {
+    if (e.target.name === 'filter-theme') { ObeyaState.toggleThemeFilter(e.target.value); return; }
+    if (e.target.name === 'filter-status') { ObeyaState.toggleStatusFilter(e.target.value); return; }
+    if (e.target.name === 'filter-owner') {
       ObeyaState.setOwnerFilter(e.target.value);
       return;
     }
@@ -2074,15 +2090,15 @@
       if (radio) radio.checked = true;
       return;
     }
-    if (e.target.id === 'filter-principle') {
+    if (e.target.name === 'filter-principle') {
       ObeyaState.setPrincipleFilter(e.target.value);
       return;
     }
-    if (e.target.id === 'filter-year') {
+    if (e.target.name === 'filter-year') {
       ObeyaState.setYearFilter(e.target.value);
       return;
     }
-    if (e.target.id === 'filter-quarter') {
+    if (e.target.name === 'filter-quarter') {
       ObeyaState.setQuarterFilter(e.target.value);
       return;
     }

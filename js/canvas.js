@@ -462,8 +462,11 @@ const ObeyaCanvas = (function () {
   function renderStrategic(dataset, filters, ctx) {
     const themes = H.visibleThemes(dataset, filters);
     const visible = new Set(themes.map((t) => t.id));
-    // De visie staat al in de balk onder de kop; hier niet nog een keer.
+    // De visie als wortel boven de thema's (de balk bovenaan is weg sinds
+    // 0.65.0; daar staat nu de knop Visie).
+    const vision = dataset.meta && dataset.meta.vision;
     const content = `
+      ${vision ? `<div class="cv-vision"><span class="cv-vision__label">Visie</span><p>${H.escapeHtml(vision)}</p></div>` : ''}
       <div class="cv-themes">
         ${themes.map((t) => `
           <section class="cv-theme" style="--theme-color:${H.escapeHtml(ObeyaData.themeColor(t))}" aria-label="Thema ${H.escapeHtml(t.name)}">

@@ -7,16 +7,20 @@ volgorde: 3
 
 # Filteren
 
-Klik op **Filters** naast het zoekveld. Je kunt filteren op thema, status, eigenaar, jaar, kwartaal, principe en "alleen teamplan". ✕ op een actief filter haalt alleen dat filter weg, **Filters wissen** alles.
-
 ::: gewijzigd 2026-12-01
-Het filterpaneel klapt open onder de knop **Filters**. Het zoekveld en de actieve filters staan daaronder, direct boven wat je ziet. Is het paneel dicht, dan staat alles op één regel.
+Boven het bord staat één rij knoppen: **Thema**, **Status**, **Eigenaar**, **Periode** en **Meer** (principe en "alleen teamplan"), met het zoekveld ernaast. Klik op een knop om een klein menu te openen:
+
+- Bij **Thema** en **Status** staat een vinkje bij wat je ziet. Haal een vinkje weg om dat te verbergen. Met **Alles** zie je weer alles; met **Niets** begin je leeg en vink je alleen aan wat je wilt zien.
+- Bij **Eigenaar**, **Periode** en het principe kies je één waarde.
+- De knop zegt wat er gekozen is, bijvoorbeeld "Status: 2 van 5".
+- Escape of een klik ernaast sluit het menu.
+
+Staat er een filter aan, dan staat het eronder als losse regel: ✕ haalt alleen dat filter weg, **Filters wissen** alles. In de kamermodus blijft die regel staan, zodat iedereen ziet dat het bord gefilterd is.
 :::
 
-Bij de thema's en statussen kies je wat een klik doet:
-
-- **Uitsluiten:** klikken haalt dat thema of die status weg, de rest blijft zichtbaar.
-- **Insluiten:** klikken toont alleen dat thema of die status (en wat je er verder bij aanklikt).
+::: vervallen 2026-12-01
+De keuze tussen Uitsluiten en Insluiten bestaat niet meer: een vinkje betekent altijd "tonen".
+:::
 
 Elke weergave toont alleen de filters die er iets doen. De Agenda, het Teamplan en Stukken hebben geen filters.
 

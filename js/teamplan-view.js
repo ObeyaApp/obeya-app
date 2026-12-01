@@ -147,6 +147,7 @@ const ObeyaTeamPlanView = (function () {
     return `
       <div class="timeline-wrap teamplan">
         ${kop}
+        ${meta.vision ? `<blockquote class="teamplan__vision"><span>Visie</span>${esc(meta.vision)}</blockquote>` : ''}
         ${aandachtSectie(dataset, plan)}
         ${principes(dataset)}
         ${plan.themes.map(({ theme, objectives }) => `

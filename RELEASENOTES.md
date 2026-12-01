@@ -4,6 +4,19 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.65.0 — 2026-12-01
+
+### Gewijzigd
+- **Visie** — staat niet meer altijd bovenaan. De knop **Visie** toont hem groot, ook in de kamermodus; in Samenhang → Strategisch en op het Teamplan staat hij bovenaan. De peildatum staat naast het versienummer.
+
+## 0.64.0 — 2026-12-01
+
+### Gewijzigd
+- **Filters als keuzelijsten** — één rij knoppen: Thema, Status, Eigenaar, Periode en Meer, elk met een klein menu. De knop zegt wat er gekozen is. Uitsluiten/Insluiten is weg: een vinkje betekent tonen.
+
+### Opgelost
+- **Telefoon** — de knoppen naast de tabbladen maken de pagina niet meer breder dan het scherm.
+
 ## 0.63.0 — 2026-12-01
 
 ### Nieuw
