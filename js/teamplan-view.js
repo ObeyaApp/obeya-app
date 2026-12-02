@@ -27,7 +27,8 @@ const ObeyaTeamPlanView = (function () {
   }
 
   // Eén regel in een aandachtslijst: wat, waar, waarom, wie.
-  function aandachtRegel(dataset, { theme, objective, type, item }, reden) {
+  function aandachtRegel(dataset, { theme, objective, type, item }, redenen) {
+    const lijst = (Array.isArray(redenen) ? redenen : [redenen]).filter(Boolean);
     return `
       <li class="timeline-item" data-open="${type}:${esc(item.id)}" tabindex="0" role="button" aria-label="${esc(`${TYPE[type]}: ${naam(item)}`)}">
         <div class="timeline-item__date">${TYPE[type]}</div>
@@ -35,7 +36,7 @@ const ObeyaTeamPlanView = (function () {
           <div class="timeline-item__head">
             ${H.statusPill(item.status, { compact: true, entityType: type })}
             <span class="muted">${H.themeSwatch(theme)} ${esc(theme.name)} / ${esc(objective.title)}</span>
-            ${reden ? `<span class="relation-tag relation-tag--unmapped">${esc(reden)}</span>` : ''}
+            ${lijst.map((r) => `<span class="relation-tag relation-tag--unmapped">${esc(r)}</span>`).join('')}
             <span class="agenda-owner">${esc(item.owner ? `Eigenaar: ${item.owner}` : 'Geen eigenaar')}</span>
           </div>
           <p class="timeline-item__text">${esc(naam(item))}</p>
@@ -47,10 +48,17 @@ const ObeyaTeamPlanView = (function () {
     const afwijkingen = D.teamPlanAttention(dataset, plan);
     const gaten = D.teamPlanGaps(dataset, plan);
     const buiten = D.redOutsideTeamPlan(dataset);
-    const regels = [
-      ...afwijkingen.map((a) => aandachtRegel(dataset, a, a.late ? 'te laat' : '')),
-      ...gaten.map((g) => aandachtRegel(dataset, g, g.gap)),
-    ];
+    // Eén regel per item, met al zijn redenen; afwijkingen eerst (rood, te
+    // laat, aandacht), daarna wat alleen een gat heeft.
+    const perItem = new Map();
+    const voegToe = (x, reden) => {
+      const sleutel = `${x.type}:${x.item.id}`;
+      if (!perItem.has(sleutel)) perItem.set(sleutel, { x, redenen: [] });
+      if (reden) perItem.get(sleutel).redenen.push(reden);
+    };
+    afwijkingen.forEach((a) => voegToe(a, a.late ? 'te laat' : ''));
+    gaten.forEach((g) => voegToe(g, g.gap));
+    const regels = [...perItem.values()].map(({ x, redenen }) => aandachtRegel(dataset, x, redenen));
     return `
       <section class="modal-section teamplan__attention" aria-labelledby="tp-aandacht">
         <div class="modal-section__head"><h3 id="tp-aandacht">Wat aandacht vraagt (${regels.length})</h3></div>

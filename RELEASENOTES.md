@@ -4,6 +4,11 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.71.1 — 2026-12-02
+
+### Opgelost
+- **Teamplan** — een item met meer redenen (bijvoorbeeld aandacht nodig, geen eigenaar en nog geen project) staat onder *Wat aandacht vraagt* één keer, met alle redenen erbij.
+
 ## 0.71.0 — 2026-12-02
 
 ### Gewijzigd

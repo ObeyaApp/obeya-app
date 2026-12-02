@@ -21,6 +21,8 @@ Bovenaan staat wat binnen het plan aandacht vraagt:
 - een meetbaar resultaat of project uit het plan zonder eigenaar;
 - een meetbaar resultaat uit het plan waar nog geen project aan bijdraagt.
 
+Een item met meer redenen staat er één keer, met alle redenen erbij.
+
 Staat er buiten het plan iets op buiten koers, dan zegt een regel daaronder hoeveel. Klap hem open om te zien wat. Zo verstopt de keuze voor het plan geen afwijking.
 
 # Samenstellen
