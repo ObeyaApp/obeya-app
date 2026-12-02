@@ -1320,7 +1320,6 @@ table.matrix th { font-size: var(--obeya-font-size-xs); font-weight: 600; color:
 .relation-form__kind input[type="radio"] { width: auto; min-width: 18px; height: 18px; margin: 0; padding: 0; }
 .relations > p.muted { font-size: var(--obeya-font-size-sm); margin: 0; }
 .relation-form__kind .field-hint { flex-basis: 100%; margin: 0; }
-.relations .modal-section__buttons .btn { min-height: 44px; }
 
 .owner-add-form {
   display: flex;

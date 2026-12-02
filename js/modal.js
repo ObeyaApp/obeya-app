@@ -658,7 +658,7 @@ const ObeyaModal = (function () {
           <h3>Meetbare resultaten en wat eraan bijdraagt</h3>
           <span class="modal-section__buttons">
             <button class="btn btn--small" data-action="new-measurableResult" data-objective-id="${objective.id}">+ Meetbaar resultaat</button>
-            <button class="btn btn--small btn--ghost" data-action="bulk-measurableResults" data-objective-id="${objective.id}" title="Een lijst met één meetbaar resultaat per regel">+ Meerdere tegelijk</button>
+            <button class="btn btn--small" data-action="bulk-measurableResults" data-objective-id="${objective.id}" title="Een lijst met één meetbaar resultaat per regel">+ Meerdere tegelijk</button>
             <button class="btn btn--small" data-action="new-project" data-objective-id="${objective.id}">+ Project</button>
           </span>
         </div>
@@ -781,7 +781,7 @@ const ObeyaModal = (function () {
         return `
           <section class="modal-section">
             <div class="modal-section__head"><h3>Draagt bij: projecten &amp; acties (${total})</h3>
-              <span class="modal-section__buttons"><button class="btn btn--small btn--ghost" data-action="bulk-actions" data-mr-id="${H.escapeHtml(mr.id)}" data-objective-id="${H.escapeHtml(objective.id)}" title="Een lijst met één actie per regel, gekoppeld aan dit resultaat">+ Meerdere acties</button></span></div>
+              <span class="modal-section__buttons"><button class="btn btn--small" data-action="bulk-actions" data-mr-id="${H.escapeHtml(mr.id)}" data-objective-id="${H.escapeHtml(objective.id)}" title="Een lijst met één actie per regel, gekoppeld aan dit resultaat">+ Meerdere acties</button></span></div>
             ${total
               ? `<ul class="item-list">${projects.map((p) => projectRow(dataset, objective, p)).join('')}${actions.map((a) => actionRow(a)).join('')}</ul>`
               : '<p class="muted">Nog geen project of actie hieraan gekoppeld.</p>'}
@@ -2145,7 +2145,7 @@ const ObeyaModal = (function () {
     return `
       <section class="modal-section relations">
         <div class="modal-section__head"><h3>Koppelingen${totaal ? ` (${totaal})` : ''}</h3>
-          <span class="modal-section__buttons"><button type="button" class="btn btn--small btn--ghost" id="toggle-link-${itemId}" data-action="toggle-link-form" aria-expanded="${open}" aria-controls="relation-form-${itemId}">+ Koppelen</button></span></div>
+          <span class="modal-section__buttons"><button type="button" class="btn btn--small" id="toggle-link-${itemId}" data-action="toggle-link-form" aria-expanded="${open}" aria-controls="relation-form-${itemId}">+ Koppelen</button></span></div>
         ${groepen.trim() ? groepen : '<p class="muted">Nog niets gekoppeld.</p>'}
         ${open ? relationForm(dataset, itemId) : ''}
         <p class="sr-only" role="status" id="relations-status"></p>

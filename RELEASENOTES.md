@@ -4,6 +4,11 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.73.1 — 2026-12-02
+
+### Opgelost
+- **Detailscherm** — alle knoppen in de koppen van de secties (+ Actie, + Koppelen, + Notitie, + Meerdere tegelijk) zien er hetzelfde uit.
+
 ## 0.73.0 — 2026-12-02
 
 ### Gewijzigd
