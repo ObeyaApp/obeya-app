@@ -156,11 +156,13 @@ const ObeyaTeamPlanView = (function () {
       <div class="timeline-wrap teamplan">
         ${kop}
         ${meta.vision ? `<blockquote class="teamplan__vision"><span>Visie</span>${esc(meta.vision)}</blockquote>` : ''}
+        ${ObeyaCharts.statusBar(plan.themes.flatMap((t) => t.objectives.flatMap((o) => [...o.results, ...o.projects])), dataset, { titel: `Hoe het teamplan ervoor staat · ${plan.count} meetbare resultaten en projecten`, id: 'tp-balk', filter: true, teamPlan: true })}
         ${aandachtSectie(dataset, plan)}
         ${principes(dataset)}
         ${plan.themes.map(({ theme, objectives }) => `
         <section class="teamplan__theme" aria-labelledby="tp-thema-${esc(theme.id)}">
           <h3 id="tp-thema-${esc(theme.id)}" class="teamplan__theme-title">${H.themeSwatch(theme)} ${esc(theme.name)}</h3>
+          ${ObeyaCharts.statusBar(objectives.flatMap((o) => [...o.results, ...o.projects]), dataset, { id: `tp-balk-${esc(theme.id)}`, filter: true, teamPlan: true })}
           ${objectives.map((o) => doelBlok(dataset, o)).join('')}
         </section>`).join('')}
       </div>`;

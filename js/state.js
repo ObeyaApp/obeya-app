@@ -1264,6 +1264,13 @@ const ObeyaState = (function () {
   }
 
   // Alles of niets aanvinken in het menu Thema of Status.
+  // Vanuit een grafiek: alleen deze status tonen, in de Lijst.
+  function showOnlyStatus(status, teamPlanOnly) {
+    filters.status = new Set([status]);
+    filters.teamPlanOnly = !!teamPlanOnly;
+    setView('list');
+  }
+
   function setFilterAll(key, alles) {
     if (key === 'themes') filters.themeIds = alles ? null : new Set();
     else if (key === 'status') filters.status = alles ? null : new Set();
@@ -2063,6 +2070,7 @@ const ObeyaState = (function () {
     toggleFilterMenu,
     closeFilterMenu,
     setFilterAll,
+    showOnlyStatus,
     hasActiveFilters,
     getView,
     setView,

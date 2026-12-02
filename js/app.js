@@ -1556,6 +1556,10 @@
         if (veld) veld.focus();
         break;
       }
+      case 'chart-status':
+        ObeyaState.closeSelection();
+        ObeyaState.showOnlyStatus(target.dataset.status, target.dataset.teamplan === '1');
+        break;
       case 'open-vision':
         ObeyaState.select('vision', null, 'view', {});
         { const sluit = root.querySelector('.modal .modal__close'); if (sluit) sluit.focus({ preventScroll: true }); }

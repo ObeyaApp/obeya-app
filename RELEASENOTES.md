@@ -4,6 +4,14 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.74.0 — 2026-12-02
+
+### Nieuw
+- **Grafieken** — op het Teamplan een balk met hoe het plan ervoor staat (ook per thema), in het detailscherm van een doel een balk voor zijn resultaten en projecten, en bij een meetbaar resultaat de stand door de tijd naar het doel. Altijd met symbool, woord en een tabel.
+
+### Gewijzigd
+- **Meer ruimte in de kop.**
+
 ## 0.73.1 — 2026-12-02
 
 ### Opgelost

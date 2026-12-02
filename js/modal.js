@@ -662,7 +662,7 @@ const ObeyaModal = (function () {
             <button class="btn btn--small" data-action="new-project" data-objective-id="${objective.id}">+ Project</button>
           </span>
         </div>
-        <p class="muted">${results.length} meetbare resultaten, ${objective.projects.length} projecten.</p>
+        ${ObeyaCharts.statusBar([...objective.measurableResults, ...objective.projects], dataset, { id: 'doel-balk' }) || `<p class="muted">${results.length} meetbare resultaten, ${objective.projects.length} projecten.</p>`}
         ${results.length ? `<ul class="chain-list">${blokken}</ul>` : '<p class="muted">Nog geen meetbare resultaten. Een doel wordt pas toetsbaar met minstens één.</p>'}
         ${zonder.length ? `
         <div class="chain chain--loose">
@@ -689,6 +689,7 @@ const ObeyaModal = (function () {
       </div>${c.panel}`; })()}
       ${otherThemes.length > 1 ? `<div class="theme-tags">${otherThemes.map((t) => `<span class="theme-tag">${H.themeSwatch(t)} ${H.escapeHtml(t.name)}</span>`).join('')}</div>` : ''}
       <p class="rollup-hint muted">Status wordt automatisch bepaald op basis van de meetbare resultaten, projecten en acties hieronder. ${H.coverageSentence(ObeyaData.objectiveCoverage(objective), 'onderdelen')}</p>
+
       <p class="modal__description">${objective.description ? H.nl2br(objective.description) : '<span class="muted">Geen beschrijving toegevoegd.</span>'}</p>
 
       ${chainSection(dataset, objective)}
@@ -769,9 +770,9 @@ const ObeyaModal = (function () {
       <dl class="detail-grid">
         <dt>Klaar als</dt><dd>${mr.doneCriterion ? H.nl2br(mr.doneCriterion) : '<span class="muted">nog niet bepaald</span>'}</dd>
         ${H.lateBadge(mr) ? `<dt>Planning</dt><dd>${H.lateBadge(mr)}</dd>` : ''}
-        ${ObeyaData.valueText(mr) ? `<dt>Stand</dt><dd>${H.escapeHtml(ObeyaData.valueText(mr))}</dd>` : ''}
         ${mr.sourceStatus ? `<dt>Praktijkstatus</dt><dd>${H.escapeHtml(mr.sourceStatus)}</dd>` : ''}
       </dl>
+      ${ObeyaCharts.standChart(dataset, mr)}
       ${mr.monitoringText ? `<div class="callout"><strong>Monitoren:</strong> ${H.nl2br(mr.monitoringText)}</div>` : ''}
 
 

@@ -13,6 +13,10 @@ Het tabblad **Teamplan** toont het plan als een pagina om te lezen en te besprek
 
 Acties en notities staan er bewust niet in: die vind je in [Samenhang](pagina:samenhang) en op de [Agenda](pagina:agenda). De status is die van het bord; het teamplan rekent niets opnieuw uit.
 
+# In één oogopslag
+
+Bovenaan staat een balk met hoe het plan ervoor staat: hoeveel meetbare resultaten en projecten klaar, op koers, bezig, op aandacht nodig of buiten koers zijn. Elk deel heeft een symbool en een woord. Klik op een status in de legenda om die items in de [Lijst](pagina:lijst) te zien. Onder **Als tabel** staan dezelfde getallen. Per thema staat er een eigen balk. De balk telt alleen; de status bepaalt het team.
+
 # Wat aandacht vraagt
 
 Bovenaan staat wat binnen het plan aandacht vraagt:

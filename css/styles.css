@@ -2964,3 +2964,75 @@ html.presentation-mode .prop__field, html.presentation-mode .prop select { min-h
 .switch input:focus-visible ~ .switch__track { outline: 2px solid var(--obeya-focus); outline-offset: 2px; }
 .switch .field-hint { order: 3; flex-basis: 100%; margin: 4px 0 0; color: var(--obeya-ink-muted); }
 .combo__option[data-owner-value=""] { color: var(--obeya-ink-muted); font-style: italic; }
+
+/* ---------- grafieken (ideeën 103 en 105, docs/grafieken-verkenning.md) ---------- */
+:root {
+  --obeya-chart-green: #2f7a4d;
+  --obeya-chart-amber: #b7791f;
+  --obeya-chart-red: #a23f30;
+  --obeya-chart-grey: #8a979d;
+  --obeya-chart-blue: #2b6ca3;
+}
+.chart { margin: var(--obeya-space-4) 0 var(--obeya-space-5); }
+.chart__title { margin: 0 0 var(--obeya-space-2); font-size: var(--obeya-font-size-md); font-weight: var(--obeya-weight-strong); color: var(--obeya-ink); }
+.chart__bar { display: block; width: 100%; height: 16px; border-radius: var(--obeya-radius-sm); overflow: hidden; background: var(--obeya-n-100); }
+.chart__seg { stroke: #fff; stroke-width: 2px; }
+.chart__seg--done { fill: var(--obeya-chart-green); }
+.chart__seg--green { fill: var(--obeya-chart-green); }
+.chart__seg--blue { fill: var(--obeya-chart-blue); }
+.chart__seg--amber { fill: var(--obeya-chart-amber); }
+.chart__seg--red { fill: var(--obeya-chart-red); }
+.chart__seg--grey { fill: var(--obeya-chart-grey); }
+.chart__hatch-bg { fill: var(--obeya-chart-green); }
+.chart__hatch-line { stroke: #fff; stroke-width: 2px; opacity: .55; }
+.chart__legend { display: flex; flex-wrap: wrap; gap: var(--obeya-space-1) var(--obeya-space-4); list-style: none; margin: var(--obeya-space-2) 0 0; padding: 0; }
+.chart__key { display: inline-flex; align-items: center; gap: var(--obeya-space-1); padding: 2px 0; border: 0; background: none; font: inherit; font-size: var(--obeya-font-size-sm); color: var(--obeya-ink); font-variant-numeric: tabular-nums; }
+button.chart__key { cursor: pointer; min-height: 32px; border-radius: var(--obeya-radius-sm); padding: 0 var(--obeya-space-1); }
+button.chart__key:hover { background: var(--obeya-n-100); }
+button.chart__key:focus-visible { outline: 2px solid var(--obeya-focus); outline-offset: 2px; }
+.chart__swatch { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.chart__swatch--done, .chart__swatch--green { background: var(--obeya-chart-green); }
+.chart__swatch--green { background: repeating-linear-gradient(45deg, var(--obeya-chart-green) 0 3px, #9cc4ad 3px 5px); }
+.chart__swatch--blue { background: var(--obeya-chart-blue); }
+.chart__swatch--amber { background: var(--obeya-chart-amber); }
+.chart__swatch--red { background: var(--obeya-chart-red); }
+.chart__swatch--grey { background: var(--obeya-chart-grey); }
+.chart__sym { color: var(--obeya-ink-muted); }
+.chart__table { margin-top: var(--obeya-space-2); font-size: var(--obeya-font-size-sm); }
+.chart__table > summary { cursor: pointer; color: var(--obeya-ink-muted); min-height: 28px; }
+.chart__table table { border-collapse: collapse; margin-top: var(--obeya-space-2); font-variant-numeric: tabular-nums; }
+.chart__table th, .chart__table td { text-align: left; padding: var(--obeya-space-1) var(--obeya-space-4) var(--obeya-space-1) 0; border-bottom: 1px solid var(--obeya-n-200); }
+.chart--stand { padding: var(--obeya-space-4); border: 1px solid var(--obeya-n-200); border-radius: var(--obeya-radius-md); background: var(--obeya-n-0); }
+.chart__big { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--obeya-space-2); margin: 0 0 var(--obeya-space-2); font-variant-numeric: tabular-nums; }
+.chart__big strong { font-size: var(--obeya-font-size-xl); font-weight: var(--obeya-weight-strong); color: var(--obeya-brand); }
+.chart__big span { font-size: var(--obeya-font-size-md); color: var(--obeya-ink-muted); }
+.chart__big .chart__date { margin-left: auto; font-size: var(--obeya-font-size-xs); }
+.chart__line { display: block; width: 100%; height: auto; }
+.chart__axis { stroke: var(--obeya-n-200); stroke-width: 1; }
+.chart__target { stroke: var(--obeya-field-border); stroke-width: 1; stroke-dasharray: 4 4; }
+.chart__path { fill: none; stroke: var(--obeya-brand); stroke-width: 2; }
+.chart__dot { fill: var(--obeya-n-0); stroke: var(--obeya-brand); stroke-width: 2; }
+.chart__label { font-size: var(--obeya-font-size-xs); fill: var(--obeya-ink-muted); }
+.chart__note { margin: 0; font-size: var(--obeya-font-size-sm); color: var(--obeya-ink-muted); }
+html.presentation-mode .chart__bar { height: 24px; }
+@media print { .chart__table, .chart__legend button { display: none; } }
+
+/* ---------- kop: meer lucht (David, 2 december 2026) ---------- */
+.app-topbar { min-height: 52px; padding: var(--obeya-space-2) 24px; gap: var(--obeya-space-4); }
+.app-topbar__meta { margin-bottom: 2px; }
+.app-bar { margin-top: 0; }
+.filter-bar { margin-top: var(--obeya-space-2); }
+
+/* Review ui-designer grafieken. */
+.chart__axis, .chart__target, .chart__path, .chart__dot { vector-effect: non-scaling-stroke; }
+.chart__line { overflow: visible; }
+@media (max-width: 640px) {
+  .chart__line { margin-top: var(--obeya-space-2); }
+  .chart__line .chart__label { font-size: 1.375rem; } /* in de viewBox: ≈ 12 px na schalen */
+  .chart__line .chart__dot { r: 7; }
+}
+.chart__big strong { font-size: var(--obeya-font-size-2xl); line-height: 1; }
+.chart__big .chart__date { margin-right: var(--obeya-space-3); }
+.chart__hatch-line { stroke-width: 3px; opacity: .8; }
+.chart__swatch--green { background: repeating-linear-gradient(45deg, var(--obeya-chart-green) 0 3px, #cfe5d7 3px 6px); }
+@media (max-width: 640px) { .app-topbar .app-header__title { white-space: normal; overflow: visible; font-size: var(--obeya-font-size-md); line-height: 1.2; } .app-topbar__brand { flex: 1 1 auto; } }

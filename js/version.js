@@ -4,4 +4,4 @@
 // (?v=…), zodat een browser na een nieuwe versie de nieuwe bestanden ophaalt
 // in plaats van oude uit zijn cache. Verhoog je hem, pas dan ook index.html en
 // CHANGELOG.md aan; tests/version.test.js bewaakt dat.
-const OBEYA_APP_VERSION = '0.73.1';
+const OBEYA_APP_VERSION = '0.74.0';

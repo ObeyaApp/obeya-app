@@ -76,6 +76,10 @@ Leest de titel van een doel als een activiteit (zoals "… implementeren"), of s
 **De stand van een meetbaar resultaat** (optioneel): in het bewerkformulier vul je bij *Stand* een huidige waarde en een doelwaarde in, bijvoorbeeld 5 van 9 taakomschrijvingen. Het detailscherm toont dan "5 van 9 (56%) · per 23 nov 2026", Samenhang kort "5/9", en het muurvel "Stand op 23 nov 2026: 5 van 9 (56%)". Verander je de waarde, dan wordt de peildatum vandaag. De status blijft je eigen oordeel: 5 van 9 kan op koers zijn of niet. Een balk is er bewust niet.
 :::
 
+::: nieuw 2026-12-02
+In het detailscherm staat de stand groot, met een lijn door alle metingen en het doel als stippellijn. Elke keer dat je de stand bijwerkt, komt er een punt bij. Er wordt niets tussen de metingen bijverzonnen. Onder **Als tabel** staan alle metingen. Werk de stand bij voor elk overleg, dan laat de lijn zien of een maatregel effect heeft.
+:::
+
 # Status en eigenaar
 
 ::: gewijzigd 2026-11-07
