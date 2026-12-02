@@ -4,6 +4,17 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.70.1 — 2026-12-02
+
+### Opgelost
+- Versie 0.70.0 opnieuw uitgebracht; inhoudelijk gelijk.
+
+## 0.70.0 — 2026-12-02
+
+### Gewijzigd
+- **Rustiger tekst** — alle tekst volgt een vaste schaal van lettergroottes, in één lettertype.
+- **Kamermodus** — de hele app wordt groter, niet alleen de kop, zodat het bord achterin de zaal leesbaar is.
+
 ## 0.69.0 — 2026-12-02
 
 ### Gewijzigd

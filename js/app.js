@@ -150,6 +150,8 @@
     // Kamer-modus is chrome-loos en vergroot — een <body>-klasse i.p.v. iets
     // binnen #app, zodat CSS de hele pagina kan aanpassen (zie css/styles.css).
     document.body.classList.toggle('presentation-mode', ObeyaState.isPresentationMode());
+    // Ook op <html>: daar staat de basismaat, zodat alles in rem meegroeit.
+    document.documentElement.classList.toggle('presentation-mode', ObeyaState.isPresentationMode());
     // Het pictogram van dit bord in het browsertabblad.
     const icoon = document.getElementById('app-favicon');
     const favicon = ObeyaData.getFavicon(dataset);
