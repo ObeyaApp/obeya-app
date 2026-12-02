@@ -4,6 +4,11 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.72.0 — 2026-12-02
+
+### Gewijzigd
+- **Meer ruimte** — formulieren, het detailscherm, het Bord, Samenhang en Instellingen hebben meer witruimte. Het detailscherm van een doel is breder, zodat de keten op één regel past.
+
 ## 0.71.1 — 2026-12-02
 
 ### Opgelost

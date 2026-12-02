@@ -335,7 +335,7 @@ const ObeyaCanvas = (function () {
       .map((tid) => ObeyaData.findTheme(dataset, tid)).filter(Boolean);
     const nProj = objective.projects.length;
     const nAct = objective.projects.reduce((n, p) => n + (p.actions || []).length, 0) + (objective.actions || []).length;
-    const telwerk = [`${objective.measurableResults.length} MR`, `${nProj} ${nProj === 1 ? 'project' : 'projecten'}`, `${nAct} ${nAct === 1 ? 'actie' : 'acties'}`].join(' · ');
+    const telwerk = [`${objective.measurableResults.length} MR`, `${nProj} proj`, `${nAct} ${nAct === 1 ? 'actie' : 'acties'}`].join(' · ');
     const muur = ctx.lens === 'chain';
     const niveau = levelOf(objective.id, ctx);
     const kop = muur && niveau === 'head';

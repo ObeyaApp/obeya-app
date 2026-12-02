@@ -2833,3 +2833,67 @@ body.presentation-mode .agenda-owner, body.presentation-mode .gap-group > summar
 @media (pointer: coarse) { .zoom-toggle__btn { min-height: 40px; } }
 /* Lange woorden netjes afbreken in de kaarten van Samenhang. */
 .cv-card, .cv-mr, .cv-action { hyphens: auto; overflow-wrap: break-word; }
+
+/* ---------- witruimte (ontwerp ui-designer, 2 december 2026) ----------
+   Ruimte in plaats van kaders, op de schaal van --obeya-space-*. */
+
+/* 1. Formulieren: 8 binnen een veld, 24 tussen velden. */
+.modal { padding: var(--obeya-space-6); }
+.modal__title { margin: 0 40px var(--obeya-space-5) 0; }
+.field { margin-bottom: var(--obeya-space-5); }
+.field label { margin-bottom: var(--obeya-space-2); }
+.field-hint { margin-top: var(--obeya-space-2); max-width: 70ch; }
+.field input[type=text], .field input[type=date], .field input[type=number], .field textarea, .field select { padding: var(--obeya-space-2) var(--obeya-space-3); }
+.form-check { margin-top: var(--obeya-space-3); }
+.modal-actions { margin-top: var(--obeya-space-6); padding-top: var(--obeya-space-4); }
+.theme-picker { gap: var(--obeya-space-2); }
+.theme-opt { margin-bottom: 0; }
+
+/* 2. Detailscherm: breder met een keten erin, secties 24. */
+.modal:has(.chain-list) { max-width: 760px; }
+.modal__close { top: var(--obeya-space-4); right: var(--obeya-space-4); }
+.crumbs { margin: 0 40px var(--obeya-space-2) 0; }
+.modal--detail .modal__title { margin: var(--obeya-space-2) 40px var(--obeya-space-4) 0; }
+.props { margin: 0 0 var(--obeya-space-2); }
+.modal__row { gap: var(--obeya-space-3); margin-bottom: var(--obeya-space-3); }
+.rollup-hint { margin: 0 0 var(--obeya-space-3); max-width: 70ch; }
+.modal__description { margin: 0 0 var(--obeya-space-5); max-width: 70ch; line-height: var(--obeya-line-height); }
+.modal--detail .modal-section { padding: var(--obeya-space-5) var(--obeya-space-4); margin-bottom: var(--obeya-space-5); }
+.modal-section__head { margin-bottom: var(--obeya-space-4); }
+.chain-list { gap: var(--obeya-space-4); margin-top: var(--obeya-space-3); }
+.item-list { gap: var(--obeya-space-2); }
+.item-list__row { padding: var(--obeya-space-2) var(--obeya-space-3); gap: var(--obeya-space-3); }
+.timeline-wrap .modal-section { padding: var(--obeya-space-5) 0 0; margin-bottom: var(--obeya-space-6); }
+@media (max-width: 640px) { .modal { padding: var(--obeya-space-5) var(--obeya-space-4); } }
+
+/* 3. Bord: 16 in kolom en kaart, 12 tussen de kaarten. */
+.app-bar { margin-bottom: var(--obeya-space-3); }
+.filter-bar { margin-bottom: var(--obeya-space-4); }
+.board { gap: var(--obeya-space-4); }
+.theme-col { padding: var(--obeya-space-4); }
+.theme-col__head { padding: 0; }
+.theme-col__status { padding: var(--obeya-space-1) 0 var(--obeya-space-3); }
+.theme-col__body { gap: var(--obeya-space-3); }
+.theme-col__add { margin-top: var(--obeya-space-3); }
+.card { padding: var(--obeya-space-4); }
+
+/* 4. Samenhang: kaart 12/16, regels 8/12. */
+.cv-card { padding: var(--obeya-space-3) var(--obeya-space-4); gap: var(--obeya-space-2); }
+.cv-card__head { gap: var(--obeya-space-2); }
+.cv-card__meta { gap: var(--obeya-space-1) var(--obeya-space-2); }
+.cv-mrs, .cv-actions { gap: var(--obeya-space-2); margin-top: var(--obeya-space-1); }
+.cv-mr, .cv-action { padding: var(--obeya-space-2) var(--obeya-space-3); gap: var(--obeya-space-1) var(--obeya-space-2); border-radius: var(--radius-sm); }
+.cv-card__foot { margin-top: var(--obeya-space-1); }
+.cv-card__foot > .muted { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+/* 5. Instellingen: groepen door ruimte en een kop, niet door een groefrand. */
+.settings .print-form__group { border: 0; border-top: 1px solid var(--line-soft); padding: var(--obeya-space-5) 0 0; margin: var(--obeya-space-6) 0 0; min-width: 0; }
+.settings .print-form__group > legend { float: left; width: 100%; padding: 0; margin: 0 0 var(--obeya-space-2); font-size: var(--obeya-font-size-md); font-weight: 700; }
+.settings .print-form__group > legend + * { clear: left; }
+.settings__head { margin-bottom: var(--obeya-space-3); }
+.settings .modal__description { margin-bottom: var(--obeya-space-5); max-width: 70ch; line-height: var(--obeya-line-height); }
+.settings .field { margin-bottom: var(--obeya-space-5); }
+.settings .field label { margin-bottom: var(--obeya-space-2); }
+.principles-form .principle-row { gap: var(--obeya-space-2); margin-bottom: var(--obeya-space-2); }
+.principles-form .principle-row input { padding: var(--obeya-space-2) var(--obeya-space-3); }
+.favicon-choices { gap: var(--obeya-space-3); margin-bottom: var(--obeya-space-3); }
