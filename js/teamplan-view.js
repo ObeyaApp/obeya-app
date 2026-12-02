@@ -116,7 +116,7 @@ const ObeyaTeamPlanView = (function () {
     return `
       <div class="teamplan__export" role="group" aria-label="Teamplan exporteren">
         <button class="btn btn--small" type="button" data-action="print-deck" title="Dia's met het teamplan; kies in het afdrukvenster Opslaan als PDF">Presentatie (PDF)</button>
-        <button class="btn btn--ghost btn--small" type="button" data-action="download-deck-pptx" title="Dezelfde dia's als PowerPoint-bestand downloaden">PowerPoint</button>
+        <button class="btn btn--small" type="button" data-action="download-deck-pptx" title="Dezelfde dia's als PowerPoint-bestand downloaden">PowerPoint</button>
       </div>`;
   }
 

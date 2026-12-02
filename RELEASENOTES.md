@@ -4,6 +4,13 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.71.0 — 2026-12-02
+
+### Gewijzigd
+- **Rustiger knoppen** — per scherm valt nog maar één knop op (bijvoorbeeld **+ Toevoegen** of **Opslaan**); de rest is licht. Tabbladen en keuzeknoppen hebben één vaste stijl.
+- **Verwijderen** is een rode tekstknop.
+- **Agenda** — de bespreekpunten staan groter dan de uitleg.
+
 ## 0.70.1 — 2026-12-02
 
 ### Opgelost

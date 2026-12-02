@@ -85,7 +85,7 @@ const ObeyaInboxView = (function () {
       return `
         <section class="modal-section inbox">
           <div class="modal-section__head"><h3>Inbox</h3></div>
-          <p class="muted">De inbox loopt via het data-repo van het team. Koppel eerst het team bij <button class="btn btn--ghost btn--small" data-action="open-settings" data-section="team">Instellingen → Team</button>.</p>
+          <p class="muted">De inbox loopt via het data-repo van het team. Koppel eerst het team bij <button class="link-btn" data-action="open-settings" data-section="team">Instellingen → Team</button>.</p>
         </section>`;
     }
     const zichtbaar = inbox.items.filter((i) => i.visible);

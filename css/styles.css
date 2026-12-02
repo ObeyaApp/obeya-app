@@ -211,22 +211,26 @@ button {
 }
 
 .tab {
-  padding: 9px 12px;
+  min-height: 44px;
+  padding: 0 var(--obeya-space-3);
   border: none;
   background: none;
   cursor: pointer;
+  font: inherit;
   font-size: var(--obeya-font-size-sm);
-  font-weight: 600;
-  color: var(--ink-soft);
+  font-weight: var(--obeya-weight-regular);
+  color: var(--obeya-ink-muted);
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
 }
 
-.tab:hover { color: var(--canal-deep); }
+.tab:hover { color: var(--obeya-ink); }
+.tab:focus-visible { outline: 2px solid var(--obeya-focus); outline-offset: -2px; border-radius: var(--obeya-radius-sm); }
 
 .tab--active {
-  color: var(--canal-deep);
-  border-bottom-color: var(--amber-accent);
+  color: var(--obeya-ink);
+  font-weight: var(--obeya-weight-strong);
+  border-bottom-color: var(--obeya-brand);
 }
 
 /* ---------- filter bar + toolbar ---------- */
@@ -347,10 +351,7 @@ button {
 .toolbar__group {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
-  border: 1px solid var(--line);
-  border-radius: 100px;
+  gap: var(--obeya-space-2);
 }
 
 .save-indicator {
@@ -376,78 +377,94 @@ button {
 .toolbar__group {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding-left: 12px;
-  border-left: 1px solid var(--line);
-}
-
-.toolbar__group:first-of-type {
-  padding-left: 0;
-  border-left: none;
+  gap: var(--obeya-space-2);
 }
 
 /* ---------- zoomniveau (Overzicht/Detail) ---------- */
 
 .zoom-toggle {
   display: inline-flex;
-  border: 1px solid var(--line);
-  border-radius: 100px;
   padding: 2px;
   gap: 2px;
+  background: var(--obeya-n-100);
+  border-radius: var(--obeya-radius-md);
 }
 
 .zoom-toggle__btn {
-  padding: 5px 12px;
+  min-height: 32px;
+  padding: 0 var(--obeya-space-3);
   border: none;
-  border-radius: 100px;
+  border-radius: 6px;
   background: none;
-  color: var(--ink-soft);
-  font-size: var(--obeya-font-size-xs);
-  font-weight: 600;
+  color: var(--obeya-ink-muted);
+  font: inherit;
+  font-size: var(--obeya-font-size-sm);
+  font-weight: var(--obeya-weight-regular);
   cursor: pointer;
+  white-space: nowrap;
 }
 
-.zoom-toggle__btn:not(.zoom-toggle__btn--active):hover { color: var(--canal-deep); }
+.zoom-toggle__btn:not(.zoom-toggle__btn--active):hover { color: var(--obeya-ink); }
+.zoom-toggle__btn:focus-visible { outline: 2px solid var(--obeya-focus); outline-offset: 1px; }
 
 .zoom-toggle__btn--active {
-  background: var(--canal-deep);
-  color: #fff;
+  background: var(--obeya-n-0);
+  color: var(--obeya-ink);
+  font-weight: var(--obeya-weight-strong);
+  box-shadow: var(--obeya-shadow-1);
 }
 
 /* ---------- buttons + chips ---------- */
 
+/* Knoppen (redesign stap 3): een gewone knop is licht (secundair); alleen
+   btn--primary is gevuld, hooguit één per scherm of venster. btn--ghost is
+   een rustige tekstknop. */
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border-radius: 8px;
-  border: 1px solid var(--canal-deep);
-  background: var(--canal-deep);
-  color: #fff;
+  justify-content: center;
+  gap: var(--obeya-space-2);
+  min-height: 36px;
+  padding: 0 var(--obeya-space-4);
+  border-radius: var(--obeya-radius-md);
+  border: 1px solid var(--obeya-n-300);
+  background: var(--obeya-n-0);
+  color: var(--obeya-ink);
+  font: inherit;
   font-size: var(--obeya-font-size-sm);
-  font-weight: 600;
+  font-weight: var(--obeya-weight-strong);
+  line-height: 1.2;
   cursor: pointer;
 }
 
-.btn:hover { background: var(--canal); }
+.btn:hover { background: var(--obeya-n-50); border-color: var(--obeya-field-border); }
+.btn:focus-visible { outline: 3px solid var(--obeya-focus); outline-offset: 2px; }
+.btn:disabled, .btn[aria-disabled="true"] { background: var(--obeya-n-100); color: var(--obeya-ink-muted); border-color: var(--obeya-n-200); cursor: not-allowed; }
+
+.btn--primary {
+  background: var(--obeya-brand);
+  border-color: var(--obeya-brand);
+  color: #fff;
+}
+
+.btn--primary:hover { background: var(--obeya-brand-hover); border-color: var(--obeya-brand-hover); }
 
 .btn--ghost {
   background: none;
-  color: var(--canal-deep);
+  border-color: transparent;
+  color: var(--obeya-brand);
 }
 
-.btn--ghost:hover { background: var(--line-soft); }
-
-.btn--primary {
-  background: var(--canal-deep);
-}
+.btn--ghost:hover { background: var(--obeya-n-100); border-color: transparent; }
 
 .btn--small {
-  padding: 5px 10px;
-  font-size: var(--obeya-font-size-xs);
-  border-radius: 6px;
+  min-height: 32px;
+  padding: 0 var(--obeya-space-3);
+  font-size: var(--obeya-font-size-sm);
 }
+
+@media (pointer: coarse) { .btn, .btn--small { min-height: 44px; } }
+html.presentation-mode .btn { min-height: 44px; }
 
 .icon-btn {
   background: none;
@@ -2794,3 +2811,25 @@ body.presentation-mode .app-topbar__meta { display: flex; }
 @media (max-width: 640px) { .app-topbar__date { display: none; } }
 /* Een statuslabel breekt nooit af (bijv. "Aandacht nodig" in Lijst). */
 .status-pill { white-space: nowrap; }
+
+/* ---------- redesign stap 3: hiërarchie en kleine correcties ---------- */
+
+/* Agenda en Teamplan: uitleg kleiner dan de punten, punten als titel. */
+.matrix-intro { font-size: var(--obeya-font-size-sm); }
+.timeline-item[role="button"] .timeline-item__text { font-size: var(--obeya-font-size-md); font-weight: var(--obeya-weight-strong); }
+.agenda-owner { font-size: var(--obeya-font-size-sm); font-weight: var(--obeya-weight-strong); color: var(--obeya-ink-muted); }
+body.presentation-mode .agenda-owner, body.presentation-mode .gap-group > summary { font-size: var(--obeya-font-size-md); }
+/* Keuzes in een formulier (thema's, vinkjes) in gewone letters, uitgelijnd. */
+.field label.theme-opt, .field .field-checkbox, .field label.field-checkbox { text-transform: none; letter-spacing: normal; font-size: var(--obeya-font-size-sm); font-weight: var(--obeya-weight-regular); display: inline-flex; align-items: center; gap: var(--obeya-space-2); }
+
+/* Redesign stap 3, review ui-designer. */
+/* Tekstknoppen in een kaart van Samenhang: smal, de telling mag krimpen. */
+.cv-card .btn--ghost.btn--small { padding: 0 var(--obeya-space-2); }
+.cv-card__foot > :first-child { flex: 1; min-width: 0; }
+/* Verwijderen is een rode tekstknop, nooit een gewone knop. */
+.btn[data-action="delete"] { color: var(--obeya-status-red); }
+.btn[data-action="delete"]:hover { background: var(--obeya-status-red-bg); }
+/* Segmentknoppen even hoog als de knoppen ernaast op een aanraakscherm. */
+@media (pointer: coarse) { .zoom-toggle__btn { min-height: 40px; } }
+/* Lange woorden netjes afbreken in de kaarten van Samenhang. */
+.cv-card, .cv-mr, .cv-action { hyphens: auto; overflow-wrap: break-word; }
