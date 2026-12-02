@@ -321,6 +321,23 @@ const ObeyaUI = (function () {
   // edit form never silently changes or hides existing data.
   // De namen als <option>s, per rol onder een kopje (<optgroup>) zodra
   // iemand een rol heeft (ObeyaData.ownersByRole).
+  // Jaren om uit te kiezen (David: het jaar moet altijd in de buurt liggen):
+  // vanaf 2026, het jaar waarin het team met de Obeya begon, tot vier jaar
+  // vooruit. Een eerder gekozen jaar buiten dat bereik blijft erbij.
+  const EERSTE_JAAR = 2026;
+  function periodYears(huidig) {
+    const tot = Math.max(new Date().getFullYear() + 4, EERSTE_JAAR + 4);
+    const jaren = [];
+    for (let j = EERSTE_JAAR; j <= tot; j++) jaren.push(j);
+    const h = Number(huidig);
+    if (h && !jaren.includes(h)) jaren.push(h);
+    return jaren.sort((a, b) => a - b);
+  }
+
+  function yearSelect(id, waarde) {
+    return `<select id="${id}" class="field-select"><option value="">Geen jaar</option>${periodYears(waarde).map((j) => `<option value="${j}" ${Number(waarde) === j ? 'selected' : ''}>${j}</option>`).join('')}</select>`;
+  }
+
   function ownerOptionsHtml(dataset, value) {
     return ObeyaData.ownersByRole(dataset).map((g) => {
       const opties = g.names.map((o) => `<option value="${escapeHtml(o)}" ${o === value ? 'selected' : ''}>${escapeHtml(o)}</option>`).join('');
@@ -496,6 +513,8 @@ const ObeyaUI = (function () {
   ];
 
   return {
+    periodYears,
+    yearSelect,
     TABS,
     setActiveDataset,
     setLastAuthor,

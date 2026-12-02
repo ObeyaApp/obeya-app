@@ -4,6 +4,14 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.73.0 — 2026-12-02
+
+### Gewijzigd
+- **Detailscherm** — status, eigenaar, betrokken, streefkwartaal, teamplan en agenda staan als echte velden bovenin: keuzelijsten, een eigenaarlijst waarin je kunt zoeken, en schakelaars. Geen paneel meer onder de rij.
+- **Jaar** kies je uit een lijst vanaf 2026, ook in het bewerkformulier.
+- **Teamplan** is overal dezelfde schakelaar.
+- **Notities** — het formulier verschijnt pas na **+ Notitie**.
+
 ## 0.72.0 — 2026-12-02
 
 ### Gewijzigd

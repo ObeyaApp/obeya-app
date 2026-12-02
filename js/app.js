@@ -691,6 +691,36 @@
     return true;
   }
 
+  function kiesEigenaar(optie) {
+    const pop = optie.closest('#chip-panel-owner');
+    if (!pop) return;
+    const fn = QUICK_UPDATE[pop.dataset.type];
+    const waarde = optie.dataset.ownerValue;
+    if (fn) ObeyaState.mutate((ds) => fn(ds, pop.dataset.id, { owner: waarde }), 'eigenaar aangepast');
+    closeChip();
+  }
+
+  // Zoeken in de keuzelijst: opties die niet passen verbergen, de eerste
+  // passende actief maken (aria-activedescendant).
+  function zichtbareOpties() {
+    return Array.from(root.querySelectorAll('#combo-owner-list [role="option"]')).filter((o) => !o.hidden);
+  }
+  function maakActief(veld, optie) {
+    root.querySelectorAll('#combo-owner-list .combo__option--active').forEach((o) => o.classList.remove('combo__option--active'));
+    if (optie) { optie.classList.add('combo__option--active'); optie.scrollIntoView({ block: 'nearest' }); }
+    veld.setAttribute('aria-activedescendant', optie ? optie.id : '');
+  }
+  function filterEigenaren(veld) {
+    const q = veld.value.trim().toLowerCase();
+    root.querySelectorAll('#combo-owner-list [role="option"]').forEach((o) => { o.hidden = !!q && !o.textContent.toLowerCase().includes(q); });
+    root.querySelectorAll('#combo-owner-list .combo__group').forEach((g) => {
+      let n = g.nextElementSibling; let zicht = false;
+      while (n && !n.classList.contains('combo__group')) { if (!n.hidden) zicht = true; n = n.nextElementSibling; }
+      g.hidden = !zicht;
+    });
+    maakActief(veld, zichtbareOpties()[q ? 0 : -1] || null);
+  }
+
   function focusPersonButton(naam) {
     const knop = Array.from(root.querySelectorAll('.item-list__row--person [data-action="edit-person"]')).find((b) => b.dataset.owner === naam);
     if (knop) knop.focus();
@@ -803,6 +833,15 @@
     if (veld) veld.focus();
   }
   root.addEventListener('keydown', (e) => {
+    if (e.target.id === 'combo-owner-search' && ['ArrowDown', 'ArrowUp', 'Enter', 'Home', 'End'].includes(e.key)) {
+      e.preventDefault();
+      const opties = zichtbareOpties();
+      const nu = opties.findIndex((o) => o.classList.contains('combo__option--active'));
+      if (e.key === 'Enter') { if (opties[nu]) kiesEigenaar(opties[nu]); return; }
+      const volgende = e.key === 'Home' ? 0 : e.key === 'End' ? opties.length - 1 : e.key === 'ArrowDown' ? Math.min(opties.length - 1, nu + 1) : Math.max(0, nu - 1);
+      maakActief(e.target, opties[volgende] || null);
+      return;
+    }
     if (!e.target.matches || !e.target.matches('[data-bulk]')) return;
     if (['ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key)) bulkPijltjes = true;
     else if (e.key === 'Enter' && bulkPijltjes) { e.preventDefault(); applyBulkSelect(e.target); }
@@ -1188,6 +1227,11 @@
   // -----------------------------------------------------------------------
 
   root.addEventListener('click', (e) => {
+    // Een eigenaar kiezen in de keuzelijst met zoeken (detailscherm).
+    const ownerOptie = e.target.closest('[data-owner-value]');
+    if (ownerOptie) { kiesEigenaar(ownerOptie); return; }
+    // Klikken buiten een open eigenschap (eigenaar, betrokken) sluit die.
+    if (openChipName() && !e.target.closest('.prop--open')) closeChip();
     // Klikken buiten een open filtermenu sluit het.
     if (ObeyaState.getOpenFilterMenu() && !e.target.closest('.filter-menu')) ObeyaState.closeFilterMenu();
     // Zo ook het menu ⋯ in het detailscherm.
@@ -1498,11 +1542,18 @@
         const fn = fns[target.dataset.type];
         const id = target.dataset.id;
         if (fn) {
-          const nu = target.getAttribute('aria-pressed') === 'true';
+          const nu = target.getAttribute('aria-checked') === 'true';
           ObeyaState.mutate((ds) => fn(ds, id, { inTeamPlan: !nu }), nu ? 'uit het teamplan' : 'in het teamplan');
           const knop = root.querySelector('#chip-teamplan');
           if (knop) knop.focus({ preventScroll: true });
         }
+        break;
+      }
+      case 'toggle-note-form': {
+        const open = !(ObeyaState.getSelection().context || {}).noteForm;
+        ObeyaState.updateSelectionContext({ noteForm: open });
+        const veld = document.getElementById(open ? 'f-note-text' : 'toggle-note-form');
+        if (veld) veld.focus();
         break;
       }
       case 'open-vision':
@@ -1904,6 +1955,14 @@
       // Een open paneel onder een knop in de kopregel sluit eerst, en het veld
       // voor de reden van afwijzen ook.
       if (closeChip()) return;
+      // Het notitieformulier sluit eerst, met de focus op "+ Notitie".
+      const selN = ObeyaState.getSelection();
+      if (selN && selN.context && selN.context.noteForm) {
+        ObeyaState.updateSelectionContext({ noteForm: false });
+        const knop = document.getElementById('toggle-note-form');
+        if (knop) knop.focus();
+        return;
+      }
       // Het koppelformulier sluit eerst, met de focus op "+ Koppelen".
       const sel = ObeyaState.getSelection();
       if (sel && sel.context && sel.context.linking) {
@@ -2032,6 +2091,14 @@
     if (e.target.id === 'rv-note-author') { H.setLastAuthor(e.target.value); return; }
     // (Ook als het scherm daarbij opnieuw wordt opgebouwd, houdt e.target
     // zijn gekozen waarde en data-attributen.)
+    // Streefkwartaal in het detailscherm: "2026-3" = 2026 Q3, "2026-" = heel jaar.
+    if (e.target.matches('[data-quick-period]')) {
+      const { type, id } = e.target.dataset;
+      const [jaar, kwartaal] = e.target.value.split('-');
+      const fn = QUICK_UPDATE[type];
+      if (fn) ObeyaState.mutate((ds) => fn(ds, id, { periodYear: jaar ? Number(jaar) : null, periodQuarter: kwartaal ? Number(kwartaal) : null }), 'streefkwartaal aangepast');
+      return;
+    }
     if (e.target.matches('[data-quick-status], [data-quick-owner]')) flushReviewFields();
     if (e.target.matches('[data-quick-status]')) {
       const { type, id } = e.target.dataset;
@@ -2188,6 +2255,7 @@
   });
 
   root.addEventListener('input', (e) => {
+    if (e.target.id === 'combo-owner-search') { filterEigenaren(e.target); return; }
     if (e.target.id === 'f-feedback-text') feedbackTyping(e.target);
     if (e.target.id === 'filter-search') {
       debouncedSearch(e.target.value);
@@ -2345,6 +2413,9 @@
       const objectiveId = noteForm.dataset.objectiveId;
       const relatedItemId = noteForm.dataset.relatedId;
       ObeyaState.mutate((ds) => ObeyaData.createNote(ds, objectiveId, { text, author, type, relatedItemId }));
+      ObeyaState.updateSelectionContext({ noteForm: false });
+      const knop = document.getElementById('toggle-note-form');
+      if (knop) knop.focus();
       return;
     }
 

@@ -94,6 +94,10 @@ In het bewerkformulier staat **Betrokkenen** ingeklapt, omdat het optioneel is; 
 
 Onderaan het detailscherm leg je vast wat er gebeurt, met een soort: update, vraag, monitoren, succes, obstakel, maatregel, besluit of leren. Notities zijn te bewerken en te verwijderen. Alle notities samen staan in de [Tijdlijn](pagina:tijdlijn).
 
+::: gewijzigd 2026-12-02
+Het formulier voor een nieuwe notitie verschijnt pas als je op **+ Notitie** klikt; eerst zie je de notities die er al zijn.
+:::
+
 # Geschiedenis
 
 ::: nieuw 2026-11-08
@@ -116,6 +120,11 @@ Draagt een project ook bij aan een meetbaar resultaat van een ander doel, kies d
 - **In teamplan** bepaalt wat er in het teamplan en de presentatie komt; zie [afdrukken](pagina:afdrukken).
 
 ::: gewijzigd 2026-12-01
-Bovenin elk detailscherm staan de eigenschappen als lijst, altijd in dezelfde volgorde: **Status**, **Eigenaar**, **Betrokken**, **Teamplan** (alleen bij een meetbaar resultaat of project) en **Agenda**. Klik op een waarde om hem te wijzigen. Met **Teamplan** zet je het item in één klik in het teamplan of haal je het eruit, zonder Bewerken.
+Bovenin elk detailscherm staan de eigenschappen als velden, altijd op dezelfde plek: **Status**, **Eigenaar** en **Betrokken**, en daaronder **Streefkwartaal**, **Teamplan** en **Agenda**. Wat je kiest, wordt meteen opgeslagen; ongedaan maken kan.
+
+- **Status** en **Streefkwartaal** kies je uit een keuzelijst. Bij een thema en een doel rekent de app de status zelf uit.
+- Bij **Eigenaar** typ je een paar letters om te zoeken, kies met de pijltjes en Enter, of klik een naam.
+- Bij **Betrokken** vink je namen aan; Escape of ernaast klikken sluit de lijst.
+- **Teamplan** en **Agenda** zijn schakelaars: aan of uit in één klik.
 :::
 - **Principes** uit de visie zijn labels op doelen en projecten; zie [Instellingen](pagina:instellingen).

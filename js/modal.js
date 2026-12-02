@@ -42,7 +42,7 @@ const ObeyaModal = (function () {
       'f-period-quarter': { tekst: 'Eén kwartaal. Past het er niet in, splits het resultaat dan op.' },
       'f-owner': { tekst: `${EIGENAAR} Houdt de stand bij en licht die toe in het overleg.` },
       'f-status': { tekst: 'Je oordeel over de koers naar "Klaar als", niet of er gewerkt wordt.' },
-      'f-team-plan': { tekst: 'Aanvinken als dit in het teamplan en de presentatie hoort.' },
+      'f-team-plan': { tekst: 'Zet aan als dit in het teamplan en de presentatie hoort.' },
       'f-monitoring-text': { tekst: 'Wat volg je, en wanneer? Bijvoorbeeld de laatste meting of een obstakel.', voorbeeld: 'Bijv. Meting mei: 40% van de aanvragen online' },
       'f-value-current': { tekst: 'Waar het nu staat, als getal.', voorbeeld: 'Bijv. 5' },
       'f-value-target': { tekst: 'Waar het naartoe moet. Samen geeft dat "5 van 9 (56%)".', voorbeeld: 'Bijv. 9' },
@@ -55,7 +55,7 @@ const ObeyaModal = (function () {
       'f-status': { tekst: 'Hoe het werk loopt: nog niet opgepakt, bezig, aandacht nodig, geblokkeerd of klaar.', alleenNieuw: true },
       'f-period-year': { tekst: 'In welk jaar is het project klaar?', alleenNieuw: true },
       'f-period-quarter': { tekst: 'En in welk kwartaal?', alleenNieuw: true },
-      'f-team-plan': { tekst: 'Aanvinken als dit in het teamplan en de presentatie hoort.' },
+      'f-team-plan': { tekst: 'Zet aan als dit in het teamplan en de presentatie hoort.' },
       'f-work-type': { tekst: 'Beheer, doorontwikkeling of vernieuwing. Helpt bij het kiezen van prioriteiten.' },
       'f-monitoring-text': { tekst: 'Wat moet het team volgen? Bijvoorbeeld een risico of een afhankelijkheid.', voorbeeld: 'Bijv. Wacht op de koppeling van de leverancier' },
       'f-no-mr-needed': { tekst: 'Zonder koppeling (hier of bij een ander doel) en zonder dit vinkje staat het project op de Agenda als "nog te koppelen".' },
@@ -204,6 +204,7 @@ const ObeyaModal = (function () {
     openChip = context.chip || null;
     historyOpen = !!context.history;
     linkingOpen = !!context.linking;
+    noteFormOpen = !!context.noteForm;
     reviewExtra = extra || {};
     let inner = '';
     try {
@@ -358,6 +359,9 @@ const ObeyaModal = (function () {
   // Welk paneel open is, staat in selection.context.chip (gezet in render).
   let openChip = null;
   let linkingOpen = false;
+  // Het formulier voor een nieuwe notitie verschijnt pas op verzoek (David:
+  // eerst de notities zelf, het formulier als het nodig is).
+  let noteFormOpen = false;
   let historyOpen = false;
   let reviewExtra = {};
 
@@ -366,41 +370,82 @@ const ObeyaModal = (function () {
   // zichtbare zin "Status wordt automatisch bepaald…" als uitleg.
   const HAS_OWN_STATUS = ['measurableResult', 'project', 'action'];
 
-  function statusChip(dataset, type, entity) {
-    if (!HAS_OWN_STATUS.includes(type)) return `<div class="value-chip value-chip--static"><span class="value-chip__label">Status</span> ${H.statusPill(entity.status, { entityType: type })}</div>`;
-    const key = ObeyaData.STATUS_META[entity.status] ? entity.status : 'grey';
-    const label = ObeyaData.statusLabelFor(type, key, dataset);
-    return `<button type="button" class="value-chip value-chip--status status-${key}" id="chip-status" data-action="toggle-chip" data-chip="status" aria-expanded="${openChip === 'status'}" aria-controls="chip-panel-status"><span class="value-chip__label">Status</span> <span class="status-dot" aria-hidden="true"></span><strong>${H.escapeHtml(label)}</strong> <span class="value-chip__caret" aria-hidden="true">▾</span></button>`;
+  // De eigenschappen bovenin het detailscherm (idee 101, stap 4; ontwerp
+  // ui-designer en ux-designer, 2 december 2026): echte velden in een raster
+  // van drie kolommen, met het label erboven en een vaste volgorde. Status en
+  // streefkwartaal zijn keuzelijsten, eigenaar een keuzelijst met zoeken,
+  // betrokken een lijst met vinkjes, teamplan en agenda schakelaars. Elke
+  // keuze slaat meteen op (ongedaan maken kan).
+  const TEAMPLAN_TYPES = ['measurableResult', 'project'];
+  const PERIOD_TYPES = ['measurableResult', 'project'];
+
+  function prop(label, inhoud, extraClass, labelFor) {
+    return `<div class="prop${extraClass ? ` ${extraClass}` : ''}">${labelFor ? `<label class="prop__label" for="${labelFor}">${label}</label>` : `<span class="prop__label">${label}</span>`}${inhoud}</div>`;
   }
 
-  // Teamplan als aan/uit-knop met tekst, op dezelfde plek in elk detailscherm.
-  const TEAMPLAN_TYPES = ['measurableResult', 'project'];
+  function statusChip(dataset, type, entity) {
+    if (!HAS_OWN_STATUS.includes(type)) {
+      return prop('Status', `<div class="prop__static">${H.statusPill(entity.status, { entityType: type })}<span class="prop__hint">berekend uit de onderdelen</span></div>`);
+    }
+    const attrs = `data-quick-status data-type="${type}" data-id="${H.escapeHtml(entity.id)}"`;
+    return prop('Status', `<span class="prop__select prop__select--status status-${ObeyaData.STATUS_META[entity.status] ? entity.status : 'grey'}"><span class="status-dot" aria-hidden="true"></span>${H.statusSelect('prop-status', entity.status, attrs, type)}</span>`, '', 'prop-status');
+  }
+
+  function periodSelect(type, entity) {
+    const jaren = H.periodYears(entity.periodYear);
+    const nu = entity.periodYear ? `${entity.periodYear}-${entity.periodQuarter || ''}` : '';
+    const opties = ['<option value="">Geen</option>'].concat(jaren.map((j) => `<optgroup label="${j}">${['', 1, 2, 3, 4].map((q) => `<option value="${j}-${q}" ${nu === `${j}-${q}` ? 'selected' : ''}>${q ? `${j} Q${q}` : `${j} (heel jaar)`}</option>`).join('')}</optgroup>`));
+    return prop('Streefkwartaal', `<span class="prop__select"><select id="prop-period" class="field-select" data-quick-period data-type="${type}" data-id="${H.escapeHtml(entity.id)}">${opties.join('')}</select></span>`, '', 'prop-period');
+  }
+
+  function schakelaar(id, aan, tekstAan, tekstUit, attrs) {
+    return `<button type="button" class="switch" id="${id}" role="switch" aria-checked="${aan}" ${attrs}><span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span><span class="switch__text">${aan ? tekstAan : tekstUit}</span></button>`;
+  }
+
   function teamPlanToggle(type, entity) {
-    const aan = !!entity.inTeamPlan;
-    return `<button type="button" class="value-chip value-chip--toggle${aan ? ' value-chip--on' : ' value-chip--empty'}" id="chip-teamplan" data-action="toggle-teamplan" data-type="${type}" data-id="${H.escapeHtml(entity.id)}" aria-pressed="${aan}" title="${aan ? 'Uit het teamplan halen' : 'In het teamplan zetten'}"><span class="value-chip__label">Teamplan</span> ${aan ? '<strong>In teamplan</strong>' : '<span>Niet in teamplan</span>'}</button>`;
+    return prop('Teamplan', schakelaar('chip-teamplan', !!entity.inTeamPlan, 'In teamplan', 'Niet in teamplan', `data-action="toggle-teamplan" data-type="${type}" data-id="${H.escapeHtml(entity.id)}" aria-label="Teamplan"`));
+  }
+
+  function agendaToggle(entity) {
+    return prop('Agenda', schakelaar('prop-agenda', !!entity.flaggedForDiscussion, 'Op de agenda', 'Niet op de agenda', `data-action="toggle-flag" data-id="${H.escapeHtml(entity.id)}" aria-label="Agenda"`));
+  }
+
+  // Eigenaar: een keuzelijst met zoeken (WAI-ARIA combobox met listbox).
+  function ownerCombo(dataset, type, entity) {
+    const open = openChip === 'owner';
+    const knop = `<button type="button" class="prop__field" id="chip-owner" data-action="toggle-chip" data-chip="owner" aria-haspopup="listbox" aria-expanded="${open}" aria-controls="chip-panel-owner" aria-label="Eigenaar: ${H.escapeHtml(entity.owner || 'geen eigenaar')}">${entity.owner ? H.escapeHtml(entity.owner) : '<span class="prop__empty">Geen eigenaar</span>'}<span class="prop__caret" aria-hidden="true">▾</span></button>`;
+    if (!open) return prop('Eigenaar', knop);
+    let n = 0;
+    const optie = (waarde, label) => `<li role="option" id="owner-opt-${n++}" class="combo__option" data-owner-value="${H.escapeHtml(waarde)}" aria-selected="${(entity.owner || '') === waarde}">${H.escapeHtml(label)}</li>`;
+    const groepen = ObeyaData.ownersByRole(dataset).map((g) => `${g.label ? `<li role="presentation" class="combo__group">${H.escapeHtml(g.label)}</li>` : ''}${g.names.map((o) => optie(o, o)).join('')}`).join('');
+    const pop = `<div class="prop__pop combo" id="chip-panel-owner" data-type="${type}" data-id="${H.escapeHtml(entity.id)}">
+        <input type="text" id="combo-owner-search" class="combo__search" role="combobox" aria-expanded="true" aria-controls="combo-owner-list" aria-autocomplete="list" aria-activedescendant="" aria-label="Zoek een eigenaar" placeholder="Zoek een naam…" autocomplete="off">
+        <ul id="combo-owner-list" class="combo__list" role="listbox" aria-label="Eigenaar">${optie('', 'Geen eigenaar')}${groepen}</ul>
+      </div>`;
+    return prop('Eigenaar', knop + pop, 'prop--open');
+  }
+
+  function involvedField(dataset, type, entity) {
+    const betrokken = Array.isArray(entity.involved) ? entity.involved : [];
+    const open = openChip === 'involved';
+    const knop = `<button type="button" class="prop__field" id="chip-involved" data-action="toggle-chip" data-chip="involved" aria-expanded="${open}" aria-controls="chip-panel-involved" aria-label="Betrokken: ${H.escapeHtml(betrokken.join(', ') || 'niemand')}">${betrokken.length ? `<span class="prop__value">${H.escapeHtml(betrokken.join(', '))}</span>` : '<span class="prop__empty">Niemand</span>'}<span class="prop__caret" aria-hidden="true">▾</span></button>`;
+    if (!open) return prop('Betrokken', knop);
+    const pop = `<div class="prop__pop" id="chip-panel-involved" data-quick-involved-panel data-type="${type}" data-id="${H.escapeHtml(entity.id)}">${H.involvedPicker(dataset, entity, { open: true }) || '<p class="muted">Er zijn nog geen andere namen in de eigenarenlijst.</p>'}<p class="prop__hint">Elk vinkje wordt meteen opgeslagen. Escape of ernaast klikken sluit de lijst.</p></div>`;
+    return prop('Betrokken', knop + pop, 'prop--open');
   }
 
   function valueChips(dataset, type, entity) {
-    const attrs = `data-type="${type}" data-id="${H.escapeHtml(entity.id)}"`;
-    const betrokken = Array.isArray(entity.involved) ? entity.involved : [];
-    const chip = (naam, label, waarde, leeg) => `<button type="button" class="value-chip${waarde ? '' : ' value-chip--empty'}" id="chip-${naam}" data-action="toggle-chip" data-chip="${naam}" aria-expanded="${openChip === naam}" aria-controls="chip-panel-${naam}"><span class="value-chip__label">${label}</span> ${waarde ? `<strong>${H.escapeHtml(waarde)}</strong>` : `<span>${leeg}</span>`} <span class="value-chip__caret" aria-hidden="true">▾</span></button>`;
-    const paneel = openChip === 'status' && HAS_OWN_STATUS.includes(type)
-      ? `<div class="chip-panel" id="chip-panel-status"><label for="chip-status-select">Status</label>${H.statusSelect('chip-status-select', entity.status, `data-quick-status ${attrs}`, type)}</div>`
-      : openChip === 'owner'
-      ? `<div class="chip-panel" id="chip-panel-owner"><label for="chip-owner-select">Eigenaar</label>${H.ownerSelect('chip-owner-select', dataset, entity.owner, `data-quick-owner ${attrs}`)}</div>`
-      : openChip === 'involved'
-        ? `<div class="chip-panel" id="chip-panel-involved" data-quick-involved-panel ${attrs}>${H.involvedPicker(dataset, entity, { open: true }) || '<p class="muted">Er zijn nog geen andere namen in de eigenarenlijst.</p>'}<button type="button" class="btn btn--small btn--ghost" data-action="toggle-chip" data-chip="involved">Klaar</button></div>`
-        : '';
-    // Ook het label "Te bevestigen" en de knoppen om te beslissen horen in
-    // de kopregel (advies UX-designer: niemand hoeft te scrollen).
+    const leeg = '<div class="prop prop--empty" aria-hidden="true"></div>';
     return {
-      // Eén vaste volgorde in elk detailscherm (idee 101, stap 3): status,
-      // eigenaar, betrokken, teamplan (alleen resultaat en project), agenda.
-      // Als eigenschappenlijst: één regel per eigenschap, label links, de
-      // waarde om op te klikken rechts; breed in twee kolommen (David: de
-      // knoppen liepen door elkaar en braken af).
-      chips: `${H.pendingBadge(entity.id)}<div class="props">${statusChip(dataset, type, entity)} ${chip('owner', 'Eigenaar', entity.owner, 'geen eigenaar')} ${chip('involved', 'Betrokken', betrokken.join(', '), 'niemand')} ${TEAMPLAN_TYPES.includes(type) ? teamPlanToggle(type, entity) : ''} <div class="value-chip value-chip--static"><span class="value-chip__label">Agenda</span> ${flagToggleBtn(entity)}</div></div>`,
-      panel: paneel + ObeyaHistoryView.detailBlock(dataset, entity.id, reviewExtra.me || null, reviewExtra.rejecting || null, reviewExtra.problems || null, reviewExtra.gate || null),
+      chips: `${H.pendingBadge(entity.id)}<div class="props">
+        ${statusChip(dataset, type, entity)}
+        ${ownerCombo(dataset, type, entity)}
+        ${involvedField(dataset, type, entity)}
+        ${PERIOD_TYPES.includes(type) ? periodSelect(type, entity) : leeg}
+        ${TEAMPLAN_TYPES.includes(type) ? teamPlanToggle(type, entity) : leeg}
+        ${agendaToggle(entity)}
+      </div>`,
+      panel: ObeyaHistoryView.detailBlock(dataset, entity.id, reviewExtra.me || null, reviewExtra.rejecting || null, reviewExtra.problems || null, reviewExtra.gate || null),
     };
   }
 
@@ -723,7 +768,7 @@ const ObeyaModal = (function () {
       ${(() => { const c = valueChips(dataset, 'measurableResult', mr); return `<div class="modal__row">${c.chips}</div>${c.panel}`; })()}
       <dl class="detail-grid">
         <dt>Klaar als</dt><dd>${mr.doneCriterion ? H.nl2br(mr.doneCriterion) : '<span class="muted">nog niet bepaald</span>'}</dd>
-        <dt>Streefkwartaal</dt><dd>${mr.periodYear ? H.escapeHtml(ObeyaData.formatPeriod(mr.periodYear, mr.periodQuarter)) : '<span class="muted">nog niet bepaald</span>'} ${H.lateBadge(mr)}</dd>
+        ${H.lateBadge(mr) ? `<dt>Planning</dt><dd>${H.lateBadge(mr)}</dd>` : ''}
         ${ObeyaData.valueText(mr) ? `<dt>Stand</dt><dd>${H.escapeHtml(ObeyaData.valueText(mr))}</dd>` : ''}
         ${mr.sourceStatus ? `<dt>Praktijkstatus</dt><dd>${H.escapeHtml(mr.sourceStatus)}</dd>` : ''}
       </dl>
@@ -884,7 +929,7 @@ const ObeyaModal = (function () {
         <legend>Voor allemaal (optioneel)</legend>
         <div class="field-row">
           <div class="field"><label for="f-owner">Eigenaar</label>${H.ownerSelect('f-owner', dataset, '')}</div>
-          <div class="field"><label for="f-period-year">Streefjaar</label><input id="f-period-year" type="number" inputmode="numeric" min="2000" max="2100" placeholder="2026"></div>
+          <div class="field"><label for="f-period-year">Streefjaar</label>${H.yearSelect('f-period-year', null)}</div>
           <div class="field"><label for="f-period-quarter">Streefkwartaal</label>
             <select id="f-period-quarter">
               <option value="">Heel jaar</option>
@@ -924,7 +969,7 @@ const ObeyaModal = (function () {
         <p class="field-hint" id="f-done-criterion-hint">Eén zin waaraan iedereen kan zien dat het klaar is.</p>
       </div>
       <div class="field-row">
-        <div class="field"><label for="f-period-year">Streefjaar</label><input id="f-period-year" type="number" inputmode="numeric" min="2000" max="2100" value="${H.escapeHtml(mr.periodYear ?? '')}" placeholder="2026"></div>
+        <div class="field"><label for="f-period-year">Streefjaar</label>${H.yearSelect('f-period-year', mr.periodYear)}</div>
         <div class="field"><label for="f-period-quarter">Streefkwartaal</label>
           <select id="f-period-quarter">
             <option value="">Heel jaar</option>
@@ -947,7 +992,7 @@ const ObeyaModal = (function () {
       </fieldset>
       ${H.involvedPicker(dataset, mr)}
       <div class="field-row">
-        <div class="field field--checkbox"><label><input id="f-team-plan" type="checkbox" ${mr.inTeamPlan ? 'checked' : ''}> Opgenomen in teamplan</label></div>
+        <div class="field"><span class="field__label" id="f-team-plan-label">Teamplan</span><label class="switch switch--form"><input id="f-team-plan" type="checkbox" role="switch" aria-labelledby="f-team-plan-label" ${mr.inTeamPlan ? 'checked' : ''}><span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span><span class="switch__text">In teamplan</span></label></div>
       </div>
       <div class="field">
         <label for="f-monitoring-text">Monitoren / toelichting</label>
@@ -975,7 +1020,7 @@ const ObeyaModal = (function () {
       ${closeBtn()}
       ${crumbs([{ label: theme.name, type: 'theme', id: theme.id, color: ObeyaData.themeColor(theme) }, { label: objective.title, type: 'objective', id: objective.id }, { label: project.name }])}
       <h2 class="modal__title">${H.escapeHtml(project.name)}</h2>
-      ${(() => { const c = valueChips(dataset, 'project', project); return `<div class="modal__row">${c.chips} ${H.workTypeBadge(project)} ${H.principleBadge(project)} ${project.periodYear ? `<span class="muted">${H.escapeHtml(ObeyaData.formatPeriod(project.periodYear, project.periodQuarter))}</span>` : ''}</div>${c.panel}`; })()}
+      ${(() => { const c = valueChips(dataset, 'project', project); return `<div class="modal__row">${c.chips} ${H.workTypeBadge(project)} ${H.principleBadge(project)}</div>${c.panel}`; })()}
       <div class="modal__row">${H.relationTags(objective, project)}</div>
       <p class="modal__description">${project.description ? H.nl2br(project.description) : ''}</p>
       ${project.sourceStatus ? `<p class="muted">Praktijkstatus: ${H.escapeHtml(project.sourceStatus)}</p>` : ''}
@@ -1110,7 +1155,7 @@ const ObeyaModal = (function () {
       <div class="field-row field-row--3">
         <div class="field"><label for="f-owner">Eigenaar</label>${H.ownerSelect('f-owner', dataset, project.owner)}</div>
         <div class="field"><label for="f-status">Status</label>${H.statusSelect('f-status', project.status, undefined, 'project')}</div>
-        <div class="field"><label for="f-period-year">Jaar</label><input id="f-period-year" type="number" value="${H.escapeHtml(project.periodYear ?? '')}" placeholder="2026"></div>
+        <div class="field"><label for="f-period-year">Jaar</label>${H.yearSelect('f-period-year', project.periodYear)}</div>
       </div>
       <div class="field-row field-row--3">
         <div class="field"><label for="f-period-quarter">Kwartaal</label>
@@ -1119,7 +1164,7 @@ const ObeyaModal = (function () {
             ${[1, 2, 3, 4].map((q) => `<option value="${q}" ${project.periodQuarter === q ? 'selected' : ''}>Q${q}</option>`).join('')}
           </select>
         </div>
-        <div class="field field--checkbox"><label><input id="f-team-plan" type="checkbox" ${project.inTeamPlan ? 'checked' : ''}> Opgenomen in teamplan</label></div>
+        <div class="field"><span class="field__label" id="f-team-plan-label">Teamplan</span><label class="switch switch--form"><input id="f-team-plan" type="checkbox" role="switch" aria-labelledby="f-team-plan-label" ${project.inTeamPlan ? 'checked' : ''}><span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span><span class="switch__text">In teamplan</span></label></div>
       </div>
       <div class="field"><label for="f-work-type">Soort werk</label>
         <select id="f-work-type">
@@ -2128,7 +2173,7 @@ const ObeyaModal = (function () {
     const notes = (objective.notes || []).filter((n) => n.relatedItemId === relatedItemId);
     return `
       <section class="modal-section">
-        <div class="modal-section__head"><h3>Notities &amp; voortgang (${notes.length})</h3></div>
+        <div class="modal-section__head"><h3>Notities &amp; voortgang (${notes.length})</h3><button type="button" class="btn btn--small" id="toggle-note-form" data-action="toggle-note-form" aria-expanded="${noteFormOpen}" aria-controls="note-form">${noteFormOpen ? 'Annuleren' : '+ Notitie'}</button></div>
         ${notes.length
           ? `<ul class="note-list">${notes.slice().reverse().map((n) => n.id === editingNoteId ? `
               <li class="note-list__item">${noteEditForm(dataset, n)}</li>`
@@ -2143,14 +2188,14 @@ const ObeyaModal = (function () {
                 <p class="note-list__text">${H.nl2br(n.text)}</p>
               </li>`).join('')}</ul>`
           : '<p class="muted">Nog geen notities.</p>'}
-        <form class="note-form" data-action="add-note" data-objective-id="${objective.id}" data-related-id="${relatedItemId}">
+        ${noteFormOpen ? `<form class="note-form" id="note-form" data-action="add-note" data-objective-id="${objective.id}" data-related-id="${relatedItemId}">
           <select id="f-note-type" aria-label="Type notitie">
             ${Object.keys(ObeyaData.NOTE_TYPES).map((t) => `<option value="${t}">${H.escapeHtml(ObeyaData.NOTE_TYPES[t])}</option>`).join('')}
           </select>
           ${H.authorSelect('f-note-author', dataset, null, 'aria-label="Jouw naam" required')}
           <input id="f-note-text" type="text" placeholder="Notitie of update toevoegen..." aria-label="Notitietekst" required>
-          <button class="btn btn--small" type="submit">Toevoegen</button>
-        </form>
+          <button class="btn btn--primary btn--small" type="submit">Toevoegen</button>
+        </form>` : ''}
       </section>`;
   }
 
