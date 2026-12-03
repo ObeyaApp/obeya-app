@@ -4,6 +4,11 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.75.1 — 2026-12-03
+
+### Nieuw
+- **Hulp → Aan de slag** — stap voor stap: GitHub-account, uitnodiging, eigen sleutel, verbinden en Jij bent.
+
 ## 0.75.0 — 2026-12-03
 
 ### Gewijzigd

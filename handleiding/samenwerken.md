@@ -7,7 +7,7 @@ volgorde: 3
 
 # Verbinden
 
-Het bord van het team staat in een privé data-repo op GitHub. Verbinden doe je eenmalig per browser, in *Instellingen → Team en opslag*, met een persoonlijk token. Hoe je dat token maakt, staat in de werkinstructie GitHub van het team. Het token blijft in jouw browser.
+Het bord van het team staat in een privé data-repo op GitHub. Verbinden doe je eenmalig per browser, in *Instellingen → Team en opslag*, met een persoonlijk token. Hoe je een account en een token regelt en verbindt, staat stap voor stap in [Aan de slag](pagina:aan-de-slag). Het token blijft in jouw browser.
 
 # Ophalen en delen
 
