@@ -4,6 +4,11 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.77.0 — 2026-12-03
+
+### Nieuw
+- **Melding om te installeren** — de app biedt zelf aan om hem op je telefoon of computer te zetten; op een iPhone met uitleg via **Deel**.
+
 ## 0.76.0 — 2026-12-03
 
 ### Nieuw

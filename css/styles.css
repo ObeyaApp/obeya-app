@@ -3076,3 +3076,12 @@ html.presentation-mode .chart__bar { height: 24px; }
   .speerpunt__resultaat .speerpunt__meta { justify-self: start; }
   .speerpunt__werk .speerpunt__meta { float: none; display: flex; margin: var(--obeya-space-1) 0 0; }
 }
+
+/* ---------- melding: app installeren ---------- */
+.install-banner { position: fixed; z-index: 70; left: 50%; bottom: var(--obeya-space-4); transform: translateX(-50%); display: flex; align-items: center; gap: var(--obeya-space-3); width: min(560px, calc(100vw - 32px)); padding: var(--obeya-space-3) var(--obeya-space-4); background: var(--obeya-n-0); border: 1px solid var(--obeya-n-200); border-radius: var(--obeya-radius-lg); box-shadow: var(--obeya-shadow-3); }
+.install-banner__icon { flex: none; border-radius: 10px; }
+.install-banner__text { flex: 1 1 auto; margin: 0; font-size: var(--obeya-font-size-sm); line-height: var(--obeya-line-height); }
+.install-banner__buttons { display: flex; flex: none; gap: var(--obeya-space-2); }
+@media (max-width: 640px) { .install-banner { flex-wrap: wrap; } .install-banner__buttons { width: 100%; justify-content: flex-end; } }
+@media print { .install-banner { display: none; } }
+@media (max-width: 640px) { .app-topbar__actions [data-action="open-print"] { display: none; } .app-topbar__actions { gap: 2px; } }

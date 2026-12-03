@@ -186,6 +186,7 @@
                 since: ObeyaHistoryView.since(dataset),
                 toggleAll: ObeyaHistoryView.allToggle(ObeyaState.getShowAllChanges(), 'timeline'),
               } : { mode: 'notes' } })}</main>
+      ${ObeyaInstall.render(ObeyaState.isPresentationMode())}
       ${ObeyaModal.render(dataset, selection, ObeyaState.getEditingNoteId(), ObeyaState.getGitTestResult(), ObeyaState.getPendingMerge(), ObeyaState.getReview(), { me: ObeyaState.getMe(), gate: ObeyaState.getConfirmGate(), rejecting: ObeyaState.getRejectingChange(), problems: ObeyaState.getRevertProblems(), showAll: ObeyaState.getShowAllChanges(), feedback: ObeyaState.getFeedback() })}
     `;
 
@@ -1560,6 +1561,12 @@
         ObeyaState.closeSelection();
         ObeyaState.showOnlyStatus(target.dataset.status, target.dataset.teamplan === '1');
         break;
+      case 'install-app':
+        ObeyaInstall.installeer();
+        break;
+      case 'install-later':
+        ObeyaInstall.later();
+        break;
       case 'open-vision':
         ObeyaState.select('vision', null, 'view', {});
         { const sluit = root.querySelector('.modal .modal__close'); if (sluit) sluit.focus({ preventScroll: true }); }
@@ -2578,6 +2585,8 @@
   // -----------------------------------------------------------------------
 
   ObeyaState.subscribe(render);
+  // De melding om de app te installeren tekent mee als de browser zegt dat het kan.
+  ObeyaInstall.init(() => render());
   ObeyaState.init()
     .then(() => {
       applyUrl();

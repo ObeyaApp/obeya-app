@@ -54,7 +54,7 @@ Dit doe je één keer per computer of browser.
 
 # Op je telefoon
 
-Je kunt de app op je telefoon zetten; hij opent dan schermvullend met een eigen icoon, zonder adresbalk.
+Je kunt de app op je telefoon zetten; hij opent dan schermvullend met een eigen icoon, zonder adresbalk. De app biedt dat zelf aan met een kaartje onderin; met **Niet nu** zie je het een maand niet.
 
 - **iPhone:** open de app in Safari, tik op **Deel** (het vierkantje met de pijl) en kies **Zet op beginscherm**.
 - **Android:** open de app in Chrome, tik op **⋮** en kies **App installeren** of **Toevoegen aan startscherm**.
