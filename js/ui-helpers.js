@@ -509,7 +509,8 @@ const ObeyaUI = (function () {
     ['timeline', 'Tijdlijn'],
     ['agenda', 'Agenda'],
     ['teamplan', 'Teamplan'],
-    ['documents', 'Stukken'],
+    // Stukken staat voorlopig uit (David, 3 december 2026); terugzetten = deze regel terug.
+    // ['documents', 'Stukken'],
   ];
 
   return {

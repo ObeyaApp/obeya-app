@@ -9,13 +9,12 @@ weergave: teamplan
 ::: nieuw 2026-12-01
 # Het teamplan op het scherm
 
-Het tabblad **Teamplan** toont het plan als een pagina om te lezen en te bespreken. Er staat alleen in wat het vinkje **In teamplan** heeft: meetbare resultaten en projecten, per thema en doel, in de volgorde van het bord. Per item zie je de status, de eigenaar, en bij een meetbaar resultaat het "Klaar als", het streefkwartaal en de stand. Klik op een naam om het detailscherm te openen.
+Het tabblad **Teamplan** toont het plan zoals het team het aan de afdeling presenteert. Er staat in wat het vinkje **In teamplan** heeft.
 
-Acties en notities staan er bewust niet in: die vind je in [Samenhang](pagina:samenhang) en op de [Agenda](pagina:agenda). De status is die van het bord; het teamplan rekent niets opnieuw uit.
+- **Speerpunten in één oogopslag:** per thema een kolom met de speerpunten (de doelen), genummerd.
+- **Per thema:** "Dit zijn de speerpunten op … in 2027", met per speerpunt het werk eronder (de projecten in het teamplan), met status en eigenaar. Een meetbaar resultaat staat er alleen als het team het aanvinkt, als regel met **Klaar als …**.
 
-# In één oogopslag
-
-Bovenaan staat een balk met hoe het plan ervoor staat: hoeveel meetbare resultaten en projecten klaar, op koers, bezig, op aandacht nodig of buiten koers zijn. Elk deel heeft een symbool en een woord. Klik op een status in de legenda om die items in de [Lijst](pagina:lijst) te zien. Onder **Als tabel** staan dezelfde getallen. Per thema staat er een eigen balk. De balk telt alleen; de status bepaalt het team.
+Klik op een naam om het detailscherm te openen. Acties en notities staan er bewust niet in; die vind je in [Samenhang](pagina:samenhang) en op de [Agenda](pagina:agenda). De status is die van het bord; het teamplan rekent niets opnieuw uit.
 
 # Wat aandacht vraagt
 

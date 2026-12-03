@@ -73,41 +73,56 @@ const ObeyaTeamPlanView = (function () {
       </section>`;
   }
 
-  function itemRegel(dataset, type, item) {
-    const extra = [];
-    if (type === 'measurableResult') {
-      if (item.periodYear) extra.push(esc(D.formatPeriod(item.periodYear, item.periodQuarter)));
-      const stand = D.valueText(item);
-      if (stand) extra.push(`Stand: ${esc(stand)}`);
-    }
-    return `
-      <li class="teamplan__item">
-        <span class="teamplan__type">${TYPE[type]}</span>
-        <div class="teamplan__main">
-          <button type="button" class="teamplan__name" data-open="${type}:${esc(item.id)}">${esc(naam(item))}</button>
-          ${type === 'measurableResult' && item.doneCriterion ? `<p class="teamplan__done">Klaar als: ${esc(item.doneCriterion)}</p>` : ''}
-          ${extra.length ? `<p class="teamplan__extra">${extra.join(' · ')}</p>` : ''}
-        </div>
-        <div class="teamplan__meta">
-          ${H.statusPill(item.status, { compact: true, entityType: type })}
-          ${type === 'measurableResult' && D.isLate(item) ? '<strong class="teamplan__late">⏰ Te laat</strong>' : ''}
-          ${eigenaar(item)}
-        </div>
+  // De opbouw zoals het team het plan aan de afdeling presenteert (idee 108,
+  // gekozen door David op 3 december 2026): per thema de speerpunten (doelen),
+  // genummerd, met eronder het werk als korte regels; een meetbaar resultaat
+  // alleen als het team het aanvinkt, als "klaar als"-regel bij het doel.
+  function werkRegel(dataset, p) {
+    return `<li class="speerpunt__werk">
+        <button type="button" class="teamplan__name teamplan__name--werk" data-open="project:${esc(p.id)}">${esc(p.name)}</button>
+        ${H.workTypeBadge(p)}
+        <span class="speerpunt__meta">${H.statusPill(p.status, { compact: true, entityType: 'project' })}${eigenaar(p)}</span>
       </li>`;
   }
 
-  function doelBlok(dataset, { objective, results, projects }) {
-    return `
-      <article class="teamplan__goal">
-        <header class="teamplan__goal-head">
-          <h4><button type="button" class="teamplan__name" data-open="objective:${esc(objective.id)}">${esc(objective.title)}</button></h4>
-          <div class="teamplan__meta">${H.statusPill(objective.status, { compact: true, entityType: 'objective' })}${eigenaar(objective)}</div>
-        </header>
-        <ul class="teamplan__items">
-          ${results.map((m) => itemRegel(dataset, 'measurableResult', m)).join('')}
-          ${projects.map((p) => itemRegel(dataset, 'project', p)).join('')}
-        </ul>
-      </article>`;
+  function resultaatRegel(dataset, m) {
+    const extra = [m.periodYear ? D.formatPeriod(m.periodYear, m.periodQuarter) : '', D.valueText(m) ? `stand ${D.valueText(m, { noDate: true })}` : ''].filter(Boolean).join(' · ');
+    return `<li class="speerpunt__resultaat">
+        <span class="speerpunt__soort">Resultaat</span>
+        <span class="speerpunt__tekst"><button type="button" class="teamplan__name teamplan__name--resultaat" data-open="measurableResult:${esc(m.id)}">${esc(m.name)}</button>${m.doneCriterion || extra ? ` <span class="speerpunt__klaar">${esc([m.doneCriterion ? `Klaar als: ${m.doneCriterion}` : '', extra].filter(Boolean).join(' · '))}</span>` : ''}</span>
+        <span class="speerpunt__meta">${H.statusPill(m.status, { compact: true, entityType: 'measurableResult' })}${D.isLate(m) ? '<strong class="teamplan__late">⏰ Te laat</strong>' : ''}${eigenaar(m)}</span>
+      </li>`;
+  }
+
+  function speerpunt(dataset, { objective, results, projects }) {
+    return `<li class="speerpunt">
+        <div class="speerpunt__kop">
+          <button type="button" class="teamplan__name speerpunt__titel" data-open="objective:${esc(objective.id)}">${esc(objective.title)}</button>
+          <span class="speerpunt__meta">${H.statusPill(objective.status, { compact: true, entityType: 'objective' })}${eigenaar(objective)}</span>
+        </div>
+        ${results.length ? `<ul class="speerpunt__lijst speerpunt__lijst--resultaten">${results.map((m) => resultaatRegel(dataset, m)).join('')}</ul>` : ''}
+        ${projects.length ? `<ul class="speerpunt__lijst">${projects.map((p) => werkRegel(dataset, p)).join('')}</ul>` : ''}
+      </li>`;
+  }
+
+  // Het jaar van het plan: het streefjaar dat het vaakst voorkomt, anders dit jaar.
+  function planJaar(plan) {
+    const n = {};
+    plan.themes.forEach((t) => t.objectives.forEach((o) => [...o.results, ...o.projects].forEach((x) => { if (x.periodYear) n[x.periodYear] = (n[x.periodYear] || 0) + 1; })));
+    const top = Object.keys(n).sort((a, b) => n[b] - n[a])[0];
+    return top || String(new Date().getFullYear());
+  }
+
+  function overzicht(plan) {
+    return `<section class="teamplan__overview" aria-labelledby="tp-overzicht">
+        <h3 id="tp-overzicht" class="teamplan__section-title">Speerpunten in één oogopslag</h3>
+        <div class="teamplan__columns">${plan.themes.map(({ theme, objectives }) => `
+          <article class="teamplan__column" style="--theme-color:${esc(D.themeColor(theme))}">
+            <h4><a href="#tp-thema-${esc(theme.id)}">${esc(theme.name)}</a></h4>
+            <ol>${objectives.map(({ objective }) => `<li>${esc(objective.title)}</li>`).join('')}</ol>
+          </article>`).join('')}
+        </div>
+      </section>`;
   }
 
   function principes(dataset) {
@@ -132,12 +147,13 @@ const ObeyaTeamPlanView = (function () {
     const plan = D.teamPlan(dataset);
     const meta = dataset.meta || {};
     const doelen = plan.themes.reduce((n, t) => n + t.objectives.length, 0);
+    const jaar = plan.count ? planJaar(plan) : '';
     const kop = `
       <header class="teamplan__head">
         <div>
           <h2 class="teamplan__title">Teamplan</h2>
           <p class="muted">${plan.count
-            ? `${plan.themes.length} ${plan.themes.length === 1 ? 'thema' : "thema's"} · ${doelen} ${doelen === 1 ? 'doel' : 'doelen'} · ${plan.count} meetbare resultaten en projecten${meta.lastUpdated ? ` · peildatum ${esc(H.formatDate(meta.lastUpdated))}` : ''}`
+            ? `${plan.themes.length} ${plan.themes.length === 1 ? 'thema' : "thema's"} · ${doelen} ${doelen === 1 ? 'speerpunt' : 'speerpunten'} · ${plan.count} ${plan.count === 1 ? 'onderdeel' : 'onderdelen'}${meta.lastUpdated ? ` · peildatum ${esc(H.formatDate(meta.lastUpdated))}` : ''}`
             : 'Wat het team dit jaar wil bereiken: de meetbare resultaten en projecten met het vinkje "In teamplan".'}</p>
         </div>
         ${plan.count ? exportKnoppen() : ''}
@@ -157,14 +173,16 @@ const ObeyaTeamPlanView = (function () {
         ${kop}
         ${meta.vision ? `<blockquote class="teamplan__vision"><span>Visie</span>${esc(meta.vision)}</blockquote>` : ''}
         ${ObeyaCharts.statusBar(plan.themes.flatMap((t) => t.objectives.flatMap((o) => [...o.results, ...o.projects])), dataset, { titel: `Hoe het teamplan ervoor staat · ${plan.count} meetbare resultaten en projecten`, id: 'tp-balk', filter: true, teamPlan: true })}
+        ${overzicht(plan)}
         ${aandachtSectie(dataset, plan)}
-        ${principes(dataset)}
         ${plan.themes.map(({ theme, objectives }) => `
-        <section class="teamplan__theme" aria-labelledby="tp-thema-${esc(theme.id)}">
+        <section class="teamplan__theme" style="--theme-color:${esc(D.themeColor(theme))}" aria-labelledby="tp-thema-${esc(theme.id)}">
           <h3 id="tp-thema-${esc(theme.id)}" class="teamplan__theme-title">${H.themeSwatch(theme)} ${esc(theme.name)}</h3>
+          <p class="teamplan__intro">Dit zijn de speerpunten op ${esc(theme.name)} in ${esc(jaar)}:</p>
           ${ObeyaCharts.statusBar(objectives.flatMap((o) => [...o.results, ...o.projects]), dataset, { id: `tp-balk-${esc(theme.id)}`, filter: true, teamPlan: true })}
-          ${objectives.map((o) => doelBlok(dataset, o)).join('')}
+          <ol class="speerpunten">${objectives.map((o) => speerpunt(dataset, o)).join('')}</ol>
         </section>`).join('')}
+        ${principes(dataset)}
       </div>`;
   }
 

@@ -3036,3 +3036,43 @@ html.presentation-mode .chart__bar { height: 24px; }
 .chart__hatch-line { stroke-width: 3px; opacity: .8; }
 .chart__swatch--green { background: repeating-linear-gradient(45deg, var(--obeya-chart-green) 0 3px, #cfe5d7 3px 6px); }
 @media (max-width: 640px) { .app-topbar .app-header__title { white-space: normal; overflow: visible; font-size: var(--obeya-font-size-md); line-height: 1.2; } .app-topbar__brand { flex: 1 1 auto; } }
+
+/* ---------- Teamplan als speerpunten (idee 108) ---------- */
+.teamplan__section-title { margin: var(--obeya-space-6) 0 var(--obeya-space-3); font-size: var(--obeya-font-size-lg); }
+.teamplan__columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--obeya-space-4); }
+.teamplan__column { padding: var(--obeya-space-4); border: 1px solid var(--obeya-n-200); border-top: 4px solid var(--theme-color, var(--obeya-brand)); border-radius: var(--obeya-radius-md); background: var(--obeya-n-0); }
+.teamplan__column h4 { margin: 0 0 var(--obeya-space-2); font-size: var(--obeya-font-size-md); }
+.teamplan__column h4 a { color: var(--obeya-ink); text-decoration: none; }
+.teamplan__column h4 a:hover { text-decoration: underline; }
+.teamplan__column ol { margin: 0; padding-left: var(--obeya-space-5); font-size: var(--obeya-font-size-sm); line-height: var(--obeya-line-height); }
+.teamplan__column li + li { margin-top: var(--obeya-space-1); }
+.teamplan__theme { margin-top: var(--obeya-space-7); padding-top: var(--obeya-space-4); border-top: 4px solid var(--theme-color, var(--obeya-n-200)); }
+.teamplan__theme-title { font-size: var(--obeya-font-size-xl); border-bottom: 0; padding-bottom: 0; }
+.teamplan__intro { margin: 0 0 var(--obeya-space-3); color: var(--obeya-ink-muted); }
+.speerpunten { margin: var(--obeya-space-4) 0 0; padding-left: var(--obeya-space-5); }
+.speerpunt { margin-bottom: var(--obeya-space-5); }
+.speerpunt::marker { font-weight: 700; font-size: var(--obeya-font-size-lg); color: var(--obeya-ink); }
+.speerpunt__kop { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--obeya-space-2) var(--obeya-space-4); }
+.speerpunt__titel { font-size: var(--obeya-font-size-lg); font-weight: var(--obeya-weight-strong); }
+.speerpunt__meta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--obeya-space-2); }
+.speerpunt__lijst { list-style: disc; margin: var(--obeya-space-2) 0 0; padding-left: var(--obeya-space-5); }
+.speerpunt__lijst--resultaten { list-style: none; padding-left: 0; }
+.teamplan__name--werk, .teamplan__name--resultaat { font-weight: var(--obeya-weight-regular); }
+.speerpunt__soort { font-size: var(--obeya-font-size-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--obeya-ink-muted); }
+.speerpunt__tekst { flex: 1 1 auto; min-width: 0; }
+.speerpunt__klaar { display: block; font-size: var(--obeya-font-size-sm); color: var(--obeya-ink-muted); }
+
+/* Teamplan: planregels (ontwerp ui-designer). */
+.speerpunt__werk { display: list-item; padding: var(--obeya-space-1) 0; }
+.speerpunt__werk > .teamplan__name--werk { display: inline; text-align: left; }
+.speerpunt__werk .speerpunt__meta { float: right; margin-left: var(--obeya-space-3); }
+.speerpunt__lijst > .speerpunt__resultaat { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--obeya-space-2); align-items: baseline; padding: var(--obeya-space-2) 0; }
+.speerpunt__lijst--resultaten { margin-top: var(--obeya-space-3); }
+.speerpunt__lijst--resultaten + .speerpunt__lijst { margin-top: var(--obeya-space-3); padding-top: var(--obeya-space-3); border-top: 1px solid var(--obeya-n-100); }
+.speerpunt { margin-bottom: var(--obeya-space-7); }
+.teamplan__theme-title .theme-swatch { display: none; }
+@media (max-width: 640px) {
+  .speerpunt__lijst > .speerpunt__resultaat { grid-template-columns: minmax(0, 1fr); row-gap: var(--obeya-space-1); }
+  .speerpunt__resultaat .speerpunt__meta { justify-self: start; }
+  .speerpunt__werk .speerpunt__meta { float: none; display: flex; margin: var(--obeya-space-1) 0 0; }
+}

@@ -6,6 +6,10 @@ weergave: documents
 ---
 **Waarom:** adviezen en voorbereidingen horen bij het gesprek aan het bord, niet in losse mails. Zie [Waarom een Obeya?](pagina:obeya-methode#waarom-een-obeya).
 
+::: gewijzigd 2026-12-03
+Het tabblad Stukken staat voorlopig uit. Een link naar een stuk werkt nog wel.
+:::
+
 # Wat je ziet
 
 Adviezen, voorbereidingen en verslagen uit de map `stukken/` van het data-repo van het team, nieuwste eerst, elk met een status: Concept, Besproken of Besloten. Klik op een stuk om het over de volle breedte te lezen; samen doornemen kan ook in de kamermodus.

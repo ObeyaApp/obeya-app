@@ -4,6 +4,12 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.75.0 — 2026-12-03
+
+### Gewijzigd
+- **Teamplan** — opgebouwd zoals het team het presenteert: per thema de speerpunten, genummerd, met het werk eronder; een meetbaar resultaat alleen als het is aangevinkt. Bovenaan de speerpunten in één oogopslag.
+- **Stukken** staat voorlopig uit de tabbalk.
+
 ## 0.74.0 — 2026-12-02
 
 ### Nieuw
