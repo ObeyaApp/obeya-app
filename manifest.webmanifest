@@ -1,0 +1,17 @@
+{
+  "name": "Obeya",
+  "short_name": "Obeya",
+  "description": "Het Obeya-bord van je team: thema's, doelen, meetbare resultaten, projecten en acties.",
+  "lang": "nl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#234559",
+  "theme_color": "#14263a",
+  "icons": [
+    { "src": "img/favicon-obeya-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "img/favicon-obeya.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

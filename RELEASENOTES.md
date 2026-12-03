@@ -4,6 +4,14 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.76.0 — 2026-12-03
+
+### Nieuw
+- **Op je telefoon zetten** — de app is te installeren: op de iPhone via **Zet op beginscherm**, op Android via **App installeren**. Hij opent dan schermvullend met een eigen icoon.
+
+### Gewijzigd
+- **Nieuw icoon** — vier briefjes die samen een O vormen, één in amber voor wat aandacht vraagt.
+
 ## 0.75.1 — 2026-12-03
 
 ### Nieuw
