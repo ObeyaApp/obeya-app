@@ -104,11 +104,22 @@
   --shadow-modal: 0 24px 60px rgba(10, 20, 25, 0.3);
 
   --font: var(--obeya-font);
+
+  /* Veilige marges van een telefoon (klok, notch, thuisbalk); elders 0. De app
+     tekent tot in de rand (viewport-fit=cover in index.html). */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
 }
 
 * {
   box-sizing: border-box;
 }
+
+/* Als app op een iPhone schuift de pagina onder de klok door; deze strook in
+   de kleur van de kop houdt die plek rustig. Elders is hij 0 hoog. */
+body::before { content: ""; position: fixed; inset: 0 0 auto; z-index: 1000; height: var(--safe-top); background: #14263a; pointer-events: none; }
 
 html, body {
   margin: 0;
@@ -129,7 +140,10 @@ html.presentation-mode { font-size: 20px; }
      het bord de volledige breedte kunnen benutten (meer thema-kolommen
      zichtbaar zonder te scrollen) — de tekstzware onderdelen (visietekst,
      modal, matrix-intro) begrenzen hun eigen leesbreedte al apart. */
-  padding: 12px 24px 64px;
+  --app-pad-t: 12px;
+  --app-pad-l: max(24px, var(--safe-left));
+  --app-pad-r: max(24px, var(--safe-right));
+  padding: var(--app-pad-t) var(--app-pad-r) calc(64px + var(--safe-bottom)) var(--app-pad-l);
 }
 
 a { color: inherit; }
@@ -939,6 +953,13 @@ details.advanced > summary {
 
 .timeline-item__body { flex: 1; min-width: 0; }
 
+/* Op een telefoon onder elkaar: de vaste kolom van 130px liet de regels
+   buiten beeld lopen (Uitvoering werd 534px breed). */
+@media (max-width: 640px) {
+  .timeline-item { flex-direction: column; gap: 4px; }
+  .timeline-item__date { flex: none; }
+}
+
 .timeline-item__head {
   display: flex;
   align-items: center;
@@ -983,7 +1004,7 @@ table.matrix th { font-size: var(--obeya-font-size-xs); font-weight: 600; color:
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: 5vh 20px;
+  padding: max(5vh, calc(var(--safe-top) + 12px)) max(20px, var(--safe-right)) calc(5vh + var(--safe-bottom)) max(20px, var(--safe-left));
   z-index: 100;
   overflow-y: auto;
 }
@@ -1161,6 +1182,12 @@ table.matrix th { font-size: var(--obeya-font-size-xs); font-weight: 600; color:
   background: var(--panel-soft);
   color: var(--ink-soft);
   white-space: nowrap;
+}
+
+/* Een lange naam mag op de telefoon afbreken in plaats van de pagina breder te maken. */
+@media (max-width: 640px) {
+  .relation-tags { max-width: 100%; }
+  .relation-tag { white-space: normal; overflow-wrap: anywhere; }
 }
 
 .relation-tag--unmapped { background: var(--amber-bg); color: var(--amber); font-weight: 600; }
@@ -1478,7 +1505,7 @@ table.matrix th { font-size: var(--obeya-font-size-xs); font-weight: 600; color:
 /* ---------- responsive ---------- */
 
 @media (max-width: 860px) {
-  #app { padding: 14px; }
+  #app { --app-pad-t: 14px; --app-pad-l: max(14px, var(--safe-left)); --app-pad-r: max(14px, var(--safe-right)); padding: var(--app-pad-t) var(--app-pad-r) calc(14px + var(--safe-bottom)) var(--app-pad-l); }
   .board { flex-direction: column; }
   .theme-col { width: 100%; }
   .field-row, .field-row--3 { grid-template-columns: 1fr; }
@@ -1489,7 +1516,7 @@ table.matrix th { font-size: var(--obeya-font-size-xs); font-weight: 600; color:
      regel die je zijwaarts schuift in plaats van de pagina breder te maken;
      visie en herkomst staan in Samenhang en onder Meer. */
   .app-header__title { font-size: var(--obeya-font-size-lg); }
-  .app-header__vision, .app-header .save-indicator { display: none; }
+  .app-header__vision { display: none; }
   .app-bar { flex-wrap: nowrap; flex-direction: column; align-items: stretch; }
   .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .tab { white-space: nowrap; }
@@ -1804,7 +1831,7 @@ body.presentation-mode .cv-lane { width: 320px; }
 /* ---------- Hoofdbalk (ontwerp UX-designer, 12 okt 2026) ----------
    Donkere balk met teamnaam en versie, rechts de status van het team,
    Afdrukken en Instellingen; daaronder de visie met de peildatum. */
-.app-topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; margin: -12px -24px 0; padding: 4px 24px; background: #14263a; color: #fff; }
+.app-topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; margin: calc(-1 * var(--app-pad-t)) calc(-1 * var(--app-pad-r)) 0 calc(-1 * var(--app-pad-l)); background: #14263a; color: #fff; }
 .app-topbar__brand { display: flex; flex-direction: column; min-width: 0; }
 .app-topbar__version { font-size: var(--obeya-font-size-xs); font-weight: 500; color: #b8c4d0; line-height: 1.1; letter-spacing: .02em; }
 /* Label "Nieuw" na een update (idee 107): opvallend, maar klein naast het versienummer. */
@@ -1942,7 +1969,9 @@ body.presentation-mode .cv-lane { width: 320px; }
   .team-chip__repo { display: none; }
 }
 @media (max-width: 640px) {
-  .app-topbar { margin: -14px -14px 0; padding: 4px 14px; }
+  .app-topbar { position: relative; } /* anker voor het teampaneel */
+  .team-status { position: static; }
+  .team-status__panel { left: 8px; right: 8px; width: auto; top: calc(100% + 4px); }
   .app-topbar .app-header__title { font-size: var(--obeya-font-size-lg); }
   .team-chip { min-width: 44px; min-height: 44px; justify-content: center; padding: 0; }
   .team-chip__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -2138,7 +2167,7 @@ body.presentation-mode .app-topbar .app-header__title { font-size: var(--obeya-f
 .help-view .crumbs { font-size: var(--obeya-font-size-sm); }
 .help-view .crumbs__link { font-size: inherit; }
 .help-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 20px; align-items: start; }
-.help-nav { position: sticky; top: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px; }
+.help-nav { position: sticky; top: calc(12px + var(--safe-top)); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px; }
 .help-nav ul { list-style: none; margin: 0; padding: 0; }
 .help-nav__group + .help-nav__group { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
 .help-nav__label { display: block; font-family: var(--obeya-font); font-size: var(--obeya-font-size-md); font-weight: 700; color: var(--canal-deep); margin: 0 0 6px 8px; }
@@ -2249,7 +2278,7 @@ body.presentation-mode .modal:has(.review__progress) .field-hint { font-size: va
 .canvas--selecting .canvas-viewport { padding-bottom: 72px; }
 .bulk-bar__sep { width: 1px; align-self: stretch; background: var(--line); }
 .canvas--selecting .cv-card:has(.cv-select input:checked), .canvas--selecting .cv-mr:has(.cv-select input:checked), .canvas--selecting .cv-action:has(.cv-select input:checked) { outline: 3px solid var(--canal-deep, #234559); outline-offset: 2px; }
-.bulk-bar { position: sticky; bottom: 12px; z-index: 30; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 12px auto 0; padding: 10px 14px; background: var(--panel, #fff); border: 1px solid var(--line); border-radius: var(--radius-sm, 8px); box-shadow: 0 6px 24px rgba(20, 30, 35, .18); }
+.bulk-bar { position: sticky; bottom: calc(12px + var(--safe-bottom)); z-index: 30; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 12px auto 0; padding: 10px 14px; background: var(--panel, #fff); border: 1px solid var(--line); border-radius: var(--radius-sm, 8px); box-shadow: 0 6px 24px rgba(20, 30, 35, .18); }
 .bulk-bar__field { display: inline-flex; gap: 6px; align-items: center; font-size: var(--obeya-font-size-sm); font-weight: 600; }
 .bulk-bar__notice { flex: 1 1 14em; font-size: var(--obeya-font-size-sm); color: var(--ink-soft); display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .bulk-bar__delete { color: var(--red, #b3261e); }
@@ -2669,8 +2698,6 @@ body.presentation-mode .cv-add, body.presentation-mode .kt-add, body.presentatio
 .teamplan__owner--none { font-weight: 400; font-style: italic; }
 .teamplan__late { font-size: var(--obeya-font-size-sm); color: var(--red); }
 @media (max-width: 640px) {
-  .teamplan .timeline-item { flex-direction: column; gap: 4px; }
-  .teamplan .timeline-item__date { flex: none; }
   .teamplan .agenda-owner { margin-left: 0; }
   .teamplan__item { grid-template-columns: minmax(0, 1fr); }
   .teamplan__meta { justify-content: flex-start; }
@@ -2742,7 +2769,7 @@ body.presentation-mode .topbar-btn--feedback { display: none; }
 @media (max-width: 640px) {
   /* De knoppen naast de tabs breken af in plaats van de pagina breder te maken. */
   .app-bar .toolbar, .app-bar .toolbar__group { flex-wrap: wrap; }
-  .filter-menu__panel { position: fixed; left: 16px; right: 16px; top: auto; bottom: 16px; max-width: none; max-height: 70vh; }
+  .filter-menu__panel { position: fixed; left: 16px; right: 16px; top: auto; bottom: calc(16px + var(--safe-bottom)); max-width: none; max-height: 70vh; }
   #filter-search { flex: 1 1 100%; }
 }
 
@@ -2936,7 +2963,7 @@ body.presentation-mode .agenda-owner, body.presentation-mode .gap-group > summar
   .props { grid-template-columns: minmax(0, 1fr); gap: var(--obeya-space-2); }
   .prop { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; }
   .prop--empty { display: none; }
-  .prop__pop { position: fixed; left: 16px; right: 16px; top: auto; bottom: 16px; max-width: none; max-height: 60vh; overflow-y: auto; }
+  .prop__pop { position: fixed; left: 16px; right: 16px; top: auto; bottom: calc(16px + var(--safe-bottom)); max-width: none; max-height: 60vh; overflow-y: auto; }
 }
 @media (pointer: coarse) { .prop__field, .prop .field-select, .prop .status-select, .combo__option, .switch { min-height: 44px; } }
 html.presentation-mode .prop__field, html.presentation-mode .prop select { min-height: 44px; }
@@ -3018,7 +3045,7 @@ html.presentation-mode .chart__bar { height: 24px; }
 @media print { .chart__table, .chart__legend button { display: none; } }
 
 /* ---------- kop: meer lucht (David, 2 december 2026) ---------- */
-.app-topbar { min-height: 52px; padding: var(--obeya-space-2) 24px; gap: var(--obeya-space-4); }
+.app-topbar { min-height: calc(52px + var(--safe-top)); padding: calc(var(--obeya-space-2) + var(--safe-top)) max(24px, var(--safe-right)) var(--obeya-space-2) max(24px, var(--safe-left)); gap: var(--obeya-space-4); }
 .app-topbar__meta { margin-bottom: 2px; }
 .app-bar { margin-top: 0; }
 .filter-bar { margin-top: var(--obeya-space-2); }
@@ -3078,7 +3105,7 @@ html.presentation-mode .chart__bar { height: 24px; }
 }
 
 /* ---------- melding: app installeren ---------- */
-.install-banner { position: fixed; z-index: 70; left: 50%; bottom: var(--obeya-space-4); transform: translateX(-50%); display: flex; align-items: center; gap: var(--obeya-space-3); width: min(560px, calc(100vw - 32px)); padding: var(--obeya-space-3) var(--obeya-space-4); background: var(--obeya-n-0); border: 1px solid var(--obeya-n-200); border-radius: var(--obeya-radius-lg); box-shadow: var(--obeya-shadow-3); }
+.install-banner { position: fixed; z-index: 70; left: 50%; bottom: calc(var(--obeya-space-4) + var(--safe-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: var(--obeya-space-3); width: min(560px, calc(100vw - 32px)); padding: var(--obeya-space-3) var(--obeya-space-4); background: var(--obeya-n-0); border: 1px solid var(--obeya-n-200); border-radius: var(--obeya-radius-lg); box-shadow: var(--obeya-shadow-3); }
 .install-banner__icon { flex: none; border-radius: 10px; }
 .install-banner__text { flex: 1 1 auto; margin: 0; font-size: var(--obeya-font-size-sm); line-height: var(--obeya-line-height); }
 .install-banner__buttons { display: flex; flex: none; gap: var(--obeya-space-2); }

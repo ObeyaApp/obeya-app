@@ -4,6 +4,12 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.77.2 — 2026-12-04
+
+### Opgelost
+- **iPhone-app** — de kop valt niet meer onder de klok, en vensters en meldingen blijven vrij van de klok en de thuisbalk.
+- **Telefoon** — in Uitvoering en Agenda staan de regels onder elkaar en past alles binnen het scherm. Het teampaneel opent helemaal in beeld, met de opslagstatus erbij.
+
 ## 0.77.1 — 2026-12-04
 
 ### Opgelost
