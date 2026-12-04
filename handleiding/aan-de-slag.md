@@ -56,7 +56,7 @@ Dit doe je één keer per computer of browser.
 
 Je kunt de app op je telefoon zetten; hij opent dan schermvullend met een eigen icoon, zonder adresbalk. De app biedt dat zelf aan met een kaartje onderin; met **Niet nu** zie je het een maand niet.
 
-- **iPhone:** open de app in Safari, tik op **Deel** (het vierkantje met de pijl) en kies **Zet op beginscherm**.
+- **iPhone:** open de app in Safari, tik op **Deel** (het vierkantje met de pijl) en kies **Zet op beginscherm**. Stond hij er al zonder het juiste icoon, haal hem dan weg en zet hem opnieuw op het beginscherm: de iPhone haalt het icoon alleen op bij het toevoegen.
 - **Android:** open de app in Chrome, tik op **⋮** en kies **App installeren** of **Toevoegen aan startscherm**.
 
 De app werkt dan nog steeds via internet: ophalen en delen gaan zoals altijd. Verbinden doe je op de telefoon één keer opnieuw (stap 4).

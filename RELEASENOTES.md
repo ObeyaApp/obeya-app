@@ -4,6 +4,11 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.77.1 — 2026-12-04
+
+### Opgelost
+- **iPhone** — op het beginscherm staat nu het app-icoon.
+
 ## 0.77.0 — 2026-12-03
 
 ### Nieuw
