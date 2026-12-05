@@ -44,7 +44,7 @@ Klik **Generate token** en kopieer de code meteen: GitHub laat hem maar één ke
 
 # Stap 4: verbinden
 
-1. Klik rechtsboven op **○ Alleen in deze browser** en dan op **Verbinden met team**.
+1. Klik rechtsboven op **Alleen in deze browser** (de doorgestreepte wolk) en dan op **Verbinden met team**.
 2. Staat het adres van het bord er al, plak dan alleen je sleutel. Zo niet, dan vul je de organisatie en de naam van het data-repo in.
 3. Klik **Opslaan & testen**. Staat er "Verbonden als …", dan is het gelukt.
 4. Klik **Ophalen van team**: het voorbeeldbord maakt plaats voor het bord van je team.
@@ -54,17 +54,19 @@ Dit doe je één keer per computer of browser.
 
 # Op je telefoon
 
-Je kunt de app op je telefoon zetten; hij opent dan schermvullend met een eigen icoon, zonder adresbalk. De app biedt dat zelf aan met een kaartje onderin; met **Niet nu** zie je het een maand niet.
+Je kunt de app op je telefoon zetten; hij opent dan schermvullend met een eigen icoon, zonder adresbalk. Na je eerste klik in de app biedt hij dat zelf aan met een balk onderin; met **Niet nu** zie je die een maand niet. In het menu **≡** staat ook **Als app installeren**.
 
 - **iPhone:** open de app in Safari, tik op **Deel** (het vierkantje met de pijl) en kies **Zet op beginscherm**. Stond hij er al zonder het juiste icoon, haal hem dan weg en zet hem opnieuw op het beginscherm: de iPhone haalt het icoon alleen op bij het toevoegen.
 - **Android:** open de app in Chrome, tik op **⋮** en kies **App installeren** of **Toevoegen aan startscherm**.
 
 De app werkt dan nog steeds via internet: ophalen en delen gaan zoals altijd. Verbinden doe je op de telefoon één keer opnieuw (stap 4).
 
+Op de telefoon staat bovenin één regel: de naam van het bord, de wolk van het team (tik erop om op te halen of te delen), **+** om iets toe te voegen en het menu **≡**. In het menu staan de beoordelingsronde, de visie, de instellingen, hulp, feedback en het versienummer. Daaronder schuif je opzij langs de tabbladen. **Filter** opent de filters in een blad van onderen en het vergrootglas het zoekveld; zie [Filters en zoeken](pagina:filters#op-de-telefoon). Een detailscherm vult het hele scherm: de pijl linksboven of de terugknop van je telefoon brengt je terug.
+
 # Daarna
 
 - Begin met **Ophalen van team** en eindig met **Delen met team**; zie [Samenwerken](pagina:samenwerken#ophalen-en-delen).
 - Je sleutel verloopt na 90 dagen: maak een nieuwe en vul die in bij **Team en opslag** → **Verbinding wijzigen**.
-- Na een update staat **Nieuw** naast het versienummer; klik erop om te zien wat er veranderd is.
-- Iets dat beter kan? Klik rechtsboven op [Feedback](pagina:samenwerken#feedback-geven).
+- Na een update staat **Nieuw** naast het versienummer (op de telefoon een stip op het menu **≡**); klik erop om te zien wat er veranderd is.
+- Iets dat beter kan? Klik rechtsboven op [Feedback](pagina:samenwerken#feedback-geven) (op de telefoon in het menu **≡**).
 :::

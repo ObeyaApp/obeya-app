@@ -242,7 +242,7 @@ const ObeyaHistoryView = (function () {
     return `
       <section class="modal-section history">
         <button type="button" class="history__toggle" id="history-toggle" data-action="toggle-history" aria-expanded="${!!open}" aria-controls="history-panel">
-          <span class="history__caret" aria-hidden="true">${open ? '▾' : '▸'}</span> <strong>Geschiedenis (${alle.length})</strong> <span class="muted">· laatst: ${H.escapeHtml(laatste.label || 'wijziging')}${wie(laatste.by) ? `, ${H.escapeHtml(wie(laatste.by))}` : ''}, ${H.escapeHtml(wanneer(laatste.at))}</span>
+          <span class="history__caret" aria-hidden="true">${H.icon(open ? 'chevron-down' : 'chevron-right', { size: 16 })}</span> <strong>Geschiedenis (${alle.length})</strong> <span class="muted">· laatst: ${H.escapeHtml(laatste.label || 'wijziging')}${wie(laatste.by) ? `, ${H.escapeHtml(wie(laatste.by))}` : ''}, ${H.escapeHtml(wanneer(laatste.at))}</span>
         </button>
         ${open ? `<div id="history-panel">
           ${allToggle(showAll, 'item')}
@@ -287,7 +287,7 @@ const ObeyaHistoryView = (function () {
     }
     return `
       <section class="modal-section meeting-done">
-        ${laat ? '<p class="meeting-done__late"><span aria-hidden="true">⏰</span> Het vorige overleg is meer dan twee weken geleden. Is het ritme blijven liggen?</p>' : ''}
+        ${laat ? `<p class="meeting-done__late">${H.icon('alarm-clock', { size: 16 })} Het vorige overleg is meer dan twee weken geleden. Is het ritme blijven liggen?</p>` : ''}
         <p class="muted">${m && m.at ? `Vorig overleg afgerond op ${H.escapeHtml(wanneer(m.at))}${m.by ? ` door ${H.escapeHtml(m.by)}` : ''}${geleden}.` : 'Nog geen overleg afgerond.'} Afronden zet het begin van "sinds het vorige overleg" in de Tijdlijn.</p>
         <button type="button" class="btn" data-action="finish-meeting">Overleg afgerond</button>
       </section>`;

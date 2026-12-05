@@ -45,6 +45,10 @@ Het veld **Praktijkstatus** staat niet meer in de formulieren. Wat er al in ston
 ::: gewijzigd 2026-12-02
 **Bewerken** staat rechtsboven, naast de soort. **Dupliceren** en **Verwijderen** staan in het menu **⋯** ernaast. Knoppen om iets toe te voegen, zoals **+ Doel**, staan onderaan.
 :::
+
+::: nieuw 2026-12-05
+Op een telefoon vult het detailscherm het hele scherm. De balk bovenin blijft staan als je scrolt: de pijl links brengt je terug, net als de terugknop van je telefoon; rechts staan **Bewerken** en **⋯**. Staan er in een kaart meer knoppen om iets toe te voegen, dan zitten ze achter één **+**.
+:::
  Alles is [ongedaan te maken](pagina:overleg#ongedaan-maken).
 
 ::: nieuw 2026-11-08
@@ -60,7 +64,7 @@ Het scherm toont vooral wat aandacht vraagt:
 Alles volledig zie je in [Samenhang](pagina:samenhang) en [Uitvoering](pagina:uitvoering).
 :::
 
-Een meetbaar resultaat is een deelproduct: vul **Klaar als …** in (wanneer is het af?) en een **streefkwartaal**. Is dat kwartaal voorbij en is het niet klaar, dan staat er "⏰ Te laat".
+Een meetbaar resultaat is een deelproduct: vul **Klaar als …** in (wanneer is het af?) en een **streefkwartaal**. Is dat kwartaal voorbij en is het niet klaar, dan staat er **Te laat**, met een wekkertje.
 
 ::: nieuw 2026-11-08
 Onder elk veld in het formulier staat in één zin wat erin hoort.
@@ -119,7 +123,7 @@ Draagt een project ook bij aan een meetbaar resultaat van een ander doel, kies d
 # Markeren en teamplan
 
 ::: gewijzigd 2026-11-08
-- **Op de agenda zetten** (📌) zet een item op de [Agenda](pagina:agenda) voor het volgende overleg. Staat het erop, dan zegt de knop **Staat op de agenda** en is hij oranje gevuld. Op een kaart op het Bord is een grijze, vage punaise uit; een punaise in kleur op een oranje rondje is aan.
+- **Op de agenda zetten** (de punaise) zet een item op de [Agenda](pagina:agenda) voor het volgende overleg. Staat het erop, dan zegt de knop **Staat op de agenda** en is hij oranje gevuld. Op een kaart op het Bord is een grijze, vage punaise uit; een punaise in kleur op een oranje rondje is aan.
 :::
 - **In teamplan** bepaalt wat er in het teamplan en de presentatie komt; zie [afdrukken](pagina:afdrukken).
 

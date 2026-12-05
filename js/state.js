@@ -1263,6 +1263,42 @@ const ObeyaState = (function () {
     return true;
   }
 
+  // De bladen van de telefoon (telefoonvoorstel, 4 december 2026): het menu
+  // (≡) of Filter en weergave. Hooguit één tegelijk; niet opgeslagen.
+  let openSheet = null;
+
+  function getOpenSheet() {
+    return openSheet;
+  }
+
+  function openSheetNamed(naam) {
+    openSheet = naam === 'menu' || naam === 'filter' ? naam : null;
+    openFilterMenu = null;
+    notify();
+  }
+
+  function closeSheet() {
+    if (openSheet === null) return false;
+    openSheet = null;
+    openFilterMenu = null;
+    notify();
+    return true;
+  }
+
+  // Het zoekveld op de telefoon staat achter een icoon tot je erop tikt, en
+  // blijft open zolang er een zoekterm is.
+  let searchOpen = false;
+
+  function isSearchOpen() {
+    return searchOpen || !!filters.search;
+  }
+
+  function setSearchOpen(open) {
+    searchOpen = !!open;
+    if (!searchOpen) filters.search = '';
+    notify();
+  }
+
   // Alles of niets aanvinken in het menu Thema of Status.
   // Vanuit een grafiek: alleen deze status tonen, in de Lijst.
   function showOnlyStatus(status, teamPlanOnly) {
@@ -1302,6 +1338,7 @@ const ObeyaState = (function () {
     // Een open filterpaneel duwt de inhoud omlaag; op een ander tabblad
     // begint het bord weer hoog. Wat er gefilterd is, blijft als chips staan.
     openFilterMenu = null;
+    openSheet = null;
     notify();
   }
 
@@ -2069,6 +2106,11 @@ const ObeyaState = (function () {
     getOpenFilterMenu,
     toggleFilterMenu,
     closeFilterMenu,
+    getOpenSheet,
+    openSheet: openSheetNamed,
+    closeSheet,
+    isSearchOpen,
+    setSearchOpen,
     setFilterAll,
     showOnlyStatus,
     hasActiveFilters,

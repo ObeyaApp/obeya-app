@@ -221,7 +221,7 @@ const ObeyaPrint = (function () {
     const mr = o.measurableResults.length;
     const laat = o.measurableResults.filter((m) => ObeyaData.isLate(m)).length;
     delen.push(mr ? `${mr} ${mr === 1 ? 'meetbaar resultaat' : 'meetbare resultaten'}` : 'nog geen meetbaar resultaat');
-    if (laat) delen.push(`<strong class="pw-late">⏰ ${laat} te laat</strong>`);
+    if (laat) delen.push(`<strong class="pw-late">${H.icon('alarm-clock', { size: 14 })} ${laat} te laat</strong>`);
     delen.push(`${o.projects.length} project${o.projects.length === 1 ? '' : 'en'}`);
     return delen.join(' · ');
   }
@@ -338,7 +338,7 @@ const ObeyaPrint = (function () {
         <p class="pw-result__goal${String(m.name).length > LANGE_TITEL ? ' pw-result__goal--kort' : ''}">${H.escapeHtml(doel.title)}</p>
         <h4 class="pw-note__title">${H.escapeHtml(m.name)}</h4>
         <p class="pw-result__done">${m.doneCriterion ? `<span>Klaar als</span> ${H.escapeHtml(m.doneCriterion)}` : '<span>Klaar als</span> <em class="pw-noowner">nog niet ingevuld</em>'}</p>
-        <p class="pw-note__meta">${statusMark(m.status, 'measurableResult', dataset)}${laat ? '<strong class="pw-late">⏰ te laat</strong>' : ''}${m.owner ? `<span>${H.escapeHtml(m.owner)}</span>` : '<span class="pw-noowner">geen eigenaar</span>'}${periode ? `<span>streef ${H.escapeHtml(periode)}</span>` : ''}</p>
+        <p class="pw-note__meta">${statusMark(m.status, 'measurableResult', dataset)}${laat ? `<strong class="pw-late">${H.icon('alarm-clock', { size: 14 })} te laat</strong>` : ''}${m.owner ? `<span>${H.escapeHtml(m.owner)}</span>` : '<span class="pw-noowner">geen eigenaar</span>'}${periode ? `<span>streef ${H.escapeHtml(periode)}</span>` : ''}</p>
         ${ObeyaData.valueText(m)
     ? `<p class="pw-result__now">Stand${m.valueDate ? ` op ${H.escapeHtml(ObeyaData.korteDatum(m.valueDate))}` : ''}: ${H.escapeHtml(ObeyaData.valueText(m, { noDate: true }))}</p>`
     : (m.monitoringText ? `<p class="pw-result__now">Laatst bekend (datum onbekend): ${H.escapeHtml(m.monitoringText)}</p>` : '')}

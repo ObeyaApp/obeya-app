@@ -10,7 +10,7 @@ weergave: agenda
 
 De Agenda zet de bespreekpunten voor het volgende overleg onder elkaar. Bovenaan staat, als er iets is, **⏳ Te bevestigen**: wijzigingen aan de opbouw van het bord die het overleg moet bevestigen of afwijzen; zie [wijzigingen bevestigen](pagina:overleg#wijzigingen-bevestigen).
 
-- **Gemarkeerd voor bespreking:** alles waar iemand in het detailscherm op **Op de agenda zetten** (📌) heeft geklikt. De knop zegt dan **Staat op de agenda**; klik er nog een keer op om het item van de agenda te halen.
+- **Gemarkeerd voor bespreking:** alles waar iemand in het detailscherm op **Op de agenda zetten** (de punaise) heeft geklikt. De knop zegt dan **Staat op de agenda**; klik er nog een keer op om het item van de agenda te halen.
 
 ::: gewijzigd 2026-11-08
 - **Gaten in de keten:** wat zeker ontbreekt, per soort ingeklapt tot een telling. Klik een regel open om de items te zien, met hun eigenaar:

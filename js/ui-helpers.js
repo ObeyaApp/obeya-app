@@ -17,6 +17,12 @@ const ObeyaUI = (function () {
     activeDataset = dataset;
   }
 
+  // Een icoon uit js/icons.js (Lucide): lijnen in de tekstkleur, verborgen
+  // voor schermlezers. De knop eromheen draagt de naam (aria-label of tekst).
+  function icon(naam, opts) {
+    return ObeyaIcons.svg(naam, opts);
+  }
+
   function escapeHtml(str) {
     return String(str == null ? '' : str).replace(/[&<>"']/g, (c) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -87,9 +93,9 @@ const ObeyaUI = (function () {
     const on = !!entity.flaggedForDiscussion;
     const id = escapeHtml(entity.id);
     if (opts && opts.compact) {
-      return `<button class="icon-btn flag-btn${on ? ' flag-btn--active' : ''}${opts.className ? ` ${opts.className}` : ''}" data-action="toggle-flag" data-id="${id}" title="${on ? 'Staat op de agenda — klik om eraf te halen' : 'Op de agenda zetten'}" aria-label="Op de agenda" aria-pressed="${on}">📌</button>`;
+      return `<button class="icon-btn flag-btn${on ? ' flag-btn--active' : ''}${opts.className ? ` ${opts.className}` : ''}" data-action="toggle-flag" data-id="${id}" title="${on ? 'Staat op de agenda — klik om eraf te halen' : 'Op de agenda zetten'}" aria-label="Op de agenda" aria-pressed="${on}">${icon('pin')}</button>`;
     }
-    return `<button class="flag-toggle${on ? ' flag-toggle--on' : ''}" data-action="toggle-flag" data-id="${id}" title="${on ? 'Klik om van de agenda te halen' : 'Zet dit op de agenda van het volgende overleg'}"><span class="flag-toggle__icon" aria-hidden="true">📌</span> ${on ? 'Staat op de agenda' : 'Op de agenda zetten'}</button>`;
+    return `<button class="flag-toggle${on ? ' flag-toggle--on' : ''}" data-action="toggle-flag" data-id="${id}" title="${on ? 'Klik om van de agenda te halen' : 'Zet dit op de agenda van het volgende overleg'}"><span class="flag-toggle__icon" aria-hidden="true">${icon('pin', { size: 16 })}</span> ${on ? 'Staat op de agenda' : 'Op de agenda zetten'}</button>`;
   }
 
   // entityType bepaalt zowel welke waarden aangeboden worden
@@ -388,7 +394,7 @@ const ObeyaUI = (function () {
   // als tekst met een symbool, nooit alleen kleur. Alleen een signaal: de
   // status blijft het oordeel van het team.
   function lateBadge(mr) {
-    return ObeyaData.isLate(mr) ? '<span class="late-badge" title="Het streefkwartaal is voorbij en het is nog niet klaar">⏰ Te laat</span>' : '';
+    return ObeyaData.isLate(mr) ? `<span class="late-badge" title="Het streefkwartaal is voorbij en het is nog niet klaar">${icon('alarm-clock', { size: 14 })} Te laat</span>` : '';
   }
 
   function deliverableMeta(mr) {
@@ -517,6 +523,7 @@ const ObeyaUI = (function () {
     periodYears,
     yearSelect,
     TABS,
+    icon,
     setActiveDataset,
     setLastAuthor,
     involvedPicker,

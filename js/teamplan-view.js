@@ -90,7 +90,7 @@ const ObeyaTeamPlanView = (function () {
     return `<li class="speerpunt__resultaat">
         <span class="speerpunt__soort">Resultaat</span>
         <span class="speerpunt__tekst"><button type="button" class="teamplan__name teamplan__name--resultaat" data-open="measurableResult:${esc(m.id)}">${esc(m.name)}</button>${m.doneCriterion || extra ? ` <span class="speerpunt__klaar">${esc([m.doneCriterion ? `Klaar als: ${m.doneCriterion}` : '', extra].filter(Boolean).join(' · '))}</span>` : ''}</span>
-        <span class="speerpunt__meta">${H.statusPill(m.status, { compact: true, entityType: 'measurableResult' })}${D.isLate(m) ? '<strong class="teamplan__late">⏰ Te laat</strong>' : ''}${eigenaar(m)}</span>
+        <span class="speerpunt__meta">${H.statusPill(m.status, { compact: true, entityType: 'measurableResult' })}${D.isLate(m) ? `<strong class="teamplan__late">${H.icon('alarm-clock', { size: 14 })} Te laat</strong>` : ''}${eigenaar(m)}</span>
       </li>`;
   }
 

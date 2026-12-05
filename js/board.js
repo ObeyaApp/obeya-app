@@ -99,7 +99,7 @@ const ObeyaBoard = (function () {
           ${H.ownerBadge(objective.owner)}
           ${H.principleBadge(objective, { compact: true })}
           ${H.coverageLabel(ObeyaData.objectiveCoverage(objective), { compact: true })}
-          ${teLaat ? `<span class="late-badge" title="Meetbare resultaten waarvan het streefkwartaal voorbij is en die nog niet klaar zijn">⏰ ${teLaat} te laat</span>` : ''}
+          ${teLaat ? `<span class="late-badge" title="Meetbare resultaten waarvan het streefkwartaal voorbij is en die nog niet klaar zijn">${H.icon('alarm-clock', { size: 14 })} ${teLaat} te laat</span>` : ''}
           ${overview ? '' : `<span class="card__counts" title="${kpiCount} meetbare resultaten · ${projectCount} projecten · ${actionCount} acties · ${noteCount} notities">
             ${kpiCount} MR · ${projectCount} proj · ${actionCount} actie${actionCount === 1 ? '' : 's'}${noteCount ? ` · ${noteCount} notitie${noteCount === 1 ? '' : 's'}` : ''}
           </span>`}
@@ -426,12 +426,12 @@ const ObeyaBoard = (function () {
     return `
       <div class="timeline-wrap">
         ${top || ''}
-        <p class="matrix-intro">Bespreekpunten voor het volgende overleg: wat iemand expliciet heeft gemarkeerd (📌 op een item), de gaten in de keten, en onderaan het nieuwe werk in de inbox.</p>
+        <p class="matrix-intro">Bespreekpunten voor het volgende overleg: wat iemand expliciet heeft gemarkeerd (de punaise ${H.icon('pin', { size: 14 })} op een item), de gaten in de keten, en onderaan het nieuwe werk in de inbox.</p>
         <section class="modal-section">
           <div class="modal-section__head"><h3>Gemarkeerd voor bespreking (${flagged.length})</h3></div>
           ${flagged.length
             ? `<ul class="timeline-list">${flagged.map(({ type, entity }) => agendaRow(dataset, type, entity, null)).join('')}</ul>`
-            : '<p class="muted">Nog niets gemarkeerd. Klik op 📌 bij een item om het hier te laten verschijnen.</p>'}
+            : `<p class="muted">Nog niets gemarkeerd. Klik op de punaise ${H.icon('pin', { size: 14 })} bij een item om het hier te laten verschijnen.</p>`}
         </section>
 ${gapsSection(dataset)}
         ${bottom || ''}

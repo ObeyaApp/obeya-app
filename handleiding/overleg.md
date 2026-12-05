@@ -9,13 +9,19 @@ volgorde: 1
 
 **Kamer-modus** verbergt de bediening en vergroot het bord voor een vergaderscherm. Actieve filters blijven als chips zichtbaar. Escape of **Kamer-modus uit** zet het terug.
 
+::: nieuw 2026-12-05
+Op een telefoon staat de kamermodus niet in beeld: die is voor een groot scherm. Staat hij toch aan, zet hem dan uit in het menu **≡**.
+:::
+
 # De beoordelingsronde
 
 **Beoordelingsronde** gaat één voor één langs wat nog geen oordeel heeft, geen "Klaar als", geen duidelijke eigenaar, of te laat is. Per item vul je in wat ontbreekt en ga je door naar het volgende. Stop je halverwege, dan ga je later verder met **Verder met beoordelen**.
 
 # Ongedaan maken
 
-De knop **↶** naast Beoordelingsronde (of Ctrl/Cmd+Z) zet de laatste wijziging terug; houd de muis erboven om te zien wat. Dat kan tot tien stappen terug, ook na een import of het ophalen van de teamversie.
+::: gewijzigd 2026-12-05
+De knop met de pijl terug naast Beoordelingsronde (of Ctrl/Cmd+Z) zet de laatste wijziging terug; houd de muis erboven om te zien wat. Op de telefoon staat **Ongedaan maken** in het menu **≡**. Dat kan tot tien stappen terug, ook na een import of het ophalen van de teamversie.
+:::
 
 # Wijzigingslog
 

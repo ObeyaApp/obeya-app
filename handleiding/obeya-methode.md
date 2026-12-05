@@ -96,7 +96,7 @@ Het voorstel van de Obeya-coach: drie soorten sessies. Laat de wekelijkse stand-
 **Wekelijks: stand-up bij het bord** (15 tot 20 minuten, staand, het hele team, op het scherm in de [kamermodus](pagina:overleg#kamermodus)):
 
 1. De [Agenda](pagina:agenda): eerst **Te bevestigen**.
-2. Wat gemarkeerd is (📌), en wat buiten koers, aandacht nodig of te laat is.
+2. Wat gemarkeerd is (de punaise), en wat buiten koers, aandacht nodig of te laat is.
 3. De acties van de vorige keer: werkte het?
 4. De inbox, als er iets wacht.
 

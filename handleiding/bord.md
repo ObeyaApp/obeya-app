@@ -11,7 +11,7 @@ weergave: board
 Elk strategisch thema is een kolom in de kleur van het thema, met de doelen eronder als kaarten. Op elke kaart staan de status (symbool en woord), de eigenaar en de meetbare resultaten. "⏰ Te laat" betekent dat het streefkwartaal van een resultaat voorbij is terwijl het nog niet klaar is.
 
 ::: gewijzigd 2026-12-01
-De visie staat niet meer altijd in beeld. Klik op **Visie** rechtsboven om hem groot te tonen, bijvoorbeeld bij het begin van een overleg; die knop staat ook in de kamermodus. De **peildatum** (de laatste keer dat er iets op het bord veranderde) staat klein naast het versienummer linksboven.
+De visie staat niet meer altijd in beeld. Klik op **Visie** rechtsboven (op de telefoon in het menu **≡**) om hem groot te tonen, bijvoorbeeld bij het begin van een overleg; die knop staat ook in de kamermodus. De **peildatum** (de laatste keer dat er iets op het bord veranderde) staat klein naast het versienummer linksboven (op de telefoon onderaan het menu).
 :::
 
 # Wat je kunt doen

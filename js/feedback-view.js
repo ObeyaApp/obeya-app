@@ -11,10 +11,10 @@ const ObeyaFeedbackView = (function () {
   const F = ObeyaFeedback;
   const esc = (s) => H.escapeHtml(s == null ? '' : String(s));
 
-  const ICON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
+  const ICON = H.icon('message-circle');
 
   function button() {
-    return `<button class="topbar-btn topbar-btn--feedback" data-action="open-feedback" title="Feedback of een idee over de app" aria-label="Feedback geven">${ICON}<span>Feedback</span></button>`;
+    return `<button class="topbar-btn topbar-btn--feedback topbar-btn--wide" data-action="open-feedback" title="Feedback of een idee over de app" aria-label="Feedback geven">${ICON}<span>Feedback</span></button>`;
   }
 
   function tabNaam(view) {
@@ -65,7 +65,7 @@ const ObeyaFeedbackView = (function () {
     const fb = state || { items: [], loading: false, error: null, sending: false };
     if (ctx.sent) {
       return `
-        <button class="icon-btn modal__close" data-action="close-modal" aria-label="Sluiten">✕</button>
+        <button class="icon-btn modal__close" data-action="close-modal" aria-label="Sluiten">${H.icon('x')}</button>
         <h2 class="modal__title" id="feedback-title">Bedankt</h2>
         <p role="status">Je feedback is verstuurd${ctx.sent.number ? ` als #${esc(ctx.sent.number)}` : ''}. ${ctx.sent.url ? `<a href="${esc(ctx.sent.url)}" target="_blank" rel="noopener">Bekijk hem op GitHub</a>.` : ''}</p>
         ${ctx.sent.labelsMissing ? '<p class="callout">Het issue is gemaakt, maar zonder labels: je token mag geen labels zetten. Vraag de beheerder om het label "feedback" toe te voegen.</p>' : ''}
@@ -73,7 +73,7 @@ const ObeyaFeedbackView = (function () {
     }
     const regels = F.contextRegels({ ...c, withItemName: !!ctx.withItemName });
     return `
-      <button class="icon-btn modal__close" data-action="close-modal" aria-label="Sluiten">✕</button>
+      <button class="icon-btn modal__close" data-action="close-modal" aria-label="Sluiten">${H.icon('x')}</button>
       <h2 class="modal__title" id="feedback-title">Feedback</h2>
       <p class="modal__description">Zie je iets dat beter kan, of heb je een idee? Schrijf het op; de app zet erbij waar je was.</p>
       ${ctx.configured ? '' : '<p class="callout">Je bent niet verbonden met het team. Je feedback gaat via GitHub: Versturen opent daar een ingevuld issue. Bestaande feedback zie je dan niet hier.</p>'}

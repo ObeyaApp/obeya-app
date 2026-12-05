@@ -4,6 +4,15 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.78.0 — 2026-12-05
+
+### Nieuw
+- **Op de telefoon** — één kopregel met een menu, filters en weergave in een blad van onderen, zoeken achter een vergrootglas, en schermvullende detailschermen met een terugpijl. De terugknop van de telefoon sluit een venster.
+- **Iconen** — overal dezelfde rustige iconen in plaats van emoji en losse tekens, ook op de muurvellen en in de presentatie.
+
+### Gewijzigd
+- **Installeermelding** — verschijnt pas na je eerste klik, als smalle balk onderin. In het menu op de telefoon staat ook **Als app installeren**.
+
 ## 0.77.2 — 2026-12-04
 
 ### Opgelost

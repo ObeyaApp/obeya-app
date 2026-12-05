@@ -240,7 +240,7 @@ const ObeyaModal = (function () {
         inner = viewPrintSheets(dataset);
       } else if (type === 'vision') {
         const meta = dataset.meta || {};
-        inner = `<button class="icon-btn modal__close" data-action="close-modal" aria-label="Sluiten">✕</button>
+        inner = `<button class="icon-btn modal__close" data-action="close-modal" aria-label="Sluiten">${H.icon('x')}</button>
           <p class="vision-view__kicker">${H.escapeHtml(meta.name || 'Obeya')}</p>
           <h2 class="modal__title" id="vision-title">Visie</h2>
           <p class="vision-view__text">${H.escapeHtml(meta.vision || 'Nog geen visie ingevuld. Vul hem in bij Instellingen → Bord.')}</p>
@@ -269,7 +269,12 @@ const ObeyaModal = (function () {
     // ziet of het een doel, meetbaar resultaat, project of actie is.
     if (detail) {
       const { kop, rest } = actiesNaarBoven(inner);
-      inner = rest.replace('<h2 class="modal__title">', `<div class="modal__kindrow"><p class="modal__kind modal__kind--${type}">${SOORT_LABELS[type]}</p>${kop}</div><h2 class="modal__title">`);
+      // Op de telefoon is het detailscherm een eigen scherm: terug staat links
+      // (keuze UX-designer, 4 december 2026); het kruisje is er dan niet.
+      // Het kruimelpad na de kop: zo is de volgorde voor het toetsenbord gelijk
+      // aan wat je ziet (terug, soort, Bewerken; dan waar het onder hangt).
+      const pad = (rest.match(/<nav class="crumbs">[\s\S]*?<\/nav>/) || [''])[0];
+      inner = rest.replace(pad, '').replace('<h2 class="modal__title">', `<div class="modal__kindrow"><button type="button" class="icon-btn modal__back" data-action="close-modal" aria-label="Terug" title="Terug">${H.icon('arrow-left')}</button><p class="modal__kind modal__kind--${type}">${SOORT_LABELS[type]}</p>${kop}</div>${pad}<h2 class="modal__title">`);
     }
     // Per soort: de labels MR, PRJ en ACT in de kleur van hun geeltje.
     const disp = ObeyaData.getDisplaySettings(dataset);
@@ -307,7 +312,7 @@ const ObeyaModal = (function () {
     const inMenu = knoppen.filter((b) => /data-action="(delete|duplicate)"/.test(b));
     const overig = knoppen.filter((b) => b !== bewerk && !inMenu.includes(b));
     const menu = inMenu.length ? `<details class="more-menu" id="more-menu">
-        <summary class="btn btn--ghost btn--small more-menu__btn" aria-label="Meer acties" title="Meer acties">⋯</summary>
+        <summary class="btn btn--ghost btn--small more-menu__btn" aria-label="Meer acties" title="Meer acties">${H.icon('ellipsis')}</summary>
         <div class="more-menu__list" role="group" aria-label="Meer acties">${inMenu
           .sort((a, b) => (/delete/.test(a) ? 1 : 0) - (/delete/.test(b) ? 1 : 0))
           .map((b) => b.replace(/class="btn[^"]*"/, `class="more-menu__item${/delete/.test(b) ? ' more-menu__item--danger' : ''}"`)).join('')}</div>
@@ -319,6 +324,17 @@ const ObeyaModal = (function () {
 
   const SOORT_LABELS = { theme: 'Thema', objective: 'Doel', measurableResult: 'Meetbaar resultaat', project: 'Project', action: 'Actie' };
 
+  // Op de telefoon worden meerdere knoppen in een sectiekop één knop + met
+  // een klein menu (ontwerp UI-designer, 4 december 2026); op een groter
+  // scherm blijven de knoppen zelf staan en is dit menu er niet. Staat direct
+  // na de kop; de opmaak zet het rechtsboven in de sectie.
+  function sectionAdd(id, label, keuzes) {
+    return `<details class="more-menu section-add" id="${id}">
+          <summary class="btn btn--small section-add__btn" aria-label="${H.escapeHtml(label)}" title="${H.escapeHtml(label)}">${H.icon('plus')}</summary>
+          <div class="more-menu__list" role="group" aria-label="${H.escapeHtml(label)}">${keuzes.map(([attrs, tekst]) => `<button type="button" class="more-menu__item" ${attrs}>${H.escapeHtml(tekst)}</button>`).join('')}</div>
+        </details>`;
+  }
+
   // Sluitknop en titel van een los venster; ingebed in Instellingen staan die
   // er al (één titel per sectie in het instellingenvenster).
   function titled(title, embedded) {
@@ -327,7 +343,7 @@ const ObeyaModal = (function () {
   }
 
   function closeBtn() {
-    return `<button class="icon-btn modal__close" data-action="close-modal" aria-label="Sluiten">✕</button>`;
+    return `<button class="icon-btn modal__close" data-action="close-modal" aria-label="Sluiten">${H.icon('x')}</button>`;
   }
 
   // parts[i].color (optioneel, alleen bij het thema-segment) tekent een
@@ -413,7 +429,7 @@ const ObeyaModal = (function () {
   // Eigenaar: een keuzelijst met zoeken (WAI-ARIA combobox met listbox).
   function ownerCombo(dataset, type, entity) {
     const open = openChip === 'owner';
-    const knop = `<button type="button" class="prop__field" id="chip-owner" data-action="toggle-chip" data-chip="owner" aria-haspopup="listbox" aria-expanded="${open}" aria-controls="chip-panel-owner" aria-label="Eigenaar: ${H.escapeHtml(entity.owner || 'geen eigenaar')}">${entity.owner ? H.escapeHtml(entity.owner) : '<span class="prop__empty">Geen eigenaar</span>'}<span class="prop__caret" aria-hidden="true">▾</span></button>`;
+    const knop = `<button type="button" class="prop__field" id="chip-owner" data-action="toggle-chip" data-chip="owner" aria-haspopup="listbox" aria-expanded="${open}" aria-controls="chip-panel-owner" aria-label="Eigenaar: ${H.escapeHtml(entity.owner || 'geen eigenaar')}">${entity.owner ? H.escapeHtml(entity.owner) : '<span class="prop__empty">Geen eigenaar</span>'}<span class="prop__caret" aria-hidden="true">${H.icon('chevron-down', { size: 16 })}</span></button>`;
     if (!open) return prop('Eigenaar', knop);
     let n = 0;
     const optie = (waarde, label) => `<li role="option" id="owner-opt-${n++}" class="combo__option" data-owner-value="${H.escapeHtml(waarde)}" aria-selected="${(entity.owner || '') === waarde}">${H.escapeHtml(label)}</li>`;
@@ -428,7 +444,7 @@ const ObeyaModal = (function () {
   function involvedField(dataset, type, entity) {
     const betrokken = Array.isArray(entity.involved) ? entity.involved : [];
     const open = openChip === 'involved';
-    const knop = `<button type="button" class="prop__field" id="chip-involved" data-action="toggle-chip" data-chip="involved" aria-expanded="${open}" aria-controls="chip-panel-involved" aria-label="Betrokken: ${H.escapeHtml(betrokken.join(', ') || 'niemand')}">${betrokken.length ? `<span class="prop__value">${H.escapeHtml(betrokken.join(', '))}</span>` : '<span class="prop__empty">Niemand</span>'}<span class="prop__caret" aria-hidden="true">▾</span></button>`;
+    const knop = `<button type="button" class="prop__field" id="chip-involved" data-action="toggle-chip" data-chip="involved" aria-expanded="${open}" aria-controls="chip-panel-involved" aria-label="Betrokken: ${H.escapeHtml(betrokken.join(', ') || 'niemand')}">${betrokken.length ? `<span class="prop__value">${H.escapeHtml(betrokken.join(', '))}</span>` : '<span class="prop__empty">Niemand</span>'}<span class="prop__caret" aria-hidden="true">${H.icon('chevron-down', { size: 16 })}</span></button>`;
     if (!open) return prop('Betrokken', knop);
     const pop = `<div class="prop__pop" id="chip-panel-involved" data-quick-involved-panel data-type="${type}" data-id="${H.escapeHtml(entity.id)}">${H.involvedPicker(dataset, entity, { open: true }) || '<p class="muted">Er zijn nog geen andere namen in de eigenarenlijst.</p>'}<p class="prop__hint">Elk vinkje wordt meteen opgeslagen. Escape of ernaast klikken sluit de lijst.</p></div>`;
     return prop('Betrokken', knop + pop, 'prop--open');
@@ -662,6 +678,11 @@ const ObeyaModal = (function () {
             <button class="btn btn--small" data-action="new-project" data-objective-id="${objective.id}">+ Project</button>
           </span>
         </div>
+        ${sectionAdd('section-add-keten', 'Toevoegen aan de meetbare resultaten', [
+          [`data-action="new-measurableResult" data-objective-id="${objective.id}"`, 'Meetbaar resultaat'],
+          [`data-action="bulk-measurableResults" data-objective-id="${objective.id}"`, 'Meerdere tegelijk'],
+          [`data-action="new-project" data-objective-id="${objective.id}"`, 'Project'],
+        ])}
         ${ObeyaCharts.statusBar([...objective.measurableResults, ...objective.projects], dataset, { id: 'doel-balk' }) || `<p class="muted">${results.length} meetbare resultaten, ${objective.projects.length} projecten.</p>`}
         ${results.length ? `<ul class="chain-list">${blokken}</ul>` : '<p class="muted">Nog geen meetbare resultaten. Een doel wordt pas toetsbaar met minstens één.</p>'}
         ${zonder.length ? `
@@ -1327,7 +1348,7 @@ const ObeyaModal = (function () {
     const owners = ObeyaData.getOwnerOptions(dataset);
     return `
       ${titled('Eigenaren beheren', embedded)}
-      <p class="modal__description">Deze lijst bepaalt welke namen je kunt kiezen als eigenaar bij thema's, doelen, meetbare resultaten, projecten en acties. Met ✎ bewerk je de naam, de rollen en de GitHub-login van een persoon. Een naam wijzigen of verwijderen werkt ook door in items die deze eigenaar al hebben.</p>
+      <p class="modal__description">Deze lijst bepaalt welke namen je kunt kiezen als eigenaar bij thema's, doelen, meetbare resultaten, projecten en acties. Met het potlood bewerk je de naam, de rollen en de GitHub-login van een persoon. Een naam wijzigen of verwijderen werkt ook door in items die deze eigenaar al hebben.</p>
       <ul class="item-list">
         ${owners.length ? ObeyaData.ownersByRole(dataset).map((g) => `${g.label ? `<li class="item-list__group" role="presentation">${H.escapeHtml(g.label)} <span class="muted">(${g.names.length})</span></li>` : ''}${g.names.map((o) => {
           const count = ObeyaData.countOwnerUsage(dataset, o);
@@ -1338,8 +1359,8 @@ const ObeyaModal = (function () {
             <span class="item-list__name">${H.escapeHtml(o)}</span>
             <span class="muted item-list__extra">${gebruik || 'niet in gebruik'}</span>
             ${personSummary(dataset, o, g.role) ? `<span class="item-list__roles">${H.escapeHtml(personSummary(dataset, o, g.role))}</span>` : ''}
-            <button class="icon-btn" data-action="edit-person" data-owner="${H.escapeHtml(o)}" aria-expanded="${open}" title="Bewerken: naam, rollen en GitHub-login" aria-label="Bewerk ${H.escapeHtml(o)}">✎</button>
-            <button class="icon-btn" data-action="remove-owner" data-owner="${H.escapeHtml(o)}" title="Verwijderen" aria-label="Verwijder ${H.escapeHtml(o)}">✕</button>
+            <button class="icon-btn" data-action="edit-person" data-owner="${H.escapeHtml(o)}" aria-expanded="${open}" title="Bewerken: naam, rollen en GitHub-login" aria-label="Bewerk ${H.escapeHtml(o)}">${H.icon('pencil', { size: 20 })}</button>
+            <button class="icon-btn" data-action="remove-owner" data-owner="${H.escapeHtml(o)}" title="Verwijderen" aria-label="Verwijder ${H.escapeHtml(o)}">${H.icon('trash-2', { size: 20 })}</button>
             ${open ? personForm(dataset, o) : ''}
           </li>`;
         }).join('')}`).join('') : '<li class="muted">Nog geen eigenaren toegevoegd.</li>'}
@@ -1401,8 +1422,8 @@ const ObeyaModal = (function () {
             <span class="item-list__name">${H.escapeHtml(r.name)}</span>
             <span class="muted item-list__extra">${aantal(r.id) ? `${aantal(r.id)} ${aantal(r.id) === 1 ? 'persoon' : 'personen'}` : 'nog niemand'}</span>
             <label class="field-checkbox role-list__confirm"><input type="checkbox" data-role-confirm="${H.escapeHtml(r.id)}" ${r.canConfirm ? 'checked' : ''}${viaGitHub ? ' disabled aria-describedby="roles-confirm-note"' : ''}> mag bevestigen</label>
-            <button class="icon-btn" data-action="rename-role" data-role="${H.escapeHtml(r.id)}" title="Naam wijzigen" aria-label="Naam wijzigen van de rol ${H.escapeHtml(r.name)}">✎</button>
-            <button class="icon-btn" data-action="remove-role" data-role="${H.escapeHtml(r.id)}" title="Verwijderen" aria-label="Verwijder de rol ${H.escapeHtml(r.name)}">✕</button>
+            <button class="icon-btn" data-action="rename-role" data-role="${H.escapeHtml(r.id)}" title="Naam wijzigen" aria-label="Naam wijzigen van de rol ${H.escapeHtml(r.name)}">${H.icon('pencil', { size: 20 })}</button>
+            <button class="icon-btn" data-action="remove-role" data-role="${H.escapeHtml(r.id)}" title="Verwijderen" aria-label="Verwijder de rol ${H.escapeHtml(r.name)}">${H.icon('trash-2', { size: 20 })}</button>
           </li>`).join('') || '<li class="muted">Nog geen rollen.</li>'}
       </ul>
       ${viaGitHub || rollen.some((r) => r.canConfirm) ? '' : '<p class="settings__warning">Geen enkele rol mag bevestigen: dan kan niemand wijzigingen bevestigen.</p>'}
@@ -2091,7 +2112,7 @@ const ObeyaModal = (function () {
         ${H.statusPill(info.entity.status, { compact: true, entityType: info.type })}
         <span class="item-list__name">${H.escapeHtml(info.label)}</span>
         ${crumbBits.length ? `<span class="muted item-list__extra">${H.escapeHtml(crumbBits.join(' › '))}</span>` : ''}
-        ${!(opts && opts.readOnly) ? `<button class="icon-btn" data-action="delete-relation" data-id="${relation.id}" title="Relatie verwijderen" aria-label="Relatie verwijderen van ${H.escapeHtml(titel)}">✕</button>` : ''}
+        ${!(opts && opts.readOnly) ? `<button class="icon-btn" data-action="delete-relation" data-id="${relation.id}" title="Relatie verwijderen" aria-label="Relatie verwijderen van ${H.escapeHtml(titel)}">${H.icon('unlink', { size: 20 })}</button>` : ''}
       </li>`;
   }
 
@@ -2183,8 +2204,8 @@ const ObeyaModal = (function () {
                 <div class="note-list__head">
                   <span class="note-type note-type--${n.type}">${H.escapeHtml(H.noteTypeLabel(n.type))}</span>
                   <span class="muted">${H.escapeHtml(n.author || 'Onbekend')} · ${H.formatDate(n.createdAt)}${n.updatedAt ? ` · bewerkt ${H.formatDate(n.updatedAt)}` : ''}</span>
-                  <button class="icon-btn" data-action="edit-note" data-id="${n.id}" title="Notitie bewerken">✎</button>
-                  <button class="icon-btn" data-action="delete-note" data-id="${n.id}" title="Notitie verwijderen">✕</button>
+                  <button class="icon-btn" data-action="edit-note" data-id="${n.id}" title="Notitie bewerken" aria-label="Notitie bewerken">${H.icon('pencil', { size: 20 })}</button>
+                  <button class="icon-btn" data-action="delete-note" data-id="${n.id}" title="Notitie verwijderen" aria-label="Notitie verwijderen">${H.icon('trash-2', { size: 20 })}</button>
                 </div>
                 <p class="note-list__text">${H.nl2br(n.text)}</p>
               </li>`).join('')}</ul>`

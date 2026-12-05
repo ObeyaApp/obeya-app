@@ -48,9 +48,15 @@ Met **Selecteren** in de werkbalk krijgt elk meetbaar resultaat, project en elke
 
 - **Status:** bijvoorbeeld alles op **Klaar**. Je kiest op betekenis: bij een meetbaar resultaat en bij een project of actie zet "Klaar" elk de juiste status. Wat een soort niet kent (zoals "Bezig" bij een resultaat), blijft staan, en de melding zegt dat.
 - **Eigenaar:** iedereen in één keer, of "Geen eigenaar".
-- **📌 Bespreken** of **Niet bespreken:** op of van de agenda.
+- **Bespreken** (de punaise) of **Niet bespreken:** op of van de agenda.
 - **Verwijderen:** met één bevestiging, die noemt wat er weggaat. Acties onder een project gaan mee.
 
 **Alles in beeld** selecteert wat je nu ziet; samen met de filters is dat bijvoorbeeld "alles van één eigenaar". Na elke wijziging staat er **Ongedaan maken** in de melding. Doelen en thema's selecteer je niet: hun status volgt uit wat eronder hangt. **Klaar** of Escape stopt het selecteren.
 :::
 
+
+::: nieuw 2026-12-05
+# Op de telefoon
+
+Op een telefoon staan boven het canvas alleen de lens (Strategisch, Operationeel, Keten), de zoomknoppen en **Passend** (het kadertje). Selecteren kan daar niet. Wat de lijnen betekenen, staat onder **Filter**.
+:::

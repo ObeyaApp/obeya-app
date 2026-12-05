@@ -89,7 +89,7 @@ const ObeyaDeck = (function () {
       <article class="slide__goal">
         <header><h3>${esc(objective.title)}</h3><span class="slide__meta">${P.statusMark(objective.status, 'objective', dataset)}${objective.owner ? `<span>${esc(objective.owner)}</span>` : '<span class="slide__noowner">geen eigenaar</span>'}</span></header>
         <ul>
-          ${results.map((m) => `<li class="slide__item"><span class="slide__type">Meetbaar resultaat</span><span class="slide__name">${esc(m.name)}${m.doneCriterion ? `<small>Klaar als: ${esc(m.doneCriterion)}</small>` : ''}</span><span class="slide__meta">${P.statusMark(m.status, 'measurableResult', dataset)}${m.periodYear ? `<span>${esc(ObeyaData.formatPeriod(m.periodYear, m.periodQuarter))}</span>` : ''}${ObeyaData.isLate(m) ? '<strong class="slide__late">⏰ te laat</strong>' : ''}</span></li>`).join('')}
+          ${results.map((m) => `<li class="slide__item"><span class="slide__type">Meetbaar resultaat</span><span class="slide__name">${esc(m.name)}${m.doneCriterion ? `<small>Klaar als: ${esc(m.doneCriterion)}</small>` : ''}</span><span class="slide__meta">${P.statusMark(m.status, 'measurableResult', dataset)}${m.periodYear ? `<span>${esc(ObeyaData.formatPeriod(m.periodYear, m.periodQuarter))}</span>` : ''}${ObeyaData.isLate(m) ? `<strong class="slide__late">${H.icon('alarm-clock', { size: 14 })} te laat</strong>` : ''}</span></li>`).join('')}
           ${zichtbaar.map((p) => `<li class="slide__item"><span class="slide__type">Project</span><span class="slide__name">${esc(p.name)}</span><span class="slide__meta">${P.statusMark(p.status, 'project', dataset)}${p.owner ? `<span>${esc(p.owner)}</span>` : ''}</span></li>`).join('')}
           ${projects.length > zichtbaar.length ? `<li class="slide__item slide__more"><span></span><span>+ ${projects.length - zichtbaar.length} project${projects.length - zichtbaar.length === 1 ? '' : 'en'} in het teamplan</span><span></span></li>` : ''}
         </ul>
@@ -110,7 +110,7 @@ const ObeyaDeck = (function () {
         <tbody>${items.map((i) => `
           <tr>
             <td><span class="slide__swatch" style="background:${esc(ObeyaData.themeColor(i.theme))}" aria-hidden="true"></span>${esc(i.item.name)}</td>
-            <td>${P.statusMark(i.item.status, i.type, dataset)}${i.late ? ' <strong class="slide__late">⏰ te laat</strong>' : ''}</td>
+            <td>${P.statusMark(i.item.status, i.type, dataset)}${i.late ? ` <strong class="slide__late">${H.icon('alarm-clock', { size: 14 })} te laat</strong>` : ''}</td>
             <td>${esc(i.item.owner || '')}</td>
             <td>${esc(i.reason)}</td>
           </tr>`).join('')}</tbody>

@@ -80,9 +80,54 @@
     try {
       renderApp();
       syncUrl(false);
+      setTimeout(volgVenster, 0);
     } catch (err) {
       showFatalError(err);
     }
+  }
+
+  // De terugknop van de telefoon (en Vorige in de browser) sluit een open
+  // venster (keuze UX-designer, telefoonvoorstel 4 december 2026): bij het
+  // openen komt er een stap in de geschiedenis bij, bij sluiten gaat die weg.
+  // Na het tekenen, zodat sluiten en meteen een ander venster openen (zoals
+  // na Opslaan) geen stap kost. Zet het sluiten ook het adres (een ander
+  // tabblad), dan blijft die stap staan: Vorige gaat dan terug naar het
+  // vorige tabblad, zoals je verwacht.
+  let vensterStap = false;
+  let eigenTerug = false;
+  function volgVenster() {
+    const open = !!ObeyaState.getSelection();
+    if (open && !vensterStap) {
+      try { history.pushState({ obeyaVenster: true }, ''); vensterStap = true; } catch (e) { /* geen geschiedenis */ }
+    } else if (!open && vensterStap) {
+      vensterStap = false;
+      if (history.state && history.state.obeyaVenster) { eigenTerug = true; history.back(); }
+    }
+  }
+  window.addEventListener('popstate', () => {
+    if (eigenTerug) { eigenTerug = false; return; }
+    if (!vensterStap) return;
+    vensterStap = false;
+    if (ObeyaState.getSelection()) closeModal();
+  });
+
+  // Alles buiten het blad (behalve de achtergrond die het sluit) wordt inert;
+  // bij het volgende tekenen is dat vanzelf weer weg.
+  function maakRestInert(blad) {
+    for (let el = blad; el && el !== root; el = el.parentElement) {
+      Array.from(el.parentElement.children).forEach((k) => {
+        if (k !== el && !k.classList.contains('sheet-backdrop')) k.inert = true;
+      });
+    }
+  }
+
+  // Een blad van de telefoon sluiten, met de focus terug op de knop die het opende.
+  function sluitBlad() {
+    const naam = ObeyaState.getOpenSheet();
+    if (!ObeyaState.closeSheet()) return false;
+    const knop = document.getElementById(naam === 'menu' ? 'menu-btn' : 'filter-sheet-btn');
+    if (knop) knop.focus({ preventScroll: true });
+    return true;
   }
 
   // --- navigatie in de URL (idee 82) -------------------------------------
@@ -166,7 +211,10 @@
       </div>
       ${ObeyaToolbar.renderFilterBar(dataset, filters, ObeyaState.hasActiveFilters(), ObeyaState.getChipFilterMode(),
         ObeyaToolbar.filtersForView(view, { matrixMode: ObeyaState.getMatrixMode(), canvasLens: ObeyaState.getCanvasState().lens }),
-        ObeyaState.getOpenFilterMenu())}
+        ObeyaState.getOpenFilterMenu(),
+        { sheet: ObeyaState.getOpenSheet(), searchOpen: ObeyaState.isSearchOpen(),
+          zoom: ['board', 'list'].includes(view) ? ObeyaState.getZoomLevel() : null,
+          extra: view === 'canvas' ? ObeyaCanvas.lineLegend() : '' })}
       <main class="board-main">${view === 'canvas'
         ? ObeyaCanvas.render(dataset, filters, ObeyaState.getCanvasState())
         : view === 'teamplan'
@@ -191,6 +239,16 @@
     `;
 
     openDetails.forEach((id) => { const d = document.getElementById(id); if (d) d.open = true; });
+    // Achter een open blad is de rest van de pagina niet bereikbaar, ook niet
+    // voor een schermlezer (review UX-designer).
+    const openBlad = root.querySelector('#menu-sheet, .filter-bar--sheet-open .filter-sheet');
+    if (openBlad) maakRestInert(openBlad);
+    // Het blad Filter zegt hoeveel items er met deze filters in beeld zijn.
+    const telling = root.querySelector('.filter-bar--sheet-open .filter-sheet__count');
+    if (telling) {
+      const ids = new Set(Array.from(root.querySelectorAll('main [data-open], main [data-node]'), (el) => el.getAttribute('data-open') || el.getAttribute('data-node')));
+      telling.textContent = `Toon ${ids.size} ${ids.size === 1 ? 'item' : 'items'}`;
+    }
     // In de kamermodus staat de legenda van de rustige status altijd open.
     if (ObeyaState.isPresentationMode()) { const legenda = document.getElementById('status-legend'); if (legenda) legenda.open = true; }
 
@@ -255,6 +313,8 @@
     // Na de opmaak: de balk krijgt pas dan zijn definitieve breedte.
     requestAnimationFrame(() => schuifNaarActieveTab(root));
   }
+  // Ook na het draaien van de telefoon of het verkleinen van het venster.
+  window.addEventListener('resize', H.debounce(() => schuifNaarActieveTab(root), 150));
 
   function schuifNaarActieveTab(root) {
     const tab = root.querySelector('.tabs .tab--active');
@@ -262,7 +322,8 @@
     if (!balk || balk.scrollWidth <= balk.clientWidth) return;
     const t = tab.getBoundingClientRect();
     const b = balk.getBoundingClientRect();
-    if (t.left < b.left || t.right > b.right) balk.scrollLeft += t.left - b.left - (b.width - t.width) / 2;
+    // Ook als hij half onder de vervaging rechts staat (review UI-designer).
+    if (t.left < b.left + 16 || t.right > b.right - 40) balk.scrollLeft += t.left - b.left - (b.width - t.width) / 2;
   }
 
   // Wat de muur (js/wall.js) mag doen: muteren via de state (dus met
@@ -372,9 +433,11 @@
     if (sel && ITEMSOORTEN[sel.type] && sel.id) laatsteItem = { type: sel.type, id: sel.id };
     flushReviewFields();
     ObeyaState.closeSelection();
-    const opener = sel && (sel.type === 'inboxTriage'
+    const opener = (sel && (sel.type === 'inboxTriage'
       ? root.querySelector(`[data-issue="${sel.id}"]`) || root.querySelector('#inbox-kop')
-      : OPENERS[sel.type] && root.querySelector(OPENERS[sel.type]));
+      : OPENERS[sel.type] && root.querySelector(OPENERS[sel.type])))
+      || (vensterOpener && root.querySelector(`[data-open="${CSS.escape(vensterOpener)}"]`));
+    vensterOpener = null;
     if (opener) opener.focus({ preventScroll: true });
   }
 
@@ -618,7 +681,7 @@
     const sel = ObeyaState.getSelection();
     if (!sel || sel.type !== 'settings') { ObeyaState.closeSelection(); return; }
     const noticeEl = root.querySelector('.settings__notice');
-    if (noticeEl) noticeEl.textContent = `${melding || 'Opgeslagen'}. Ongedaan maken kan met de knop ↶ of Ctrl/Cmd+Z.`;
+    if (noticeEl) noticeEl.textContent = `${melding || 'Opgeslagen'}. Ongedaan maken kan met de pijl terug of Ctrl/Cmd+Z.`;
   }
 
   const REVIEW_FOUT = {
@@ -1186,7 +1249,12 @@
     ObeyaState.closeSelection();
   }
 
+  // Het item waarmee een venster werd geopend: daar gaat de focus na het
+  // sluiten weer heen (review UX-designer), ook na Vorige of de terugknop.
+  let vensterOpener = null;
+
   function handleOpen(raw) {
+    if (!ObeyaState.getSelection()) vensterOpener = raw;
     const idx = raw.indexOf(':');
     const type = idx === -1 ? raw : raw.slice(0, idx);
     const id = idx === -1 ? '' : raw.slice(idx + 1);
@@ -1238,6 +1306,8 @@
     // Zo ook het menu ⋯ in het detailscherm.
     const meer = root.querySelector('#more-menu[open]');
     if (meer && !e.target.closest('#more-menu')) meer.open = false;
+    const plus = root.querySelector('.section-add[open]');
+    if (plus && !e.target.closest('.section-add')) plus.open = false;
     // Theme picker checkboxes inside the objective edit form are purely
     // cosmetic until Save is pressed (their checked state is only read when
     // the form is submitted) — the browser handles the toggle natively and
@@ -1255,6 +1325,18 @@
       '[data-action], [data-open], [data-view], [data-filter-theme], [data-filter-status], [data-filter-note-type], [data-close-overlay]'
     );
     if (!target) return;
+    // De eerste bewuste handeling: pas daarna biedt de app aan om te installeren.
+    ObeyaInstall.handeling();
+    // Een regel in het menu van de telefoon: eerst het blad dicht, dan de
+    // handeling. Opent die niets, dan gaat de focus terug naar de menuknop.
+    if (target.classList.contains('menu-row')) {
+      ObeyaState.closeSheet();
+      setTimeout(() => {
+        if (document.activeElement && document.activeElement !== document.body) return;
+        const knop = document.getElementById('menu-btn');
+        if (knop) knop.focus({ preventScroll: true });
+      }, 0);
+    }
 
     if (target.hasAttribute('data-close-overlay') && target === e.target) {
       closeModal();
@@ -1297,9 +1379,10 @@
         if (action === 'clear-filters') ObeyaState.clearFilters();
         else ObeyaState.clearFilter(target.dataset.filterKey);
         // De knop die je gebruikte is na het opnieuw opbouwen weg; de focus naar
-        // de knop Filters, zodat wie met het toetsenbord werkt niet bovenaan
-        // de pagina terechtkomt.
-        const knop = document.getElementById('filter-toggle');
+        // de kop van het filterblad, of anders naar de eerste filterknop die in
+        // beeld is, zodat wie met het toetsenbord werkt niet bovenaan begint.
+        const knop = [document.querySelector('.filter-bar--sheet-open #filter-sheet-title'), ...root.querySelectorAll('.filter-sheet-btn, .filter-menu__btn')]
+          .find((el) => el && el.getClientRects().length);
         if (knop) knop.focus({ preventScroll: true });
         break;
       }
@@ -1564,6 +1647,31 @@
       case 'install-app':
         ObeyaInstall.installeer();
         break;
+      case 'install-menu':
+        ObeyaInstall.vanuitMenu();
+        break;
+      case 'open-sheet': {
+        const naam = target.dataset.sheet;
+        ObeyaState.openSheet(naam);
+        const kop = document.getElementById(naam === 'menu' ? 'menu-sheet-title' : 'filter-sheet-title');
+        if (kop) kop.focus({ preventScroll: true });
+        break;
+      }
+      case 'close-sheet':
+        sluitBlad();
+        break;
+      case 'open-search': {
+        ObeyaState.setSearchOpen(true);
+        const veld = document.getElementById('filter-search');
+        if (veld) veld.focus();
+        break;
+      }
+      case 'close-search': {
+        ObeyaState.setSearchOpen(false);
+        const knop = document.getElementById('search-open-btn');
+        if (knop) knop.focus({ preventScroll: true });
+        break;
+      }
       case 'install-later':
         ObeyaInstall.later();
         break;
@@ -1945,8 +2053,21 @@
       openSettings(tabs[j].dataset.section);
       return;
     }
+    // In een open blad van de telefoon blijft Tab binnen het blad.
+    if (e.key === 'Tab' && ObeyaState.getOpenSheet()) {
+      const blad = root.querySelector(ObeyaState.getOpenSheet() === 'menu' ? '#menu-sheet' : '#filter-sheet');
+      const items = blad ? Array.from(blad.querySelectorAll('button, input, select, a[href], [tabindex]:not([tabindex="-1"])')).filter((el) => !el.disabled && el.getClientRects().length) : [];
+      if (items.length) {
+        const eerste = items[0];
+        const laatste = items[items.length - 1];
+        if (!blad.contains(document.activeElement)) { e.preventDefault(); eerste.focus(); } else if (e.shiftKey && document.activeElement === eerste) { e.preventDefault(); laatste.focus(); } else if (!e.shiftKey && document.activeElement === laatste) { e.preventDefault(); eerste.focus(); }
+      }
+    }
     if (e.key === 'Escape') {
       // Het menu ⋯ in het detailscherm sluit eerst, met de focus op ⋯.
+      // Zo ook het menu + van een sectie op de telefoon.
+      const plusMenu = root.querySelector('.section-add[open]');
+      if (plusMenu) { plusMenu.open = false; plusMenu.querySelector('summary').focus(); return; }
       const meerMenu = root.querySelector('#more-menu[open]');
       if (meerMenu) { meerMenu.open = false; meerMenu.querySelector('summary').focus(); return; }
       // Een open filtermenu sluit eerst, met de focus op zijn knop.
@@ -1957,6 +2078,8 @@
         if (knop) knop.focus({ preventScroll: true });
         return;
       }
+      // Daarna een blad van de telefoon (menu of filters), met de focus op zijn knop.
+      if (sluitBlad()) return;
       // Het statuspaneel van het team sluit eerst, met de focus op de chip.
       const paneel = document.querySelector('.team-status__menu[open]');
       if (paneel) { paneel.open = false; paneel.querySelector('summary').focus(); return; }

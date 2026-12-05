@@ -215,7 +215,7 @@ const ObeyaCanvas = (function () {
             <option value="__geen__">Geen eigenaar</option>
           </select>
         </label>
-        <button class="btn btn--ghost btn--small" type="button" data-action="bulk-flag" data-flag="on"${uit}>📌 Bespreken</button>
+        <button class="btn btn--ghost btn--small" type="button" data-action="bulk-flag" data-flag="on"${uit}>${H.icon('pin', { size: 16 })} Bespreken</button>
         <button class="btn btn--ghost btn--small" type="button" data-action="bulk-flag" data-flag="off"${uit}>Niet bespreken</button>
         <span class="bulk-bar__sep" aria-hidden="true"></span>
         <button class="btn btn--ghost btn--small bulk-bar__delete" type="button" data-action="bulk-delete"${uit}>Verwijderen</button>
@@ -268,7 +268,7 @@ const ObeyaCanvas = (function () {
   function expandButton(id, ctx) {
     if (ctx.lens !== 'chain' || ctx.print) return '';
     const open = !!(ctx.expanded && ctx.expanded.has(id));
-    return `<button class="cv-expand" type="button" data-action="canvas-expand" data-id="${H.escapeHtml(id)}" aria-expanded="${open}" aria-label="${open ? 'Minder details' : 'Meer details'}" title="${open ? 'Minder details' : 'Meer details'}">${open ? '▾' : '▸'}</button>`;
+    return `<button class="cv-expand" type="button" data-action="canvas-expand" data-id="${H.escapeHtml(id)}" aria-expanded="${open}" aria-label="${open ? 'Minder details' : 'Meer details'}" title="${open ? 'Minder details' : 'Meer details'}">${H.icon(open ? 'chevron-down' : 'chevron-right', { size: 16 })}</button>`;
   }
 
   // Toevoegen op de plek zelf (30 november 2026): een knop aan het eind van
@@ -989,17 +989,16 @@ const ObeyaCanvas = (function () {
           </label>` : ''}
         <button class="btn btn--ghost btn--small${cs.selecting ? ' btn--active' : ''}" type="button" data-action="canvas-select-mode" aria-pressed="${!!cs.selecting}" title="Meetbare resultaten, projecten en acties aanvinken en in één keer de status, eigenaar of markering zetten">Selecteren</button>
         <div class="canvas-controls__zoom" role="group" aria-label="Zoomen">
-          <button class="icon-btn" type="button" data-action="canvas-zoom" data-zoom="out" aria-label="Uitzoomen" title="Uitzoomen">−</button>
+          <button class="icon-btn" type="button" data-action="canvas-zoom" data-zoom="out" aria-label="Uitzoomen" title="Uitzoomen">${H.icon('minus', { size: 20 })}</button>
           <span class="muted canvas-controls__pct">${Math.round(cs.zoom * 100)}%</span>
-          <button class="icon-btn" type="button" data-action="canvas-zoom" data-zoom="in" aria-label="Inzoomen" title="Inzoomen">+</button>
-          <button class="btn btn--ghost btn--small" type="button" data-action="canvas-zoom" data-zoom="fit">Passend</button>
+          <button class="icon-btn" type="button" data-action="canvas-zoom" data-zoom="in" aria-label="Inzoomen" title="Inzoomen">${H.icon('plus', { size: 20 })}</button>
+          <button class="btn btn--ghost btn--small" type="button" data-action="canvas-zoom" data-zoom="fit" title="Het hele canvas passend in beeld">${H.icon('scan', { size: 20 })}<span class="btn__label">Passend</span></button>
           <span class="muted canvas-controls__hint" title="Scrollwiel: zoomen op de plek van de muis. Sleep de achtergrond om te verschuiven.">wiel = zoomen · slepen = verschuiven</span>
         </div>
         ${focusInfo ? `<span class="canvas-controls__focus">Lijn van <strong>${H.escapeHtml(focusInfo.label)}</strong> <button class="btn btn--ghost btn--small" type="button" data-action="canvas-clear-focus">Wissen</button></span>` : '<span class="muted canvas-controls__hint">Klik op een naam om de lijn te volgen.</span>'}
         <span class="canvas-legend" aria-label="Legenda">
           ${H.statusLegend()}
-          <span class="canvas-legend__item"><span class="canvas-legend__line"></span> draagt bij aan</span>
-          <span class="canvas-legend__item"><span class="canvas-legend__line canvas-legend__line--dashed"></span> nog te koppelen / hangt samen met</span>
+          ${lineLegendItems()}
         </span>
       </div>`;
   }
@@ -1205,5 +1204,17 @@ const ObeyaCanvas = (function () {
     return ids;
   }
 
-  return { render, renderChainBand, mindmapLayout, chainTree, openableIds, drawConnections, fitZoom, zoomAt, chain, buildIndex, workTargets, strategicLinks, mrHasWork };
+
+  // De lijnen van het canvas in woorden; ook in het blad Filter op de telefoon,
+  // waar de legenda naast de knoppen niet past.
+  function lineLegendItems() {
+    return `<span class="canvas-legend__item"><span class="canvas-legend__line"></span> draagt bij aan</span>
+          <span class="canvas-legend__item"><span class="canvas-legend__line canvas-legend__line--dashed"></span> nog te koppelen / hangt samen met</span>`;
+  }
+
+  function lineLegend() {
+    return `<p class="bottom-sheet__label">Lijnen</p><p class="canvas-legend canvas-legend--sheet">${lineLegendItems()}</p>`;
+  }
+
+  return { lineLegend, render, renderChainBand, mindmapLayout, chainTree, openableIds, drawConnections, fitZoom, zoomAt, chain, buildIndex, workTargets, strategicLinks, mrHasWork };
 })();

@@ -6,15 +6,15 @@ const ObeyaToolbar = (function () {
   'use strict';
   const H = ObeyaUI;
 
-  // Pictogrammen in de hoofdbalk: lijnen in de tekstkleur, verborgen voor
-  // schermlezers; de knop zelf draagt de naam (aria-label) en een tooltip.
+  // Pictogrammen in de hoofdbalk (js/icons.js, Lucide); de knop zelf draagt
+  // de naam (aria-label) en een tooltip.
   const ICONS = {
-    vision: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>',
-    pull: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>',
-    push: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M4 17v3h16v-3"/></svg>',
-    print: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>',
-    help: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.9.7c0 1.7-2.4 2.3-2.4 3.8"/><path d="M12 17h.01"/></svg>',
-    settings: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+    vision: H.icon('target'),
+    pull: H.icon('download'),
+    push: H.icon('upload'),
+    print: H.icon('printer'),
+    help: H.icon('circle-help'),
+    settings: H.icon('settings'),
   };
 
   // De kop (ontwerp UX-designer, 12 oktober 2026): een hoofdbalk met links de
@@ -24,24 +24,64 @@ const ObeyaToolbar = (function () {
   // waar alleen de naam telt) alleen naam, versie en visie.
   function renderHeader(dataset, state) {
     const meta = dataset.meta || {};
+    const nieuw = !!(state && state.hasUnseenVersion && state.hasUnseenVersion());
+    const blad = state && state.getOpenSheet ? state.getOpenSheet() : null;
     return `
       <header class="app-header">
         <div class="app-topbar">
           <div class="app-topbar__brand">
-            <span class="app-topbar__meta"><span class="app-topbar__version" title="Versie van de app">v${H.escapeHtml(OBEYA_APP_VERSION)}${state && state.hasUnseenVersion && state.hasUnseenVersion() ? ` <button class="app-topbar__new" data-action="open-help" data-page="nieuw" title="Er is een nieuwe versie: bekijk wat er nieuw is">Nieuw</button>` : ''}</span>${meta.lastUpdated ? `<span class="app-topbar__date">Peildatum <strong>${H.formatDate(meta.lastUpdated)}</strong></span>` : ''}</span>
+            <span class="app-topbar__meta"><span class="app-topbar__version" title="Versie van de app">v${H.escapeHtml(OBEYA_APP_VERSION)}${nieuw ? ` <button class="app-topbar__new" data-action="open-help" data-page="nieuw" title="Er is een nieuwe versie: bekijk wat er nieuw is">Nieuw</button>` : ''}</span>${meta.lastUpdated ? `<span class="app-topbar__date">Peildatum <strong>${H.formatDate(meta.lastUpdated)}</strong></span>` : ''}</span>
             <h1 class="app-header__title">${H.escapeHtml(meta.name || 'Obeya')}</h1>
           </div>
           ${state ? `<div class="app-topbar__actions">
             ${state.getInbox ? ObeyaInboxView.topbarCounter(state.getInbox(), state.isGitConfigured()) : ''}
             ${renderTeamStatus(state)}
-            ${meta.vision ? `<button class="topbar-btn topbar-btn--labeled topbar-btn--vision" data-action="open-vision" aria-haspopup="dialog" title="De visie groot in beeld">${ICONS.vision}<span>Visie</span></button>` : ''}
-            <button class="topbar-btn topbar-btn--icon" data-action="open-print" title="Afdrukken: muurvellen om op te hangen" aria-label="Afdrukken">${ICONS.print}</button>
-            <button class="topbar-btn topbar-btn--icon" data-action="open-settings" data-section="board" title="Instellingen: bord, eigenaren, statuslabels, weergave, team en data" aria-label="Instellingen">${ICONS.settings}</button>
+            ${meta.vision ? `<button class="topbar-btn topbar-btn--labeled topbar-btn--vision topbar-btn--wide" data-action="open-vision" aria-haspopup="dialog" title="De visie groot in beeld">${ICONS.vision}<span>Visie</span></button>` : ''}
+            <button class="topbar-btn topbar-btn--icon topbar-btn--wide" data-action="open-print" title="Afdrukken: muurvellen om op te hangen" aria-label="Afdrukken">${ICONS.print}</button>
+            <button class="topbar-btn topbar-btn--icon topbar-btn--wide" data-action="open-settings" data-section="board" title="Instellingen: bord, eigenaren, statuslabels, weergave, team en data" aria-label="Instellingen">${ICONS.settings}</button>
             ${ObeyaFeedbackView.button()}
             ${helpButton(state)}
+            <button type="button" class="topbar-btn topbar-btn--icon topbar-btn--phone" id="phone-add" data-action="new-item" aria-label="Toevoegen" title="Een doel, meetbaar resultaat, project of actie toevoegen">${H.icon('plus')}</button>
+            <button type="button" class="topbar-btn topbar-btn--icon topbar-btn--phone topbar-btn--menu" id="menu-btn" data-action="open-sheet" data-sheet="menu" aria-haspopup="dialog" aria-expanded="${blad === 'menu'}" aria-label="Menu${nieuw ? ' (er is een nieuwe versie)' : ''}" title="Menu">${H.icon('menu')}${nieuw ? '<span class="topbar-btn__dot" aria-hidden="true"></span>' : ''}</button>
           </div>` : ''}
         </div>
+        ${state && blad === 'menu' ? renderMenuSheet(dataset, state, nieuw) : ''}
       </header>`;
+  }
+
+  // Het menu van de telefoon (≡, telefoonvoorstel 4 december 2026): wat op
+  // een groter scherm in de kop en de werkbalk staat, als blad van onderen.
+  // De kamermodus hoort niet op een telefoon; staat hij toch aan, dan is hij
+  // hier uit te zetten.
+  function renderMenuSheet(dataset, state, nieuw) {
+    const meta = dataset.meta || {};
+    const rij = (attrs, icoon, tekst) => `<li><button type="button" class="menu-row" ${attrs}>${H.icon(icoon)}<span>${tekst}</span></button></li>`;
+    const installeren = typeof ObeyaInstall !== 'undefined' && ObeyaInstall.kan && ObeyaInstall.kan();
+    const sessie = [
+      state.canUndo && state.canUndo() ? rij('data-action="undo"', 'undo-2', `Ongedaan maken: ${H.escapeHtml(state.getUndoLabel())}`) : '',
+      rij('data-action="open-review"', 'list-checks', state.getReview && state.getReview() ? 'Verder met beoordelen' : 'Beoordelingsronde'),
+      meta.vision ? rij('data-action="open-vision" aria-haspopup="dialog"', 'target', 'Visie') : '',
+      state.isPresentationMode && state.isPresentationMode() ? rij('data-action="toggle-presentation" aria-pressed="true"', 'presentation', 'Kamer-modus uit') : '',
+    ].join('');
+    const app = [
+      rij('data-action="open-settings" data-section="board"', 'settings', 'Instellingen'),
+      rij('data-action="open-help"', 'circle-help', 'Hulp'),
+      rij('data-action="open-feedback"', 'message-circle', 'Feedback geven'),
+      installeren ? rij('data-action="install-menu"', 'smartphone', 'Als app installeren') : '',
+    ].join('');
+    return `
+        <div class="sheet-backdrop" data-action="close-sheet"></div>
+        <div class="bottom-sheet" id="menu-sheet" role="dialog" aria-modal="true" aria-labelledby="menu-sheet-title">
+          <div class="bottom-sheet__head">
+            <h2 class="bottom-sheet__title" id="menu-sheet-title" tabindex="-1">Menu</h2>
+            <button type="button" class="icon-btn bottom-sheet__close" data-action="close-sheet" aria-label="Sluiten">${H.icon('x')}</button>
+          </div>
+          <div class="bottom-sheet__body">
+            <ul class="menu-list">${sessie}</ul>
+            <ul class="menu-list menu-list--sep">${app}</ul>
+            <p class="menu-foot">Versie ${H.escapeHtml(OBEYA_APP_VERSION)}${meta.lastUpdated ? ` · Peildatum ${H.formatDate(meta.lastUpdated)}` : ''}${nieuw ? ' <button type="button" class="app-topbar__new" data-action="open-help" data-page="nieuw">Nieuw</button>' : ''}</p>
+          </div>
+        </div>`;
   }
 
   const TABS = H.TABS;
@@ -57,7 +97,7 @@ const ObeyaToolbar = (function () {
     const view = state.getView ? state.getView() : 'board';
     const opHulp = view === 'help';
     const titel = opHulp ? 'Hulp (Escape: terug)' : `Hulp bij ${viewLabel(view)}: handleiding, de Obeya-methode en wat er nieuw is`;
-    return `<button class="topbar-btn topbar-btn--icon ${opHulp ? 'topbar-btn--active' : ''}" data-action="open-help" title="${titel}" aria-label="Hulp"${opHulp ? ' aria-current="page"' : ''}>${ICONS.help}</button>`;
+    return `<button class="topbar-btn topbar-btn--icon topbar-btn--wide ${opHulp ? 'topbar-btn--active' : ''}" data-action="open-help" title="${titel}" aria-label="Hulp"${opHulp ? ' aria-current="page"' : ''}>${ICONS.help}</button>`;
   }
 
   // Uitgezette tabbladen (Instellingen → Weergave, idee 83) staan niet in de
@@ -126,15 +166,13 @@ const ObeyaToolbar = (function () {
   // actieve filters om één voor één weg te halen. Een vinkje betekent "tonen";
   // de oude schakelaar Uitsluiten/Insluiten is weg.
   function menuKnop(id, label, waarde, open, actief) {
-    return `<button type="button" class="filter-menu__btn${actief ? ' filter-menu__btn--on' : ''}" id="fm-btn-${id}" data-action="toggle-filter-menu" data-menu="${id}" aria-expanded="${open ? 'true' : 'false'}" aria-controls="fm-${id}">${H.escapeHtml(label)}${waarde ? `: <strong>${H.escapeHtml(waarde)}</strong>` : ''} <span aria-hidden="true">▾</span></button>`;
+    return `<button type="button" class="filter-menu__btn${actief ? ' filter-menu__btn--on' : ''}" id="fm-btn-${id}" data-action="toggle-filter-menu" data-menu="${id}" aria-expanded="${open ? 'true' : 'false'}" aria-controls="fm-${id}">${H.escapeHtml(label)}${waarde ? `<span class="filter-menu__sep">: </span><strong>${H.escapeHtml(waarde)}</strong>` : ''} ${H.icon('chevron-down', { size: 16, className: 'filter-menu__chevron' })}</button>`;
   }
 
   function menu(id, label, waarde, open, actief, inhoud) {
     return `<div class="filter-menu${open ? ' filter-menu--open' : ''}">
       ${menuKnop(id, label, waarde, open, actief)}
-      <div class="filter-menu__panel" id="fm-${id}" role="group" aria-label="${H.escapeHtml(label)}" ${open ? '' : 'hidden'}>${inhoud}
-        <button type="button" class="btn btn--primary filter-menu__done" data-action="toggle-filter-menu" data-menu="${id}">Klaar</button>
-      </div>
+      <div class="filter-menu__panel" id="fm-${id}" role="group" aria-label="${H.escapeHtml(label)}" ${open ? '' : 'hidden'}>${inhoud}</div>
     </div>`;
   }
 
@@ -147,7 +185,8 @@ const ObeyaToolbar = (function () {
   }
 
   function allesNiets(key) {
-    return `<div class="filter-menu__quick"><button type="button" class="link-btn" data-action="filter-all" data-filter-key="${key}">Alles</button><button type="button" class="link-btn" data-action="filter-none" data-filter-key="${key}">Niets</button></div>`;
+    // Met een id, zodat de focus na het opnieuw tekenen op de knop blijft.
+    return `<div class="filter-menu__quick"><button type="button" class="link-btn" id="fm-${key}-alles" data-action="filter-all" data-filter-key="${key}">Alles</button><button type="button" class="link-btn" id="fm-${key}-niets" data-action="filter-none" data-filter-key="${key}">Niets</button></div>`;
   }
 
   function telling(gekozen, alle, naam) {
@@ -157,7 +196,11 @@ const ObeyaToolbar = (function () {
     return `${gekozen.length} van ${alle.length}`;
   }
 
-  function renderFilterBar(dataset, filters, hasActive, chipMode, available, openMenu) {
+  // phone (optioneel): { sheet: 'filter' als het blad open is, searchOpen,
+  // zoom: het zoomniveau als Overzicht/Detail in het blad hoort, extra: html
+  // onder Weergave (de legenda van Samenhang) }.
+  function renderFilterBar(dataset, filters, hasActive, chipMode, available, openMenu, phone) {
+    const p = phone || {};
     const toon = new Set(available || ALLE_FILTERS);
     if (!ObeyaData.getPrinciples(dataset).length) toon.delete('principle');
     if (!toon.size) return '';
@@ -205,14 +248,38 @@ const ObeyaToolbar = (function () {
           ${keuze('filter-principle-geen', 'filter-principle', ObeyaData.NO_PRINCIPLE, filters.principle === ObeyaData.NO_PRINCIPLE, 'Zonder principe')}
         </fieldset>` : ''}`));
     }
+    // Op de telefoon (telefoonvoorstel, 4 december 2026): één knop Filter die
+    // een blad van onderen opent met dezelfde menu's als uitklapregels, en
+    // zoeken achter een icoon. Op een groter scherm blijft de rij keuzelijsten.
+    const bladOpen = p.sheet === 'filter';
+    const zoekOpen = !!p.searchOpen;
+    // Weergave en legenda alleen in het open blad: elders staan ze al in beeld.
+    const weergave = bladOpen && p.zoom ? `<p class="bottom-sheet__label">Weergave</p>${renderZoomToggle(p.zoom)}` : '';
+    const extra = bladOpen && p.extra ? p.extra : '';
     return `
-      <div class="filter-bar">
-        <div class="filter-bar__row filter-bar__menus" role="group" aria-label="Filters">
-          ${knoppen.join('')}
-          ${toon.has('search') ? `<input type="search" id="filter-search" placeholder="Zoeken..." value="${H.escapeHtml(filters.search)}" aria-label="Zoeken in de Obeya">` : ''}
+      <div class="filter-bar${bladOpen ? ' filter-bar--sheet-open' : ''}${zoekOpen ? ' filter-bar--search-open' : ''}">
+        <div class="filter-bar__row">
+          <button type="button" class="btn filter-sheet-btn${actief.length ? ' filter-sheet-btn--on' : ''}" id="filter-sheet-btn" data-action="open-sheet" data-sheet="filter" aria-haspopup="dialog" aria-expanded="${bladOpen}">${H.icon('sliders-horizontal')}<span>Filter${actief.length ? ` (${actief.length})` : ''}</span></button>
+          ${toon.has('search') && !zoekOpen ? `<button type="button" class="btn phone-search-btn" id="search-open-btn" data-action="open-search" aria-label="Zoeken" title="Zoeken">${H.icon('search')}</button>` : ''}
+          ${bladOpen ? '<div class="sheet-backdrop" data-action="close-sheet"></div>' : ''}
+          <div class="filter-sheet" id="filter-sheet"${bladOpen ? ' role="dialog" aria-modal="true" aria-labelledby="filter-sheet-title"' : ''}>
+            <div class="bottom-sheet__head filter-sheet__head">
+              <h2 class="bottom-sheet__title" id="filter-sheet-title" tabindex="-1">Filter en weergave</h2>
+              <button type="button" class="icon-btn bottom-sheet__close" data-action="close-sheet" aria-label="Sluiten">${H.icon('x')}</button>
+            </div>
+            <div class="filter-sheet__body">
+              ${weergave}${extra}
+              <div class="filter-bar__menus" role="group" aria-label="Filters">${knoppen.join('')}</div>
+            </div>
+            <div class="bottom-sheet__foot filter-sheet__foot">
+              ${hasActive ? '<button type="button" class="btn btn--ghost" data-action="clear-filters">Filters wissen</button>' : ''}
+              <button type="button" class="btn btn--primary" id="filter-sheet-done" data-action="close-sheet"><span class="filter-sheet__count">Toon de items</span></button>
+            </div>
+          </div>
+          ${toon.has('search') ? `<input type="search" id="filter-search" placeholder="Zoeken..." value="${H.escapeHtml(filters.search)}" aria-label="Zoeken in de Obeya">${zoekOpen ? `<button type="button" class="icon-btn phone-search-close" data-action="close-search" aria-label="Zoeken sluiten" title="Zoeken sluiten">${H.icon('x')}</button>` : ''}` : ''}
         </div>
         ${actief.length || hasActive ? `<div class="filter-active" role="group" aria-label="Actieve filters">
-          ${actief.map(([key, label]) => `<span class="filter-active__chip">${H.escapeHtml(label)}<button class="filter-active__remove" data-action="clear-filter" data-filter-key="${key}" aria-label="Filter ${H.escapeHtml(label)} weghalen" title="Weghalen">×</button></span>`).join('')}
+          ${actief.map(([key, label]) => `<span class="filter-active__chip">${H.escapeHtml(label)}<button class="filter-active__remove" data-action="clear-filter" data-filter-key="${key}" aria-label="Filter ${H.escapeHtml(label)} weghalen" title="Weghalen">${H.icon('x', { size: 14 })}</button></span>`).join('')}
           ${hasActive ? '<button class="link-btn" data-action="clear-filters">Filters wissen</button>' : ''}
         </div>` : ''}
       </div>`;
@@ -285,15 +352,15 @@ const ObeyaToolbar = (function () {
   // telefoon blijft alleen het symbool. De uitkomst van de laatste actie staat
   // in één live-regio die altijd in de pagina staat.
   function teamState(state) {
-    if (!state.isGitConfigured()) return { key: 'local', sym: '○', text: 'Alleen in deze browser' };
+    if (!state.isGitConfigured()) return { key: 'local', icon: 'cloud-off', text: 'Alleen in deze browser' };
     const status = state.getGitStatus();
-    if (status.busy) return { key: 'busy', sym: '↻', text: 'Bezig…' };
-    if (status.lastError) return { key: 'error', sym: '✕', text: 'Mislukt' };
-    if (state.hasUnsharedChanges && state.hasUnsharedChanges()) return { key: 'unshared', sym: '▲', text: 'Niet gedeeld' };
+    if (status.busy) return { key: 'busy', icon: 'refresh-cw', text: 'Bezig…' };
+    if (status.lastError) return { key: 'error', icon: 'triangle-alert', text: 'Mislukt' };
+    if (state.hasUnsharedChanges && state.hasUnsharedChanges()) return { key: 'unshared', icon: 'cloud-upload', text: 'Niet gedeeld' };
     // Verbonden, maar nog nooit opgehaald: dan is er niets gedeeld om te melden.
-    if (state.hasGitBase && !state.hasGitBase()) return { key: 'notfetched', sym: '●', text: 'Nog niet opgehaald' };
+    if (state.hasGitBase && !state.hasGitBase()) return { key: 'notfetched', icon: 'cloud-download', text: 'Nog niet opgehaald' };
     const tijd = status.lastSyncedAt ? ` · ${status.lastSyncedAt.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}` : '';
-    return { key: 'ok', sym: '✓', text: `Gedeeld${tijd}` };
+    return { key: 'ok', icon: 'cloud', text: `Gedeeld${tijd}` };
   }
 
   function renderTeamStatus(state) {
@@ -315,7 +382,7 @@ const ObeyaToolbar = (function () {
       <div class="team-status team-status--${t.key}">
         <details class="team-status__menu">
           <summary class="team-chip" aria-label="${H.escapeHtml(wie)}Team: ${H.escapeHtml(t.text)}" title="${H.escapeHtml(wie)}Team: ${H.escapeHtml(t.text)}">
-            <span class="team-chip__sym" aria-hidden="true">${t.sym}</span>
+            <span class="team-chip__sym" aria-hidden="true">${H.icon(t.icon)}</span>
             ${me ? `<span class="team-chip__who">${H.escapeHtml(me.name)}</span>` : ''}
             <span class="team-chip__text">${H.escapeHtml(t.text)}</span>
             ${repo ? `<span class="team-chip__repo">${repo}</span>` : ''}
@@ -370,7 +437,7 @@ const ObeyaToolbar = (function () {
           ${['board', 'list'].includes(state.getView ? state.getView() : 'board') ? renderZoomToggle(state.getZoomLevel()) : ''}
           <button class="btn btn--primary btn--small" data-action="new-item" title="Een doel, meetbaar resultaat, project of actie toevoegen; je kiest zelf waar het onder komt">+ Toevoegen</button>
           <button class="btn btn--ghost btn--small" data-action="open-review" title="Eén voor één langs wat nog geen oordeel, &quot;Klaar als&quot; of duidelijke eigenaar heeft, of te laat is">${state.getReview && state.getReview() ? 'Verder met beoordelen' : 'Beoordelingsronde'}</button>
-          ${state.canUndo() ? `<button class="btn btn--ghost btn--small" data-action="undo" title="Ongedaan maken: ${H.escapeHtml(state.getUndoLabel())}. Werkt ook met Ctrl/Cmd+Z." aria-label="Ongedaan maken: ${H.escapeHtml(state.getUndoLabel())}">↶</button>` : ''}
+          ${state.canUndo() ? `<button class="btn btn--ghost btn--small" data-action="undo" title="Ongedaan maken: ${H.escapeHtml(state.getUndoLabel())}. Werkt ook met Ctrl/Cmd+Z." aria-label="Ongedaan maken: ${H.escapeHtml(state.getUndoLabel())}">${H.icon('undo-2', { size: 20 })}</button>` : ''}
           ${(() => { const aan = !!(state.isPresentationMode && state.isPresentationMode()); return `<button class="btn btn--small" data-action="toggle-presentation" aria-pressed="${aan}" title="${aan ? 'Terug naar de gewone weergave (ook met Escape)' : 'Vergrote weergave zonder bediening, voor een vergaderscherm'}">${aan ? 'Kamer-modus uit' : 'Kamer-modus'}</button>`; })()}
         </div>
 
@@ -386,5 +453,5 @@ const ObeyaToolbar = (function () {
     return labels;
   }
 
-  return { activeFilterLabels, renderHeader, renderTabs, renderFilterBar, renderToolbar, renderNotices, renderVersionNotice, filtersForView, viewLabel };
+  return { activeFilterLabels, renderHeader, renderMenuSheet, renderTabs, renderFilterBar, renderToolbar, renderNotices, renderVersionNotice, filtersForView, viewLabel };
 })();

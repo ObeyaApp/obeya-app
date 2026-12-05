@@ -5,7 +5,7 @@ volgorde: 4
 ---
 **Waarom:** dezelfde woorden en dezelfde eigenaren voor iedereen maken het gesprek makkelijker. Zie [Eén eigenaar per item](pagina:obeya-methode#een-eigenaar-per-item).
 
-Het tandwiel in de hoofdbalk opent **Instellingen**. Elk onderdeel zegt of het voor het hele bord geldt of alleen voor deze browser.
+Het tandwiel in de hoofdbalk opent **Instellingen** (op de telefoon in het menu **≡**). Elk onderdeel zegt of het voor het hele bord geldt of alleen voor deze browser.
 
 # Voor het hele bord
 
@@ -14,7 +14,7 @@ Het tandwiel in de hoofdbalk opent **Instellingen**. Elk onderdeel zegt of het v
 ::: gewijzigd 2026-11-25
 Het **pictogram** is standaard een neutraal Obeya-pictogram. Het pictogram van de gemeente Leiden of een eigen afbeelding kies je bij *Instellingen → Bord*.
 :::
-- **Eigenaren:** de lijst met mensen die eigenaar kunnen zijn, ingedeeld per rol. Met ✎ bewerk je per persoon de naam, de rollen en de GitHub-login. Wie meer rollen heeft, staat onder de eerste in de volgorde van de rollenlijst.
+- **Eigenaren:** de lijst met mensen die eigenaar kunnen zijn, ingedeeld per rol. Met het potlood bewerk je per persoon de naam, de rollen en de GitHub-login. Wie meer rollen heeft, staat onder de eerste in de volgorde van de rollenlijst.
 
 ::: nieuw 2026-11-07
 - **Rollen:** de rollen in het team, zoals Teamcoördinator en Product Owner ODV. Per rol zet je aan of die **mag bevestigen**: in het overleg wijzigingen aan de opbouw van het bord bevestigen (nieuw, verwijderd, verplaatst, omgezet). Standaard mogen dat de product owner en de teamcoördinator. Dat is een afspraak, geen beveiliging.

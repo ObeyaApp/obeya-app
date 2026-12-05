@@ -116,7 +116,7 @@ const ObeyaInboxView = (function () {
   }
 
   function closeBtn() {
-    return '<button class="icon-btn modal__close" data-action="close-modal" aria-label="Sluiten">✕</button>';
+    return `<button class="icon-btn modal__close" data-action="close-modal" aria-label="Sluiten">${H.icon('x')}</button>`;
   }
 
   function viewNew(ctx, inbox) {

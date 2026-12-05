@@ -1196,17 +1196,19 @@ table.matrix th { font-size: var(--obeya-font-size-xs); font-weight: 600; color:
 /* Eén-klik markeren voor het volgende overleg (idee 26) */
 /* Uit: grijs en vaag. Aan: in kleur, op een gevuld rondje met een rand. Zo
    is het verschil ook zonder kleurzien te zien (vorm en contrast). */
-.flag-btn { filter: grayscale(1) brightness(0.85); border: 1px solid transparent; border-radius: 50%; }
-.flag-btn:hover { filter: none; color: inherit; background: var(--panel-soft); }
-.flag-btn--active, .flag-btn--active:hover { filter: none; opacity: 1; background: var(--amber-bg); border-color: var(--amber); }
+.flag-btn { color: var(--ink-faint); border: 1px solid transparent; border-radius: 50%; }
+.flag-btn:hover { color: var(--ink); background: var(--panel-soft); }
+.flag-btn--active, .flag-btn--active:hover { color: var(--amber); background: var(--amber-bg); border-color: var(--amber); }
+/* Aan is ook in vorm anders: de punaise gevuld. */
+.flag-btn--active .icon, .flag-toggle--on .icon { fill: currentColor; fill-opacity: .3; }
 .card__flag { margin-left: auto; font-size: var(--obeya-font-size-md); min-width: 32px; min-height: 32px; display: inline-flex; align-items: center; justify-content: center; }
 /* Op een aanraakscherm een klikvlak van 44 px, zonder dat de kaart groeit. */
 @media (pointer: coarse) { .card__flag { min-width: 44px; min-height: 44px; margin: -6px -6px -6px auto; } }
 .flag-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 2px 12px 2px 10px; border: 1px dashed var(--line); border-radius: 16px; background: var(--panel); font: inherit; font-size: var(--obeya-font-size-sm); color: var(--ink-soft); cursor: pointer; }
-.flag-toggle .flag-toggle__icon { filter: grayscale(1); opacity: 0.5; }
+.flag-toggle .flag-toggle__icon { display: inline-flex; color: var(--ink-faint); }
 .flag-toggle:hover { border-color: var(--amber); color: var(--ink); }
 .flag-toggle--on { border: 1px solid var(--amber); background: var(--amber-bg); color: var(--amber); font-weight: 700; }
-.flag-toggle--on .flag-toggle__icon { filter: none; opacity: 1; }
+.flag-toggle--on .flag-toggle__icon { color: var(--amber); }
 @media (pointer: coarse) { .flag-toggle { min-height: 44px; } }
 
 .callout {
@@ -3112,3 +3114,206 @@ html.presentation-mode .chart__bar { height: 24px; }
 @media (max-width: 640px) { .install-banner { flex-wrap: wrap; } .install-banner__buttons { width: 100%; justify-content: flex-end; } }
 @media print { .install-banner { display: none; } }
 @media (max-width: 640px) { .app-topbar__actions [data-action="open-print"] { display: none; } .app-topbar__actions { gap: 2px; } }
+
+/* ---------- iconen (js/icons.js, Lucide; docs/componenten.md) ----------
+   20px in een knop, 14–16px naast tekst, altijd in de tekstkleur. De knop
+   eromheen draagt de naam; het icoon is verborgen voor schermlezers. */
+.icon { display: inline-block; flex: none; vertical-align: -0.2em; }
+button .icon, summary .icon, a .icon { pointer-events: none; }
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; padding: 4px; }
+.icon-btn:hover { color: var(--ink); background: var(--panel-soft); }
+/* Rood alleen bij verwijderen. */
+.icon-btn[data-action^="delete"]:hover, .icon-btn[data-action^="remove"]:hover { color: var(--red); background: var(--red-bg); }
+@media (pointer: coarse) { .icon-btn { min-width: 44px; min-height: 44px; } }
+.modal__close { color: var(--ink-soft); }
+.filter-active__remove { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; padding: 2px; }
+.filter-menu__btn { display: inline-flex; align-items: center; gap: 4px; }
+.filter-menu__chevron { color: var(--ink-soft); transition: transform .15s; }
+.filter-menu--open .filter-menu__chevron { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .filter-menu__chevron { transition: none; } }
+.history__caret { display: inline-flex; width: auto; vertical-align: -0.2em; }
+.cv-expand { display: inline-flex; align-items: center; justify-content: center; padding: 0; color: inherit; }
+.team-chip__sym { display: inline-flex; }
+.pw-late .icon, .slide__late .icon { width: 1em; height: 1em; vertical-align: -0.15em; }
+.btn > .icon:first-child:not(:only-child) { margin-right: 6px; }
+.btn--small > .icon:first-child:not(:only-child) { margin-right: 4px; }
+.canvas-controls [data-zoom="fit"] { display: inline-flex; align-items: center; }
+
+/* ---------- telefoon: kop, menu, filterblad en schermvullende vensters ----------
+   Telefoonvoorstel van 4 december 2026 (ontwerp UI-designer, keuzes
+   UX-designer): één kopregel met teamstatus, + en het menu ≡; alle
+   tabbladen in een schuivende balk; filters en weergave in een blad van
+   onderen; zoeken achter een icoon; vensters schermvullend. Op een groter
+   scherm verandert er niets: de telefoononderdelen staan daar niet in beeld. */
+:root {
+  --obeya-topbar: #14263a;
+  --obeya-overlay: rgba(15, 25, 30, .45);
+  --obeya-selected-bg: #e8eef7;
+  --obeya-touch: 2.75rem; /* 44px: het kleinste aanraakvlak */
+  --obeya-bar: 3.5rem; /* 56px: de hoogte van een kopbalk */
+}
+
+/* Blad van onderen (docs/componenten.md): het menu en Filter en weergave. */
+.sheet-backdrop { position: fixed; inset: 0; z-index: 99; background: var(--obeya-overlay); }
+.bottom-sheet, .filter-bar--sheet-open .filter-sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 100;
+  display: flex; flex-direction: column; max-height: 86dvh;
+  padding-left: var(--safe-left); padding-right: var(--safe-right);
+  background: var(--obeya-n-0); color: var(--obeya-ink);
+  border-radius: var(--obeya-radius-lg) var(--obeya-radius-lg) 0 0; box-shadow: var(--obeya-shadow-3);
+}
+.bottom-sheet__head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--obeya-bar); padding: 0 4px 0 16px; border-bottom: 1px solid var(--obeya-n-200); }
+.bottom-sheet__title { margin: 0; font-size: var(--obeya-font-size-lg); font-weight: 600; line-height: 1.25; }
+.bottom-sheet__title:focus:not(:focus-visible) { outline: none; }
+.bottom-sheet__close { width: var(--obeya-touch); height: var(--obeya-touch); color: var(--obeya-ink); }
+.bottom-sheet__body, .filter-bar--sheet-open .filter-sheet__body { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 8px 16px 16px; }
+.bottom-sheet__foot { flex: none; display: flex; gap: 8px; padding: 12px 16px calc(16px + var(--safe-bottom)); border-top: 1px solid var(--obeya-n-200); }
+.bottom-sheet__foot .btn { min-height: 3rem; }
+.bottom-sheet__foot .btn--primary { flex: 1 1 auto; }
+.bottom-sheet__label { margin: 12px 0 8px; font-size: var(--obeya-font-size-sm); font-weight: 600; }
+.menu-list { list-style: none; margin: 0; padding: 0; }
+.menu-list--sep { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--obeya-n-200); }
+.menu-row { display: flex; align-items: center; gap: 16px; width: calc(100% + 16px); min-height: 3rem; margin: 0 -8px; padding: 0 8px; border: 0; border-radius: var(--obeya-radius-md); background: none; font: inherit; font-size: var(--obeya-font-size-md); color: var(--obeya-ink); text-align: left; cursor: pointer; }
+.menu-row .icon { color: var(--obeya-ink-muted); }
+.menu-row:hover { background: var(--obeya-n-100); }
+.menu-row:focus-visible { outline: 3px solid var(--obeya-focus); outline-offset: -3px; }
+.menu-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0 0; font-size: var(--obeya-font-size-xs); color: var(--obeya-ink-muted); }
+.canvas-legend--sheet { display: flex; flex-direction: column; gap: 8px; margin: 0 0 16px; }
+.install-banner__short { display: none; }
+
+/* Wat alleen op de telefoon bestaat. */
+.topbar-btn--phone, .filter-sheet-btn, .phone-search-btn, .phone-search-close, .modal__back, .section-add, .filter-sheet__head, .filter-sheet__foot { display: none; }
+.filter-sheet, .filter-sheet__body { display: contents; }
+.filter-bar__row { flex: 1 1 100%; gap: 6px; }
+.filter-bar__menus { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 0 1 auto; }
+.topbar-btn--menu { position: relative; }
+.topbar-btn__dot { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: #ffe9b8; box-shadow: 0 0 0 2px var(--obeya-topbar); }
+
+/* Ook een telefoon die liggend wordt gehouden: daar is de hoogte de grens
+   (review UX-designer: anders begint de inhoud op 53% van het scherm). */
+@media (max-width: 640px), (max-height: 500px) and (pointer: coarse) {
+  /* Kop: één regel. Versie en peildatum staan in het menu. */
+  .app-topbar { min-height: calc(var(--obeya-bar) + var(--safe-top)); padding: var(--safe-top) max(4px, var(--safe-right)) 0 max(16px, var(--safe-left)); gap: 8px; }
+  .app-topbar__meta, .topbar-btn--wide { display: none; }
+  .app-topbar__brand { flex: 1 1 auto; min-width: 0; }
+  .app-topbar .app-header__title { font-size: var(--obeya-font-size-md); font-weight: 600; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .app-topbar__actions { gap: 0; }
+  .topbar-btn--phone { display: inline-flex; }
+  .app-topbar .topbar-btn--icon, .team-chip { width: var(--obeya-touch); height: var(--obeya-touch); min-width: 0; padding: 0; align-items: center; justify-content: center; border: 0; background: none; }
+
+  /* Alle tabbladen schuiven; de vervaging rechts zegt dat er meer is. */
+  .app-bar .toolbar { display: none; }
+  .tabs { margin: 0 calc(-1 * var(--app-pad-r)) 0 calc(-1 * var(--app-pad-l)); padding: 0 32px 0 max(4px, var(--safe-left)); scroll-padding-inline: 16px; box-shadow: inset 0 -1px 0 var(--obeya-n-200); -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent); }
+  .tab { flex: none; }
+
+  /* Filter en zoeken: één regel. */
+  .filter-bar { margin: 12px 0 16px; }
+  .filter-bar__row { flex-wrap: nowrap; gap: 8px; }
+  .filter-sheet-btn { display: inline-flex; align-items: center; gap: 8px; height: var(--obeya-touch); padding: 0 16px 0 12px; }
+  .filter-sheet-btn--on { background: var(--obeya-selected-bg); border-color: var(--obeya-brand); }
+  .phone-search-btn { display: inline-flex; align-items: center; justify-content: center; width: var(--obeya-touch); height: var(--obeya-touch); padding: 0; }
+  #filter-search { display: none; }
+  .filter-bar--search-open #filter-search { display: block; order: -1; flex: 1 1 auto; min-width: 0; height: var(--obeya-touch); padding: 0 12px; font-size: 1rem; /* kleiner laat iOS inzoomen */ border: 1px solid var(--obeya-field-border); border-radius: var(--obeya-radius-md); }
+  .filter-bar--search-open .phone-search-close { display: inline-flex; order: -1; width: var(--obeya-touch); height: var(--obeya-touch); }
+  /* Eén kruisje: dat naast het veld wist en sluit. */
+  #filter-search::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+  .filter-sheet { display: none; }
+  .filter-bar--sheet-open .filter-sheet__head { display: flex; }
+  .filter-bar--sheet-open .filter-sheet__foot { display: flex; }
+  .filter-bar--sheet-open .filter-sheet__body { display: block; }
+  .filter-sheet .filter-bar__menus { display: block; }
+  .filter-sheet .filter-menu { display: block; border-top: 1px solid var(--obeya-n-200); }
+  .filter-sheet .filter-menu__btn { display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--obeya-bar); padding: 0; border: 0; border-radius: 0; background: none; font-size: var(--obeya-font-size-md); font-weight: 600; text-align: left; }
+  .filter-sheet .filter-menu__btn strong { margin-left: auto; font-size: var(--obeya-font-size-sm); font-weight: 400; color: var(--obeya-ink-muted); }
+  .filter-sheet .filter-menu__chevron { margin-left: auto; }
+  .filter-sheet .filter-menu__btn strong ~ .filter-menu__chevron { margin-left: 8px; }
+  .filter-sheet .filter-menu__panel { position: static; width: auto; min-width: 0; max-width: none; max-height: none; padding: 0 0 12px; border: 0; border-radius: 0; box-shadow: none; }
+  .filter-sheet .filter-menu__option { min-height: var(--obeya-touch); gap: 12px; font-size: var(--obeya-font-size-md); }
+  .filter-sheet .filter-menu__option input { width: 20px; height: 20px; accent-color: var(--obeya-brand); }
+  .filter-sheet .zoom-toggle { display: flex; margin-bottom: 16px; }
+  .filter-sheet .zoom-toggle__btn { flex: 1; min-height: 2.5rem; }
+
+  /* Vensters schermvullend; het detailscherm met een vaste kopbalk en terug links. */
+  .overlay { padding: 0; }
+  .modal { max-width: none; min-height: 100dvh; border-radius: 0; box-shadow: none; padding: calc(var(--safe-top) + 16px) max(16px, var(--safe-right)) calc(32px + var(--safe-bottom)) max(16px, var(--safe-left)); }
+  .modal__close { top: calc(var(--safe-top) + 8px); right: max(8px, var(--safe-right)); }
+  .modal.modal--detail { display: flex; flex-direction: column; padding-top: 0; background: var(--obeya-n-0); }
+  /* De kopbalk eerst, dan de ouder als link; de titel staat er al groot onder. */
+  .modal--detail .modal__kindrow { order: -1; }
+  .modal--detail .crumbs { margin: 16px 0 0; }
+  .modal--detail .crumbs__sep:has(+ .crumbs__current), .modal--detail .crumbs__current { display: none; }
+  .modal--detail[class*="modal--kind-"] { border-left: 0; }
+  .modal--detail .modal__close { display: none; }
+  .modal--detail .modal__kindrow { position: sticky; top: 0; z-index: 2; justify-content: flex-start; gap: 8px; min-height: calc(var(--obeya-bar) + var(--safe-top)); margin: 0 calc(-1 * max(16px, var(--safe-right))) 0 calc(-1 * max(16px, var(--safe-left))); padding: calc(var(--safe-top) + 4px) max(4px, var(--safe-right)) 0 max(4px, var(--safe-left)); background: linear-gradient(var(--kind, var(--obeya-brand)), var(--kind, var(--obeya-brand))) 0 var(--safe-top) / 100% 4px no-repeat, var(--obeya-n-0); box-shadow: 0 1px 0 var(--obeya-n-200); }
+  .modal--detail .modal__back { display: inline-flex; width: var(--obeya-touch); height: var(--obeya-touch); color: var(--obeya-ink); }
+  .modal--detail .modal__head-actions { margin-left: auto; }
+  .modal--detail .modal__title { margin: 8px 0 24px; font-size: var(--obeya-font-size-xl); line-height: 1.25; }
+  .modal--detail .modal-section { position: relative; margin: 32px 0 0; padding: 0; border: 0; border-radius: 0; background: none; }
+  .modal--detail .modal-section__head h3 { font-size: var(--obeya-font-size-md); }
+  /* Meerdere knoppen in een sectiekop: één knop + met een menu. */
+  .section-add { display: block; position: absolute; top: 0; right: 0; }
+  .modal-section:has(> .section-add) .modal-section__buttons { display: none; }
+  .modal-section:has(> .section-add) .modal-section__head { padding-right: 52px; }
+  .section-add__btn { display: inline-flex; align-items: center; justify-content: center; width: var(--obeya-touch); height: var(--obeya-touch); padding: 0; list-style: none; }
+  .section-add__btn::-webkit-details-marker { display: none; }
+
+  /* Samenhang: de lens en Passend; selecteren, hints en legenda niet. */
+  .canvas-controls > .zoom-toggle:first-child { flex: 1 1 100%; }
+  .canvas-controls > .zoom-toggle:first-child .zoom-toggle__btn { flex: 1; }
+  .canvas-controls [data-action="canvas-select-mode"], .canvas-controls__hint, .canvas-controls .canvas-legend, .canvas-controls__pct { display: none; }
+  .canvas-controls [data-zoom="fit"] { justify-content: center; width: var(--obeya-touch); height: var(--obeya-touch); padding: 0; }
+  .canvas-controls [data-zoom="fit"] .icon { margin: 0; }
+  .canvas-controls [data-zoom="fit"] .btn__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* De installeermelding: een smalle balk onderaan, weg als er iets openstaat. */
+  .install-banner { left: 0; right: 0; bottom: 0; transform: none; width: auto; flex-wrap: nowrap; gap: 12px; padding: 10px max(8px, var(--safe-right)) calc(10px + var(--safe-bottom)) max(16px, var(--safe-left)); border-width: 1px 0 0; border-radius: 0; box-shadow: 0 -4px 16px rgba(16, 24, 40, .08); }
+  .install-banner__icon { width: 2rem; height: 2rem; }
+  .install-banner__text { line-height: 1.3; }
+  .install-banner__long { display: none; }
+  .install-banner__short { display: inline; }
+  .install-banner__buttons { width: auto; gap: 4px; }
+  body:has(.overlay) .install-banner, body:has(.sheet-backdrop) .install-banner { display: none; }
+
+  /* Kamermodus hoort niet op een telefoon; staat hij aan, dan zet je hem uit in het menu. */
+  body.presentation-mode .topbar-btn--menu { display: inline-flex; }
+  body.presentation-mode .filter-sheet-btn, body.presentation-mode .phone-search-btn, body.presentation-mode #phone-add { display: none; }
+}
+/* Liggend op een telefoon is de hoogte schaars: minder lucht rond de filterregel. */
+@media (max-height: 500px) and (pointer: coarse) { .filter-bar { margin: 4px 0 8px; } }
+
+/* ---------- review UI-designer (5 december 2026) ----------
+   Vinkjes en keuzerondjes in de merkkleur, ook op een groot scherm. */
+:root { accent-color: var(--obeya-brand); }
+/* Ontkoppelen is geen verwijderen: niet rood. */
+.icon-btn[data-action="delete-relation"]:hover { color: var(--ink); background: var(--panel-soft); }
+/* Het menu zonder voet: de laatste regel boven de thuisbalk. */
+.bottom-sheet__body:last-child { padding-bottom: calc(16px + var(--safe-bottom)); }
+@media (max-width: 640px), (max-height: 500px) and (pointer: coarse) {
+  /* De zoekregel: de knop Filter breekt niet af, het veld krimpt. */
+  .filter-sheet-btn { flex: none; white-space: nowrap; }
+  .filter-bar--search-open #filter-search { width: 0; }
+  /* Velden van 16px: kleiner laat iOS bij elke tik inzoomen. */
+  :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]), select, textarea) { font-size: var(--obeya-font-size-md); }
+  .modal :is(input[type=text], input[type=date], input[type=number], select) { min-height: var(--obeya-touch); }
+  .field :is(input[type=text], input[type=date], input[type=number], textarea, select), .modal select { border-color: var(--obeya-field-border); }
+  .modal :is(input[type=checkbox], input[type=radio]) { width: 20px; height: 20px; }
+  .new-item__kind { display: flex; flex-direction: column; margin: 0 0 24px; }
+  .new-item__kind label { display: flex; align-items: center; gap: 12px; min-height: var(--obeya-touch); margin: 0; font-size: var(--obeya-font-size-md); }
+  .new-item__kind input { margin: 0; }
+  /* Het filterblad: geen dubbele punt, ruime knoppen, opties gelijk met de koppen. */
+  .filter-sheet .filter-menu__sep { display: none; }
+  .filter-sheet .filter-menu__panel { overflow: visible; }
+  .filter-sheet .filter-menu__quick { gap: 24px; margin: 0; padding: 0; border: 0; }
+  .filter-sheet .filter-menu__quick .link-btn { min-height: var(--obeya-touch); padding: 0; }
+  .filter-sheet .filter-menu__option { margin: 0 -8px; padding: 0 8px; }
+  /* De menu's ⋯ en + met regels zo groot als in de bladen. */
+  .more-menu__item { min-height: 48px; font-size: var(--obeya-font-size-md); }
+  /* De kopbalk van het detailscherm met lucht rond de knoppen, net als de hoofdbalk. */
+  .modal--detail .modal__kindrow { min-height: calc(var(--obeya-bar) + 4px + var(--safe-top)); }
+  /* Kamermodus op een telefoon: geen grote titel of visieknop in de kop. */
+  body.presentation-mode .app-topbar .app-header__title { font-size: var(--obeya-font-size-md); }
+  body.presentation-mode .topbar-btn--vision, body.presentation-mode .app-topbar__meta { display: none; }
+  body.presentation-mode .menu-row[data-action="toggle-presentation"] { background: none; color: var(--obeya-ink); border-color: transparent; }
+}
+/* Op de smalste telefoons past de melding zonder het icoon op twee regels. */
+@media (max-width: 380px) { .install-banner__icon { display: none; } }

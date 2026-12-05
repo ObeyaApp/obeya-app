@@ -11,7 +11,9 @@ Het bord van het team staat in een privé data-repo op GitHub. Verbinden doe je 
 
 # Ophalen en delen
 
-De chip rechts in de hoofdbalk laat zien hoe je bord ervoor staat: alleen in deze browser, nog niet opgehaald, gedeeld, niet gedeeld, bezig of mislukt. Klik erop voor details.
+::: gewijzigd 2026-12-05
+De chip rechts in de hoofdbalk laat zien hoe je bord ervoor staat, met een wolk: alleen in deze browser (doorgestreept), nog niet opgehaald, gedeeld, niet gedeeld (pijl omhoog), bezig of mislukt. Op de telefoon staat alleen de wolk. Klik erop voor details.
+:::
 
 - **Ophalen van team** haalt de laatste versie van het team op.
 - **Delen met team** zet jouw wijzigingen in het data-repo.
@@ -41,7 +43,7 @@ Na een update staat **Nieuw** naast het versienummer linksboven. Klik erop om te
 ::: nieuw 2026-12-01
 # Feedback geven
 
-Zie je iets dat beter kan, werkt iets niet, of heb je een idee voor de app? Klik op **Feedback** rechtsboven.
+Zie je iets dat beter kan, werkt iets niet, of heb je een idee voor de app? Klik op **Feedback** rechtsboven (op de telefoon in het menu **≡**).
 
 - Kies de soort (idee, iets werkt niet, opmerking) en schrijf in een paar zinnen wat je kwijt wilt.
 - Terwijl je typt, zie je eronder feedback die erop lijkt; klik een melding open om de tekst te lezen. Onder **Alle feedback** staat alles wat er al is ingediend, nieuwste eerst. Staat jouw punt er al, dan hoef je het niet nog een keer in te dienen.
