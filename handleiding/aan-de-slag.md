@@ -67,6 +67,7 @@ Op de telefoon staat bovenin één regel: de naam van het bord, de wolk van het 
 
 - Begin met **Ophalen van team** en eindig met **Delen met team**; zie [Samenwerken](pagina:samenwerken#ophalen-en-delen).
 - Je sleutel verloopt na 90 dagen: maak een nieuwe en vul die in bij **Team en opslag** → **Verbinding wijzigen**.
+- Staat er een nieuwere versie van de app online terwijl je hem gebruikt, dan zegt een balk bovenaan **Er is een nieuwe versie van de app**; tik op **Verversen** om hem te laden. Dat geldt ook voor de app op je beginscherm, die anders de oude versie open houdt.
 - Na een update staat **Nieuw** naast het versienummer (op de telefoon een stip op het menu **≡**); klik erop om te zien wat er veranderd is.
 - Iets dat beter kan? Klik rechtsboven op [Feedback](pagina:samenwerken#feedback-geven) (op de telefoon in het menu **≡**).
 :::

@@ -3317,3 +3317,19 @@ button .icon, summary .icon, a .icon { pointer-events: none; }
 }
 /* Op de smalste telefoons past de melding zonder het icoon op twee regels. */
 @media (max-width: 380px) { .install-banner__icon { display: none; } }
+
+/* ---------- een nieuwe versie van de app (js/update-check.js) ---------- */
+.callout--update { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; border-left-color: var(--obeya-brand); }
+.callout--update { margin-top: var(--obeya-space-2); }
+@media (max-width: 640px), (max-height: 500px) and (pointer: coarse) {
+  .callout--update { flex-wrap: nowrap; }
+  .callout--update .btn { flex: none; }
+}
+
+/* De tabbalk schuift alleen opzij. Het tabblad stak 1px onder de balk uit
+   (voor de streep onder het actieve tabblad), en een balk die opzij schuift,
+   schuift dan ook die 1px op en neer. */
+@media (max-width: 860px) {
+  .tabs { overflow-y: hidden; }
+  .tab { margin-bottom: 0; }
+}

@@ -1604,6 +1604,9 @@
       case 'reload-page':
         window.location.reload();
         break;
+      case 'reload-app':
+        window.location.replace(ObeyaUpdate.adresVoorVerversen(window.location));
+        break;
       case 'remove-demo-items':
         if (confirmDialog('De items uit de voorbeelddata uit dit bord verwijderen?\n\nWat je zelf hebt toegevoegd, blijft staan. Ongedaan maken kan.')) {
           ObeyaState.removeDemoItems();
@@ -2710,6 +2713,12 @@
   ObeyaState.subscribe(render);
   // De melding om de app te installeren tekent mee als de browser zegt dat het kan.
   ObeyaInstall.init(() => render());
+  // Een nieuwere versie van de app online: een melding met Verversen.
+  ObeyaUpdate.init(OBEYA_APP_VERSION, () => render());
+  // Na Verversen het kenmerk uit het adres halen (zie js/update-check.js).
+  if (/[?&]ververs=/.test(location.search)) {
+    try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) { /* laat staan */ }
+  }
   ObeyaState.init()
     .then(() => {
       applyUrl();

@@ -4,6 +4,14 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.79.0 — 2026-12-05
+
+### Nieuw
+- **Melding bij een nieuwe versie** — staat er een nieuwere versie van de app online terwijl je hem gebruikt, dan zegt een balk bovenaan dat er een nieuwe versie is, met **Verversen**. Ook in de app op je beginscherm.
+
+### Opgelost
+- **Tabbladen op de telefoon** — de balk schuift alleen nog opzij, niet ook een stukje op en neer.
+
 ## 0.78.0 — 2026-12-05
 
 ### Nieuw

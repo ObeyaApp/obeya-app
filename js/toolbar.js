@@ -422,9 +422,20 @@ const ObeyaToolbar = (function () {
       </span>`;
   }
 
+  // Er staat een nieuwere versie van de app online (js/update-check.js).
+  function renderUpdateNotice() {
+    const v = typeof ObeyaUpdate !== 'undefined' ? ObeyaUpdate.available() : null;
+    if (!v) return '';
+    return `
+      <div class="callout callout--update" role="status">
+        <span>Er is een nieuwe versie van de app (${H.escapeHtml(v)}).</span>
+        <button type="button" class="btn btn--small" data-action="reload-app">Verversen</button>
+      </div>`;
+  }
+
   // Meldingen die om een handeling vragen, boven de bediening.
   function renderNotices(state) {
-    return `${renderVersionNotice(state)}${renderStaleTabNotice(state)}${renderDemoMixNotice(state)}`;
+    return `${renderUpdateNotice()}${renderVersionNotice(state)}${renderStaleTabNotice(state)}${renderDemoMixNotice(state)}`;
   }
 
   // Naast de tabbladen: wat je in een sessie met één klik nodig hebt
