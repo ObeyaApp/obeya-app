@@ -1541,7 +1541,8 @@ const ObeyaModal = (function () {
     const vast = !!(owner && repo) && !bewerken;
     const adresHint = anders
       ? `<p class="field-hint git-link-hint">Ingevuld vanuit een link naar het bord <strong>${H.escapeHtml(prefill.owner)} / ${H.escapeHtml(prefill.repo)}</strong>.${verbonden ? ` Je bent nu verbonden met ${H.escapeHtml(s.owner)} / ${H.escapeHtml(s.repo)}: deel eerst je wijzigingen, en verbind dan met Opslaan &amp; testen.` : ' Plak je sleutel en kies Opslaan &amp; testen.'}</p>`
-      : s.isTeamRepo && !verbonden ? '<p class="field-hint">Het bord van het team staat al ingevuld; alleen je eigen sleutel hoeft er nog bij.</p>' : '';
+      : owner && repo ? (verbonden ? '' : '<p class="field-hint">Het adres van het bord staat al ingevuld; alleen je eigen sleutel hoeft er nog bij.</p>')
+        : '<p class="field-hint">Kreeg je een link naar het bord van je team? Open die, dan staat het adres hier al.</p>';
     const onthouden = ObeyaGitBackend.isTokenRemembered();
     const standaard = s.branch === 'main' && s.path === 'data/obeya.json';
     return `

@@ -3,9 +3,11 @@
 // Hier hoort nooit een token in: dit bestand staat gewoon in git.
 
 const ObeyaTeamConfig = Object.freeze({
-  // Het GitHub-repo waarin het team de Obeya-data deelt. Staat vooraf
-  // ingevuld in "Verbinden met team", zodat een teamlid alleen het eigen
-  // token hoeft toe te voegen. Leeg laten als er (nog) geen vast repo is.
+  // Het GitHub-repo waarin het team de Obeya-data deelt. Het staat bij
+  // niemand vooraf ingevuld (de app is openbaar en dit bord is van één team);
+  // teamleden openen de link uit Team en opslag. De app herkent dit bord wel:
+  // daarvoor geldt het GitHub-team hieronder. Leeg laten als er geen vast
+  // repo is.
   // Volgens de vaste naamgeving obeya-data-<team> (idee 113, 7 december 2026).
   dataRepo: 'https://github.com/ObeyaApp/obeya-data-online-dienstverlening',
   // Waar het data-repo eerder stond. Wie dat adres nog heeft opgeslagen,

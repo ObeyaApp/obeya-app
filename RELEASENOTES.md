@@ -4,6 +4,12 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.81.1 — 2026-12-07
+
+### Opgelost
+- **Geen bord vooraf ingevuld** — bij *Verbinden met team* staat niet meer het bord van één bepaald team ingevuld. Teamleden openen de link naar hun bord; zonder link vul je het adres zelf in.
+- **Wie mag bevestigen** — na het opslaan van de verbinding gebruikte de app soms het verkeerde GitHub-team om te bepalen wie mag bevestigen.
+
 ## 0.81.0 — 2026-12-07
 
 ### Nieuw

@@ -83,6 +83,13 @@ const ObeyaGitBackend = (function () {
     wis(localStorage, CONFIG_KEY);
   }
 
+  // GitHub kijkt niet naar hoofdletters in eigenaar en repo.
+  function zelfdeRepo(a, b) {
+    return !!(a && b && a.owner && a.repo && b.owner && b.repo
+      && String(a.owner).toLowerCase() === String(b.owner).toLowerCase()
+      && String(a.repo).toLowerCase() === String(b.repo).toLowerCase());
+  }
+
   // Het vaste teamrepo uit js/team-config.js, als eigenaar/repo; leeg als
   // daar niets (bruikbaars) staat.
   function teamRepo() {
@@ -91,8 +98,10 @@ const ObeyaGitBackend = (function () {
   }
 
   // Alleen de niet-geheime instellingen. Deze zijn er ook als er (nog) geen
-  // token is, zodat het formulier altijd ingevuld kan openen. Heeft iemand
-  // zelf nog niets opgeslagen, dan staat het teamrepo er al.
+  // token is, zodat het formulier altijd ingevuld kan openen. Niemand krijgt
+  // een bord vooraf ingevuld: deze app is openbaar, en het teamrepo is van één
+  // team. Teamleden openen de link uit Team en opslag (#/verbinden/...).
+  // isTeamRepo zegt of het gekozen bord het teamrepo uit team-config.js is.
   function getSettings() {
     migreerOudeConfig();
     let opgeslagen = {};
@@ -101,17 +110,17 @@ const ObeyaGitBackend = (function () {
     } catch (err) {
       console.warn('Kon git-instellingen niet lezen:', err);
     }
-    // Een opgeslagen vroeger adres van het teamrepo telt niet als eigen keuze:
-    // dan geldt het huidige teamrepo (het repo is verhuisd).
+    // Een opgeslagen vroeger adres van het teamrepo wordt het huidige (het
+    // repo is verhuisd of hernoemd).
     const vroeger = (typeof ObeyaTeamConfig !== 'undefined' && ObeyaTeamConfig && ObeyaTeamConfig.formerDataRepos) || [];
-    const isVroeger = vroeger.map(parseOwnerRepoFromUrl).some((r) => r && opgeslagen.owner && opgeslagen.repo
-      && r.owner.toLowerCase() === String(opgeslagen.owner).toLowerCase() && r.repo.toLowerCase() === String(opgeslagen.repo).toLowerCase());
-    const eigen = opgeslagen.owner && opgeslagen.repo && !isVroeger;
-    const team = eigen ? null : teamRepo();
+    const team = teamRepo();
+    const isVroeger = !!team.owner && vroeger.some((url) => zelfdeRepo(parseOwnerRepoFromUrl(url), opgeslagen));
+    const owner = isVroeger ? team.owner : (opgeslagen.owner || '');
+    const repo = isVroeger ? team.repo : (opgeslagen.repo || '');
     return {
-      owner: eigen ? opgeslagen.owner : team.owner,
-      repo: eigen ? opgeslagen.repo : team.repo,
-      isTeamRepo: !eigen && !!team.owner,
+      owner,
+      repo,
+      isTeamRepo: zelfdeRepo(team, { owner, repo }),
       branch: opgeslagen.branch || 'main',
       path: opgeslagen.path || 'data/obeya.json',
     };
@@ -312,7 +321,7 @@ const ObeyaGitBackend = (function () {
     const m = /^([^/]+)\/([^@]+)@/.exec(String(key || ''));
     if (!m) return false;
     const vroeger = (typeof ObeyaTeamConfig !== 'undefined' && ObeyaTeamConfig && ObeyaTeamConfig.formerDataRepos) || [];
-    return vroeger.map(parseOwnerRepoFromUrl).some((r) => r && r.owner.toLowerCase() === m[1].toLowerCase() && r.repo.toLowerCase() === m[2].toLowerCase());
+    return vroeger.some((url) => zelfdeRepo(parseOwnerRepoFromUrl(url), { owner: m[1], repo: m[2] }));
   }
 
   // Bij een eigen bord is het team een keuze: bestaat het niet (of mag de
