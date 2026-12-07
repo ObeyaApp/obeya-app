@@ -425,6 +425,9 @@ const ObeyaData = (function () {
           .map((r) => ({ id: r.id, name: r.name.trim(), canConfirm: r.canConfirm === true }))
         : DEFAULT_ROLES.map((r) => ({ ...r }));
     }
+    // Het GitHub-team van het bord (idee 113): alleen een geldige teamnaam
+    // zoals GitHub die in het adres gebruikt; anders weg (dan de rollen).
+    if (dataset.config && 'githubTeam' in dataset.config && !isTeamSlug(dataset.config.githubTeam)) delete dataset.config.githubTeam;
     // Groepen van rollen (idee 88): alleen geldige groepen en rol-id's.
     if (dataset.config && 'roleGroups' in dataset.config) {
       dataset.config.roleGroups = Array.isArray(dataset.config.roleGroups)
@@ -987,7 +990,7 @@ const ObeyaData = (function () {
   // de eigenarenlijst; bij samenvoegen per persoon (js/merge.js).
   const DEFAULT_ROLES = [
     { id: 'role-tc', name: 'Teamcoördinator', canConfirm: true },
-    { id: 'role-po', name: 'Product Owner ODV', canConfirm: true },
+    { id: 'role-po', name: 'Product Owner', canConfirm: true },
     { id: 'role-senior-webmaster', name: 'Senior Webmaster', canConfirm: false },
     { id: 'role-webmaster', name: 'Webmaster', canConfirm: false },
     { id: 'role-senior-contentmanager', name: 'Senior Contentmanager', canConfirm: false },
@@ -1207,6 +1210,25 @@ const ObeyaData = (function () {
   function mayConfirm(dataset, name, gate) {
     if (!gate) return canConfirm(dataset, name);
     return !!(gate.login && Array.isArray(gate.logins) && gate.logins.includes(String(gate.login).toLowerCase()));
+  }
+
+  // Het GitHub-team dat bij het bord hoort (idee 113), als de naam in het
+  // adres (slug), bijv. "team-tod". Daaronder zoekt de app het subteam met
+  // "bevestig" in de naam; de leden daarvan mogen bevestigen. Leeg: de rollen
+  // in de app. Staat in de data, zodat iedereen met het bord hetzelfde team
+  // krijgt; in de app wijzigen alleen beheerder en bevestigers het.
+  function isTeamSlug(v) {
+    return typeof v === 'string' && /^[a-z0-9][a-z0-9_.-]{0,99}$/i.test(v);
+  }
+  function getGithubTeam(dataset) {
+    const t = dataset && dataset.config && dataset.config.githubTeam;
+    return isTeamSlug(t) ? t : '';
+  }
+  function setGithubTeam(dataset, slug) {
+    if (!dataset.config) dataset.config = {};
+    if (isTeamSlug(slug)) dataset.config.githubTeam = slug;
+    else delete dataset.config.githubTeam;
+    return getGithubTeam(dataset);
   }
 
   // De namen uit de eigenarenlijst bij de logins van het GitHub-team.
@@ -2965,6 +2987,8 @@ const ObeyaData = (function () {
     confirmingRoles,
     mayConfirm,
     boardSettingsAccess,
+    getGithubTeam,
+    setGithubTeam,
     confirmersFromLogins,
     ownersByRole,
     DISPLAY_DEFAULTS,

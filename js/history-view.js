@@ -37,7 +37,9 @@ const ObeyaHistoryView = (function () {
   function gateText(dataset, gate) {
     const team = `het team ${H.escapeHtml(gate.team)} op GitHub`;
     if (gate.error === 'no-permission') return `De app kan ${team} niet lezen: je token mist het recht <strong>Members: Read-only</strong> bij de organisatie. Pas je token aan op GitHub; tot dan kun je niet bevestigen.`;
-    if (gate.error === 'no-team') return `De app vindt ${team} niet. Een eigenaar van de organisatie maakt het aan (zichtbaar, niet geheim).`;
+    if (gate.error === 'no-team') return `De app vindt ${team} niet. Kies bij Instellingen → Rollen een ander team, of vraag een eigenaar van de organisatie (het team moet zichtbaar zijn, niet geheim). Tot dan kan niemand bevestigen.`;
+    if (gate.error === 'no-confirm-team') return `Onder ${H.escapeHtml(gate.parentName || gate.team)} staat op GitHub geen subteam met <strong>bevestig</strong> in de naam. Tot dat er is, kan niemand bevestigen. Maak het subteam aan, of kies bij Instellingen → Rollen een ander team of Geen.`;
+    if (gate.error === 'ambiguous') return `Onder ${H.escapeHtml(gate.parentName || gate.team)} staan meerdere subteams met <strong>bevestig</strong> in de naam. Noem er één precies "bevestigers"; tot dan kan niemand bevestigen.`;
     if (gate.error === 'too-many') return `${team} heeft meer leden dan de app kan nagaan; niemand kan bevestigen.`;
     if (!gate.logins) return gate.checking ? `Nagaan bij GitHub wie er in ${team} zit…` : `Nog niet bekend wie er in ${team} zit; haal het bord op of test de verbinding.`;
     const namen = ObeyaData.confirmersFromLogins(dataset, gate.logins);

@@ -71,6 +71,16 @@ const ObeyaFeedbackView = (function () {
         ${ctx.sent.labelsMissing ? '<p class="callout">Het issue is gemaakt, maar zonder labels: je token mag geen labels zetten. Vraag de beheerder om het label "feedback" toe te voegen.</p>' : ''}
         <div class="modal-actions"><span></span><div class="modal-actions__right"><button class="btn btn--primary" type="button" data-action="close-modal">Sluiten</button></div></div>`;
     }
+    // Zonder bord is er geen plek voor feedback: die gaat naar het data-repo
+    // van het bord, en de app kent er geen vast adres meer (idee 113).
+    if (!ctx.configured && !ctx.repoUrl) {
+      return `
+      <button class="icon-btn modal__close" data-action="close-modal" aria-label="Sluiten">${H.icon('x')}</button>
+      <h2 class="modal__title" id="feedback-title">Feedback</h2>
+      <p class="modal__description">Feedback komt bij het bord van je team terecht, als issue in het data-repo op GitHub. Deze browser is nog niet met een bord verbonden.</p>
+      <p class="callout">Open de link naar het bord die je van de beheerder kreeg, of kies <button type="button" class="doc-link" data-action="open-settings" data-section="team">Verbinden met team</button>. Daarna kun je hier feedback geven.</p>
+      <div class="modal-actions"><span></span><div class="modal-actions__right"><button class="btn btn--primary" type="button" data-action="close-modal">Sluiten</button></div></div>`;
+    }
     const regels = F.contextRegels({ ...c, withItemName: !!ctx.withItemName });
     return `
       <button class="icon-btn modal__close" data-action="close-modal" aria-label="Sluiten">${H.icon('x')}</button>

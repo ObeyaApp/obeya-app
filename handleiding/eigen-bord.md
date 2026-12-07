@@ -27,18 +27,22 @@ Deze pagina is voor de **beheerder**: wie voor een team een eigen bord opzet, in
 
 # Stap 3: toegang en sleutels
 
-1. Maak een team voor de leden: *Teams* → **New team**, bijvoorbeeld *obeya-data-teamnaam*. Geef het team bij *Repositories* het recht **Write** op het data-repo.
+1. Maak bij *Teams* → **New team** een hoofdteam voor je team, bijvoorbeeld *Team A*. Maak daaronder (kies bij *Parent team* het hoofdteam) twee subteams, allebei zichtbaar (*Visible*):
+   - een voor alle leden, bijvoorbeeld *A leden*. Geef dit team bij *Repositories* het recht **Write** op het data-repo;
+   - een voor wie in het overleg wijzigingen mag bevestigen, met **bevestig** in de naam, bijvoorbeeld *A bevestigers*.
+
+   Teamnamen zijn uniek in een organisatie. Zet je later een tweede team op, geef de subteams dan een eigen naam, zoals *B leden* en *B bevestigers*.
 2. Sta bij *Settings → Personal access tokens* fine-grained tokens toe, en kies of je ze eerst zelf goedkeurt. Dat raden we aan.
-3. Maak je eigen sleutel zoals in [Aan de slag, stap 3](pagina:aan-de-slag#stap-3-een-eigen-sleutel-maken): je organisatie als *Resource owner* en alleen het data-repo uit stap 2. Het recht *Members* (Read-only) heb je alleen nodig als je bevestigers in GitHub regelt (zie stap 4).
+3. Maak je eigen sleutel zoals in [Aan de slag, stap 3](pagina:aan-de-slag#stap-3-een-eigen-sleutel-maken): je organisatie als *Resource owner* en alleen het data-repo uit stap 2. Geef ook het recht *Members* (Read-only): daarmee leest de app de teams (zie stap 4).
 
 # Stap 4: verbinden en inrichten
 
 1. Klik in de app op **Alleen in deze browser** (de doorgestreepte wolk) en dan op **Verbinden met team**.
 2. Staat bij **Bord** al een ander adres, kies dan **Ander bord**. Vul bij **Eigenaar** je organisatie in (niet je eigen naam) en bij **Repo** de naam van het data-repo. Plak je sleutel, klik **Opslaan & testen** en daarna **Ophalen van team**. Daarna staat het adres vast in beeld, zodat niemand het per ongeluk wijzigt.
 3. Vul bij [Instellingen](pagina:instellingen) → **Bord** de naam van het bord en de visie in, bij **Rollen** de rollen en bij **Eigenaren** de mensen van het team.
-4. Wie in het overleg wijzigingen mag bevestigen, regel je bij **Rollen** met **mag bevestigen**. Kies een kleine groep: wie mag bevestigen, mag ook de instellingen van het bord wijzigen, net als jij als beheerder (beheerrechten op het data-repo).
+4. Kies bij **Rollen** onder **Wie mag bevestigen** het hoofdteam uit stap 3. De app zoekt daaronder het subteam met *bevestig* in de naam; alleen wie daarin zit, mag bevestigen, en niemand kan zich in de app als bevestiger voordoen. Kies een kleine groep: wie mag bevestigen, mag ook de instellingen van het bord wijzigen, net als jij als beheerder (beheerrechten op het data-repo). Teamleden hebben in hun sleutel het recht *Members* (Read-only) nodig.
 
-   Liever dat GitHub het bepaalt? Maak dan een team met de naam van het data-repo en **-bevestigers** erachter, bijvoorbeeld *obeya-data-teamnaam-bevestigers*, en zet de bevestigers daarin. Dan gelden de rollen daarvoor niet meer, en kan niemand zich in de app als bevestiger voordoen. Teamleden hebben daarvoor in hun sleutel het recht *Members* (Read-only) nodig.
+   Zonder GitHub-team (of met een bord op een persoonlijk account) regel je het bij **Rollen** met de vinkjes **mag bevestigen**. Dat is een afspraak, geen controle.
 5. Zet de eerste thema's op het [Bord](pagina:bord) met **+ Thema** en klik **Delen met team**.
 
 Heb je al een bord als export uit de app, kies dan na stap 2 bij *Instellingen → Data* **Importeren**, en daarna **Delen met team**.
@@ -49,7 +53,7 @@ Per collega:
 
 1. Vraag de gebruikersnaam op GitHub.
 2. Nodig uit via je organisatie → *People* → **Invite member**, met de rol **Member**.
-3. Zet de persoon in het team uit stap 3.
+3. Zet de persoon in het subteam voor de leden uit stap 3, en wie mag bevestigen ook in het subteam met *bevestig* in de naam.
 4. Keur de sleutel goed zodra het verzoek binnenkomt: *Settings → Personal access tokens → Pending requests*.
 5. Vul bij **Eigenaren** de GitHub-login van de persoon in.
 6. Stuur de **link voor je team** uit *Instellingen → Team en opslag*, samen met [Aan de slag](pagina:aan-de-slag). Wie die link opent, krijgt het adres van het bord al ingevuld en plakt alleen de eigen sleutel.

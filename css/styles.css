@@ -3347,6 +3347,14 @@ button .icon, summary .icon, a .icon { pointer-events: none; }
 .git-team-link { margin: 0 0 var(--obeya-space-5); padding: var(--obeya-space-3) var(--obeya-space-4); border: 1px solid var(--obeya-n-200); border-radius: var(--obeya-radius-md); background: var(--obeya-n-0); }
 .git-team-link__title { margin: 0 0 var(--obeya-space-1); }
 .git-team-link input[readonly] { font-family: inherit; font-size: var(--obeya-font-size-sm); }
+/* Wie mag bevestigen (Instellingen → Rollen, idee 113): het GitHub-team van
+   het bord. De statusregel houdt ruimte vrij, zodat de rollen eronder niet
+   verspringen als het antwoord binnenkomt (advies UX-designer). */
+.confirm-team { margin: 0 0 var(--obeya-space-5); padding: var(--obeya-space-3) var(--obeya-space-4); border: 1px solid var(--obeya-n-200); border-radius: var(--obeya-radius-md); background: var(--obeya-n-0); }
+.confirm-team__title { margin: 0 0 var(--obeya-space-1); }
+.confirm-team .field { margin-bottom: 0; }
+.confirm-team select { min-height: 44px; max-width: 100%; }
+.confirm-team__state { min-height: 2.8em; }
 /* Het adres van het bord, vast in beeld (Team en opslag). */
 .git-address__label { margin: 0 0 4px; font-size: var(--obeya-font-size-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-soft); }
 .git-address__value { margin: 0 0 var(--obeya-space-2); }

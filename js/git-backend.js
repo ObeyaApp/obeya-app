@@ -83,25 +83,11 @@ const ObeyaGitBackend = (function () {
     wis(localStorage, CONFIG_KEY);
   }
 
-  // GitHub kijkt niet naar hoofdletters in eigenaar en repo.
-  function zelfdeRepo(a, b) {
-    return !!(a && b && a.owner && a.repo && b.owner && b.repo
-      && String(a.owner).toLowerCase() === String(b.owner).toLowerCase()
-      && String(a.repo).toLowerCase() === String(b.repo).toLowerCase());
-  }
-
-  // Het vaste teamrepo uit js/team-config.js, als eigenaar/repo; leeg als
-  // daar niets (bruikbaars) staat.
-  function teamRepo() {
-    const url = typeof ObeyaTeamConfig !== 'undefined' && ObeyaTeamConfig ? ObeyaTeamConfig.dataRepo : '';
-    return parseOwnerRepoFromUrl(url) || { owner: '', repo: '' };
-  }
-
   // Alleen de niet-geheime instellingen. Deze zijn er ook als er (nog) geen
   // token is, zodat het formulier altijd ingevuld kan openen. Niemand krijgt
-  // een bord vooraf ingevuld: deze app is openbaar, en het teamrepo is van één
-  // team. Teamleden openen de link uit Team en opslag (#/verbinden/...).
-  // isTeamRepo zegt of het gekozen bord het teamrepo uit team-config.js is.
+  // een bord vooraf ingevuld: de app is openbaar, en in de broncode staat geen
+  // enkel team of repo. Teamleden openen de link uit Team en opslag
+  // (#/verbinden/<organisatie>/<repo>); die zet het adres in deze browser.
   function getSettings() {
     migreerOudeConfig();
     let opgeslagen = {};
@@ -110,17 +96,9 @@ const ObeyaGitBackend = (function () {
     } catch (err) {
       console.warn('Kon git-instellingen niet lezen:', err);
     }
-    // Een opgeslagen vroeger adres van het teamrepo wordt het huidige (het
-    // repo is verhuisd of hernoemd).
-    const vroeger = (typeof ObeyaTeamConfig !== 'undefined' && ObeyaTeamConfig && ObeyaTeamConfig.formerDataRepos) || [];
-    const team = teamRepo();
-    const isVroeger = !!team.owner && vroeger.some((url) => zelfdeRepo(parseOwnerRepoFromUrl(url), opgeslagen));
-    const owner = isVroeger ? team.owner : (opgeslagen.owner || '');
-    const repo = isVroeger ? team.repo : (opgeslagen.repo || '');
     return {
-      owner,
-      repo,
-      isTeamRepo: zelfdeRepo(team, { owner, repo }),
+      owner: opgeslagen.owner || '',
+      repo: opgeslagen.repo || '',
       branch: opgeslagen.branch || 'main',
       path: opgeslagen.path || 'data/obeya.json',
     };
@@ -300,34 +278,49 @@ const ObeyaGitBackend = (function () {
 
   // --- publieke acties ------------------------------------------------
 
-  // Het GitHub-team dat bepaalt wie mag bevestigen, of '' als dat niet
-  // geldt. Met het teamrepo uit team-config.js het team daaruit (verplicht:
-  // geen team betekent dat niemand mag). Met een eigen bord (idee 113) het
-  // team "<repo>-bevestigers", als de beheerder dat maakte; zonder dat team
-  // gelden de rollen in de app (zie confirmTeamOptional).
-  function confirmTeam() {
-    if (!isConfigured()) return '';
-    const s = getSettings();
-    if (s.isTeamRepo) return typeof ObeyaTeamConfig !== 'undefined' && ObeyaTeamConfig ? String(ObeyaTeamConfig.confirmTeam || '').trim() : '';
-    const slug = String(s.repo || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    return slug ? `${slug}-bevestigers` : '';
+  // De teams in de organisatie die eigenaar is van het data-repo, om er in de
+  // instellingen een te kiezen (idee 113). Het token heeft daarvoor het
+  // organisatierecht "Members: Read-only" nodig. Een persoonlijk account heeft
+  // geen teams: GitHub antwoordt dan 404 (no-org).
+  async function listOrgTeams(config) {
+    const cfg = config || getConfig();
+    if (!cfg) return { ok: false, error: 'not-configured' };
+    const teams = [];
+    for (let page = 1; page <= 10; page++) {
+      const r = await request(cfg, 'GET', `/orgs/${encodeURIComponent(cfg.owner)}/teams?per_page=100&page=${page}`);
+      if (!r.ok) {
+        const error = r.status === 403 ? 'no-permission' : r.status === 404 ? 'no-org' : errorFor(r.status);
+        return { ok: false, error, status: r.status };
+      }
+      const lijst = Array.isArray(r.json) ? r.json : [];
+      lijst.forEach((t) => {
+        if (t && t.slug) teams.push({ slug: String(t.slug), name: String(t.name || t.slug), parent: t.parent && t.parent.slug ? String(t.parent.slug) : '' });
+      });
+      if (lijst.length < 100) break;
+    }
+    return { ok: true, teams };
   }
 
-  // Hoort een opgeslagen uitgangsversie (sleutel "eigenaar/repo@branch:pad")
-  // bij een vroeger adres van het teamrepo, terwijl nu het teamrepo gekozen
-  // is? Dan is het repo verhuisd of hernoemd en hoort ze nog steeds hierbij.
-  function isFormerTeamRepo(key) {
-    if (!isConfigured() || !getSettings().isTeamRepo) return false;
-    const m = /^([^/]+)\/([^@]+)@/.exec(String(key || ''));
-    if (!m) return false;
-    const vroeger = (typeof ObeyaTeamConfig !== 'undefined' && ObeyaTeamConfig && ObeyaTeamConfig.formerDataRepos) || [];
-    return vroeger.some((url) => zelfdeRepo(parseOwnerRepoFromUrl(url), { owner: m[1], repo: m[2] }));
-  }
-
-  // Bij een eigen bord is het team een keuze: bestaat het niet (of mag de
-  // sleutel het niet zien), dan gelden de rollen.
-  function confirmTeamOptional() {
-    return isConfigured() && !getSettings().isTeamRepo;
+  // Wie mag bevestigen bij het team dat bij het bord hoort (config.githubTeam):
+  // heeft dat team zelf "bevestig" in de naam, dan dat team; anders het
+  // subteam daaronder met "bevestig" in de naam (precies "bevestigers" gaat
+  // voor). Zo werkt zowel "Team A › bevestigers" als een los team.
+  const BEVESTIG = /bevestig/i;
+  async function findConfirmTeam(slug, config) {
+    const cfg = config || getConfig();
+    if (!cfg) return { ok: false, error: 'not-configured' };
+    const fout = (r) => ({ ok: false, error: r.status === 403 ? 'no-permission' : r.status === 404 ? 'no-team' : errorFor(r.status), status: r.status });
+    const team = await request(cfg, 'GET', `/orgs/${encodeURIComponent(cfg.owner)}/teams/${encodeURIComponent(slug)}`);
+    if (!team.ok) return fout(team);
+    const naam = String((team.json && team.json.name) || slug);
+    if (BEVESTIG.test(naam) || BEVESTIG.test(slug)) return { ok: true, slug: String((team.json && team.json.slug) || slug), name: naam, parentName: '' };
+    const sub = await request(cfg, 'GET', `/orgs/${encodeURIComponent(cfg.owner)}/teams/${encodeURIComponent(slug)}/teams?per_page=100`);
+    if (!sub.ok) return fout(sub);
+    const kandidaten = (Array.isArray(sub.json) ? sub.json : []).filter((t) => t && t.slug && (BEVESTIG.test(t.name || '') || BEVESTIG.test(t.slug)));
+    const precies = kandidaten.filter((t) => String(t.name || '').trim().toLowerCase() === 'bevestigers');
+    const gekozen = precies.length === 1 ? precies[0] : kandidaten.length === 1 ? kandidaten[0] : null;
+    if (!gekozen) return { ok: false, error: kandidaten.length ? 'ambiguous' : 'no-confirm-team', parentName: naam };
+    return { ok: true, slug: String(gekozen.slug), name: String(gekozen.name || gekozen.slug), parentName: naam };
   }
 
   // De leden van een team in de organisatie die eigenaar is van het data-repo,
@@ -382,7 +375,9 @@ const ObeyaGitBackend = (function () {
     const r = await request(cfg, 'GET', `/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`);
     if (!r.ok) return { ok: false, error: errorFor(r.status), status: r.status };
     const p = (r.json && r.json.permissions) || {};
-    return { ok: true, admin: !!p.admin };
+    // full_name: het adres zoals GitHub het nu kent (na hernoemen of verhuizen).
+    const fullName = r.json && typeof r.json.full_name === 'string' ? r.json.full_name : '';
+    return { ok: true, admin: !!p.admin, fullName };
   }
 
   // Haalt de huidige data/obeya.json op uit het data-repo. Geeft naast de
@@ -540,9 +535,8 @@ const ObeyaGitBackend = (function () {
     setConfig,
     clearConfig,
     isConfigured,
-    confirmTeam,
-    confirmTeamOptional,
-    isFormerTeamRepo,
+    listOrgTeams,
+    findConfirmTeam,
     listTeamMembers,
     repoPermissions,
     testConnection,

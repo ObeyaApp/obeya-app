@@ -4,6 +4,20 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.82.0 — 2026-12-07
+
+### Nieuw
+- **Wie mag bevestigen, per bord via GitHub** — bij *Instellingen → Rollen* kies je het GitHub-team van het bord. De app zoekt daaronder het subteam met "bevestig" in de naam; alleen wie daarin zit, mag bevestigen. Zonder gekozen team gelden de vinkjes bij de rollen.
+
+### Gewijzigd
+- **Geen vast bord in de app** — de app kent geen vast team of data-repo meer. Teamleden komen binnen via de link naar hun bord.
+- **Feedback zonder verbinding** — zonder gekozen bord vraagt het venster eerst te verbinden.
+- **Link voor je team na hernoemen** — is het data-repo op GitHub hernoemd, dan gebruikt de link de nieuwe naam.
+- **Standaardrollen** — de namen van de standaardrollen bevatten geen teamnaam meer.
+
+### Vervallen
+- **Bevestigers via `<repo>-bevestigers`** — vervangen door het GitHub-team van het bord.
+
 ## 0.81.1 — 2026-12-07
 
 ### Opgelost

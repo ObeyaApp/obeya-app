@@ -23,11 +23,13 @@ Het **pictogram** is standaard een neutraal Obeya-pictogram. Een eigen afbeeldin
 - **Eigenaren:** de lijst met mensen die eigenaar kunnen zijn, ingedeeld per rol. Met het potlood bewerk je per persoon de naam, de rollen en de GitHub-login. Wie meer rollen heeft, staat onder de eerste in de volgorde van de rollenlijst.
 
 ::: nieuw 2026-11-07
-- **Rollen:** de rollen in het team, zoals Teamcoördinator en Product Owner ODV. Per rol zet je aan of die **mag bevestigen**: in het overleg wijzigingen aan de opbouw van het bord bevestigen (nieuw, verwijderd, verplaatst, omgezet). Standaard mogen dat de product owner en de teamcoördinator. Dat is een afspraak, geen beveiliging.
+- **Rollen:** de rollen in het team, zoals Teamcoördinator en Product Owner. Per rol zet je aan of die **mag bevestigen**: in het overleg wijzigingen aan de opbouw van het bord bevestigen (nieuw, verwijderd, verplaatst, omgezet). Standaard mogen dat de product owner en de teamcoördinator. Dat is een afspraak, geen beveiliging.
 :::
 
-::: gewijzigd 2026-11-26
-Ben je verbonden met het team, dan bepaalt **GitHub** wie mag bevestigen: de leden van het team **bevestigers** in de organisatie van het data-repo. De vinkjes **mag bevestigen** staan dan uit; ze gelden alleen nog voor het demobord. Zo kan niemand zichzelf in de app het recht geven. Wie het databestand rechtstreeks op GitHub bewerkt, kan het nog omzeilen, maar dat staat op naam in de geschiedenis van het data-repo. Wie erin zit, regelt een eigenaar van de organisatie op GitHub. Bij *Team en opslag* zie je wie er in het team zit en of jij mag bevestigen.
+::: gewijzigd 2026-12-07
+Bovenaan **Rollen** staat **Wie mag bevestigen**. Ben je verbonden, dan kies je daar het **GitHub-team van dit bord**, bijvoorbeeld het hoofdteam van je team in de organisatie. De app zoekt daaronder het subteam met **bevestig** in de naam; alleen wie daarin zit, mag bevestigen. De vinkjes **mag bevestigen** staan dan uit. Zo kan niemand zichzelf in de app het recht geven. Wie het databestand rechtstreeks op GitHub bewerkt, kan het nog omzeilen, maar dat staat op naam in de geschiedenis van het data-repo. Wie in het subteam zit, regelt een eigenaar van de organisatie op GitHub.
+
+Een keuze slaat meteen op; ongedaan maken kan. Haal je het team weg, dan vraagt de app eerst of je het zeker weet: daarna gelden de vinkjes weer. Kan de app het subteam niet vinden of niet lezen, dan kan niemand bevestigen tot dat klopt; de regel onder de keuzelijst zegt waarom. Zonder gekozen team, zonder verbinding of bij een bord op een persoonlijk account gelden de vinkjes. Bij *Team en opslag* zie je wie er in het team zit en of jij mag bevestigen.
 :::
 
 ::: nieuw 2026-11-23

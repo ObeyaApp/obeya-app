@@ -235,7 +235,7 @@ const ObeyaModal = (function () {
       } else if (type === 'displaySettings') {
         inner = viewDisplaySettings(dataset);
       } else if (type === 'settings') {
-        inner = viewSettings(dataset, gitTestResult, context.section, context, (extra || {}).me || null, (extra || {}).gate || null, (extra || {}).access || null);
+        inner = viewSettings(dataset, gitTestResult, context.section, context, (extra || {}).me || null, (extra || {}).gate || null, (extra || {}).access || null, extra || {});
       } else if (type === 'printSheets') {
         inner = viewPrintSheets(dataset);
       } else if (type === 'vision') {
@@ -941,7 +941,7 @@ const ObeyaModal = (function () {
         : `Bij het doel <strong>${H.escapeHtml(objective.title)}</strong>.`}</p>
       <div class="field">
         <label for="f-bulk-names">${mr ? 'Acties' : 'Meetbare resultaten'}</label>
-        <textarea id="f-bulk-names" rows="8" aria-describedby="f-bulk-names-hint" placeholder="${mr ? 'Bijv.&#10;Taakomschrijving webredacteur&#10;Taakomschrijving productowner' : 'Bijv.&#10;Checklist beleid online dienstverlening&#10;Websites voldoen aan WCAG AA'}">${H.escapeHtml(context.text || '')}</textarea>
+        <textarea id="f-bulk-names" rows="8" aria-describedby="f-bulk-names-hint" placeholder="${mr ? 'Bijv.&#10;Taakomschrijving webredacteur&#10;Taakomschrijving productowner' : 'Bijv.&#10;Checklist toegankelijk publiceren&#10;Websites voldoen aan WCAG AA'}">${H.escapeHtml(context.text || '')}</textarea>
         <p class="field-hint" id="f-bulk-names-hint">${mr
           ? 'Eén actie per regel. Een lijst uit Word of een mail kun je zo plakken: streepjes en nummers vooraan vallen weg. De eigenaar kies je daarna per actie.'
           : 'Eén meetbaar resultaat per regel. Een lijst uit Word of een mail kun je zo plakken: streepjes en nummers vooraan vallen weg. "Klaar als" vul je daarna per resultaat in.'}</p>
@@ -1405,7 +1405,45 @@ const ObeyaModal = (function () {
   // Rollen (stap 2 van docs/wijzigingslog-plan.md): de lijst, en per rol of
   // die structuurwijzigingen mag bevestigen. Het mandaat per niveau komt met
   // idee 67.
-  function viewRolesConfig(dataset, gate) {
+  // Wie mag bevestigen (idee 113): het GitHub-team van het bord, of de rollen
+  // in de app. Een keuze slaat meteen op (ongedaan maken kan); de regel
+  // eronder zegt altijd welke regel nu geldt (advies UX-designer).
+  function confirmTeamBlock(dataset, gate, teamsState, verbonden) {
+    const huidig = ObeyaData.getGithubTeam(dataset);
+    const kop = '<p class="confirm-team__title"><strong>Wie mag bevestigen</strong></p>';
+    if (!verbonden) {
+      return `<div class="confirm-team">${kop}<p class="field-hint">Niet verbonden met GitHub: de vinkjes <strong>mag bevestigen</strong> hieronder bepalen het.${huidig ? ` Verbonden met het bord geldt het GitHub-team <strong>${H.escapeHtml(huidig)}</strong>.` : ''}</p></div>`;
+    }
+    const t = teamsState || {};
+    const teams = Array.isArray(t.teams) ? t.teams : [];
+    const naamVan = (slug) => { const x = teams.find((y) => y.slug === slug); return x ? x.name : slug; };
+    const label = (x) => (x.parent ? `${naamVan(x.parent)} › ${x.name}` : x.name);
+    const gesorteerd = teams.slice().sort((a, b) => label(a).localeCompare(label(b), 'nl'));
+    const bekend = !huidig || teams.some((x) => x.slug === huidig);
+    const opties = [
+      `<option value="">Geen: de vinkjes hieronder bepalen het</option>`,
+      ...(huidig && !bekend ? [`<option value="${H.escapeHtml(huidig)}" selected>${H.escapeHtml(huidig)}${t.teams ? ' (niet gevonden)' : ''}</option>`] : []),
+      ...gesorteerd.map((x) => `<option value="${H.escapeHtml(x.slug)}"${x.slug === huidig ? ' selected' : ''}>${H.escapeHtml(label(x))}</option>`),
+    ].join('');
+    const lijstRegel = t.loading ? 'Teams ophalen bij GitHub…'
+      : t.error === 'no-org' ? 'Dit bord staat bij een persoonlijk account; daar zijn geen teams.'
+        : t.error === 'no-permission' ? 'Je mag de teams van deze organisatie niet zien: je token mist het recht <strong>Members: Read-only</strong>.'
+          : t.error ? 'Teams ophalen bij GitHub lukte niet. <button type="button" class="link-btn" data-action="load-github-teams">Opnieuw proberen</button>' : '';
+    const geldt = huidig && gate ? ObeyaHistoryView.gateText(dataset, gate)
+      : 'Geen GitHub-team gekozen: de vinkjes <strong>mag bevestigen</strong> hieronder bepalen het. Dat is een afspraak, geen beveiliging.';
+    return `
+      <div class="confirm-team">
+        ${kop}
+        <div class="field">
+          <label for="f-github-team">GitHub-team van dit bord</label>
+          <select id="f-github-team" data-github-team-pick aria-describedby="confirm-team-hint confirm-team-state"${t.loading ? ' aria-busy="true"' : ''}>${opties}</select>
+          <p class="field-hint" id="confirm-team-hint">Kies het team van dit bord in de organisatie, bijv. het hoofdteam van je team. De app zoekt daaronder het subteam met <strong>bevestig</strong> in de naam; wie daarin zit, mag bevestigen.${lijstRegel ? ` ${lijstRegel}` : ''}</p>
+          <p class="field-hint confirm-team__state" id="confirm-team-state" role="status">${geldt}</p>
+        </div>
+      </div>`;
+  }
+
+  function viewRolesConfig(dataset, gate, teamsState, verbonden) {
     const rollen = ObeyaData.getRoles(dataset);
     // Met het GitHub-team beslist GitHub wie mag bevestigen: de vinkjes
     // gelden dan niet en staan uit, zodat niemand zichzelf het recht geeft.
@@ -1413,9 +1451,10 @@ const ObeyaModal = (function () {
     const owners = ObeyaData.getOwnerOptions(dataset);
     const aantal = (id) => owners.filter((o) => ObeyaData.getPerson(dataset, o).roles.includes(id)).length;
     return `
+      ${confirmTeamBlock(dataset, gate, teamsState, verbonden)}
       ${viaGitHub
     ? `<p class="modal__description">De rollen in het team. Wie welke rol heeft, leg je vast bij <button type="button" class="doc-link" data-action="settings-section" data-section="owners">Eigenaren</button>.</p>
-      <p class="settings__note" id="roles-confirm-note"><strong>Wie mag bevestigen, regelt GitHub:</strong> de leden van het team <strong>${H.escapeHtml(gate.team)}</strong> in de organisatie van het data-repo. Een eigenaar van de organisatie voegt mensen toe of haalt ze weg. De vinkjes hieronder gelden alleen voor het demobord.</p>`
+      <p class="settings__note" id="roles-confirm-note">Met het GitHub-team van het bord gelden de vinkjes <strong>mag bevestigen</strong> niet.</p>`
     : `<p class="modal__description">De rollen in het team. Wie een rol heeft met <strong>mag bevestigen</strong>, kan in het overleg wijzigingen aan de opbouw van het bord bevestigen (nieuw, verwijderd, verplaatst of omgezet). Dat is een afspraak, geen beveiliging. Wie welke rol heeft, leg je vast bij <button type="button" class="doc-link" data-action="settings-section" data-section="owners">Eigenaren</button>.</p>`}
       <ul class="item-list role-list">
         ${rollen.map((r) => `<li class="item-list__row" style="cursor:default;">
@@ -1521,7 +1560,7 @@ const ObeyaModal = (function () {
   // altijd zo veel mogelijk ingevuld opent.
   // prefill: { owner, repo } uit een link naar een bord (idee 113). Er
   // verandert niets tot iemand zelf Opslaan & testen kiest.
-  function viewGitConfig(gitTestResult, embedded, prefill, access, bewerken) {
+  function viewGitConfig(gitTestResult, embedded, prefill, access, bewerken, fullName) {
     const s = ObeyaGitBackend.getSettings();
     const token = ObeyaGitBackend.getToken();
     const verbonden = ObeyaGitBackend.isConfigured();
@@ -1532,7 +1571,12 @@ const ObeyaModal = (function () {
     // organisatie, alleen op een echte website: een link naar file:// werkt
     // bij een ander niet.
     const web = typeof location !== 'undefined' && /^https?:$/.test(location.protocol || '');
-    const link = verbonden && web ? ObeyaRouter.connectLink(`${location.origin}${location.pathname}`, s.owner, s.repo) : '';
+    // De link met de naam die GitHub nu gebruikt: na het hernoemen van het
+    // repo stuurt niemand de oude naam meer door. Deze browser zelf houdt het
+    // opgeslagen adres (GitHub stuurt dat door).
+    const canon = /^([^/\s]+)\/([^/\s]+)$/.exec(fullName || '');
+    const hernoemd = !!(canon && (canon[1].toLowerCase() !== String(s.owner).toLowerCase() || canon[2].toLowerCase() !== String(s.repo).toLowerCase()));
+    const link = verbonden && web ? ObeyaRouter.connectLink(`${location.origin}${location.pathname}`, hernoemd ? canon[1] : s.owner, hernoemd ? canon[2] : s.repo) : '';
     const beheerder = verbonden && access && access.reason === 'admin';
     // Het adres staat vast in beeld zodra het bekend is (keuze David, 7
     // december 2026): zo verandert niemand het per ongeluk. Ander bord maakt
@@ -1550,7 +1594,7 @@ const ObeyaModal = (function () {
       <p class="modal__description">Deelt de Obeya-data met een los GitHub-repo, zodat het team via commits kan samenwerken: elke opslag wordt een commit, dus wie wat wanneer wijzigde blijft altijd terug te vinden. Het token gaat rechtstreeks naar GitHub en nergens anders heen.</p>
       ${link ? `<div class="git-team-link">
         <p class="git-team-link__title"><strong>Link voor je team</strong></p>
-        <p class="field-hint" id="team-link-hint">Teamleden openen deze link: het adres van het bord staat dan al ingevuld, en ze plakken alleen hun eigen sleutel.</p>
+        <p class="field-hint" id="team-link-hint">Teamleden openen deze link: het adres van het bord staat dan al ingevuld, en ze plakken alleen hun eigen sleutel.${hernoemd ? ` Het bord heet op GitHub nu <strong>${H.escapeHtml(canon[1])} / ${H.escapeHtml(canon[2])}</strong>; de link gebruikt die naam.` : ''}</p>
         <div class="input-with-button">
           <input id="f-team-link" type="text" readonly value="${H.escapeHtml(link)}" aria-label="Link voor je team" aria-describedby="team-link-hint">
           <button class="btn btn--small" type="button" data-action="copy-team-link">Kopiëren</button>
@@ -2010,17 +2054,18 @@ const ObeyaModal = (function () {
     'not-allowed': 'Alleen de beheerder of een bevestiger kan dit wijzigen. Jij kunt het bekijken.',
   };
 
-  function viewSettings(dataset, gitTestResult, sectionId, context, me, gate, access) {
+  function viewSettings(dataset, gitTestResult, sectionId, context, me, gate, access, more) {
+    const meer = more || {};
     const actief = SETTINGS_SECTIONS.find((s) => s.id === sectionId) || SETTINGS_SECTIONS[0];
     const opSlot = actief.scope === 'board' && access && !access.may;
     const ruw = {
       board: () => viewBoardSettings(dataset, true),
       owners: () => viewOwnersConfig(dataset, true, (context || {}).person),
-      roles: () => viewRolesConfig(dataset, gate),
+      roles: () => viewRolesConfig(dataset, gate, meer.githubTeams, ObeyaGitBackend.isConfigured()),
       roleGroups: () => viewRoleGroupsConfig(dataset),
       statusLabels: () => viewStatusLabelsConfig(dataset, true),
       display: () => viewDisplaySettings(dataset, true),
-      team: () => meFieldset(dataset, me, gate) + viewGitConfig(gitTestResult, true, (context || {}).prefill, access, !!(context || {}).editAddress),
+      team: () => meFieldset(dataset, me, gate) + viewGitConfig(gitTestResult, true, (context || {}).prefill, access, !!(context || {}).editAddress, meer.repoFullName),
       data: () => settingsDataSection(access),
     }[actief.id]();
     // De knoppen onderaan (zoals Sluiten) blijven werken.

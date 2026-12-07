@@ -76,8 +76,18 @@
     }
   }
 
+  // Rollen open en verbonden: de teams in de organisatie ophalen, één keer
+  // per bord (bij een fout pas weer met Opnieuw proberen).
+  function laadTeamsAlsNodig() {
+    const sel = ObeyaState.getSelection();
+    if (!sel || sel.type !== 'settings' || !sel.context || sel.context.section !== 'roles' || !ObeyaState.isGitConfigured()) return;
+    const gt = ObeyaState.getGithubTeams();
+    if (!gt.teams && !gt.loading && !gt.error) ObeyaState.loadGithubTeams();
+  }
+
   function render() {
     try {
+      laadTeamsAlsNodig();
       renderApp();
       syncUrl(false);
       setTimeout(volgVenster, 0);
@@ -241,7 +251,7 @@
                 toggleAll: ObeyaHistoryView.allToggle(ObeyaState.getShowAllChanges(), 'timeline'),
               } : { mode: 'notes' } })}</main>
       ${ObeyaInstall.render(ObeyaState.isPresentationMode())}
-      ${ObeyaModal.render(dataset, selection, ObeyaState.getEditingNoteId(), ObeyaState.getGitTestResult(), ObeyaState.getPendingMerge(), ObeyaState.getReview(), { me: ObeyaState.getMe(), gate: ObeyaState.getConfirmGate(), access: ObeyaState.boardSettingsAccess(), rejecting: ObeyaState.getRejectingChange(), problems: ObeyaState.getRevertProblems(), showAll: ObeyaState.getShowAllChanges(), feedback: ObeyaState.getFeedback() })}
+      ${ObeyaModal.render(dataset, selection, ObeyaState.getEditingNoteId(), ObeyaState.getGitTestResult(), ObeyaState.getPendingMerge(), ObeyaState.getReview(), { me: ObeyaState.getMe(), gate: ObeyaState.getConfirmGate(), access: ObeyaState.boardSettingsAccess(), githubTeams: ObeyaState.getGithubTeams(), repoFullName: ObeyaState.getRepoFullName(), rejecting: ObeyaState.getRejectingChange(), problems: ObeyaState.getRevertProblems(), showAll: ObeyaState.getShowAllChanges(), feedback: ObeyaState.getFeedback() })}
     `;
 
     openDetails.forEach((id) => { const d = document.getElementById(id); if (d) d.open = true; });
@@ -521,10 +531,12 @@
     return uit;
   }
 
+  // Feedback gaat naar het data-repo van het bord. Zonder adres is er geen
+  // plek: dan vraagt het venster eerst te verbinden (er is geen vaste plek in
+  // de broncode meer, idee 113).
   function feedbackRepoUrl() {
     const s = ObeyaGitBackend.getSettings();
-    if (s && s.owner && s.repo) return `https://github.com/${s.owner}/${s.repo}`;
-    return (typeof ObeyaTeamConfig !== 'undefined' && ObeyaTeamConfig.dataRepo) || '';
+    return s && s.owner && s.repo ? `https://github.com/${s.owner}/${s.repo}` : '';
   }
 
   const LENZEN = { strategic: 'Strategisch', operational: 'Operationeel', chain: 'Keten' };
@@ -1806,6 +1818,9 @@
       case 'recheck-access':
         ObeyaState.refreshConfirmTeam();
         break;
+      case 'load-github-teams':
+        ObeyaState.loadGithubTeams();
+        break;
       case 'export':
         ObeyaData.downloadDataset(ObeyaState.getDataset());
         break;
@@ -2229,6 +2244,21 @@
       ObeyaState.mutate((ds) => ObeyaData.updateRoleGroup(ds, id, { roleIds }), 'rollen van een groep aangepast');
       const vinkje = root.querySelector(`[data-group-role="${CSS.escape(id)}"][value="${CSS.escape(rolId)}"]`);
       if (vinkje) vinkje.focus();
+      return;
+    }
+    // Het GitHub-team van het bord: kiezen slaat meteen op. Weghalen maakt
+    // bevestigen minder streng (dan gelden de vinkjes), dus eerst een vraag
+    // (review data-guardian).
+    if (e.target.matches('[data-github-team-pick]')) {
+      const slug = e.target.value;
+      const was = ObeyaData.getGithubTeam(ObeyaState.getDataset());
+      if (!slug && was && !confirmDialog(`Het GitHub-team "${was}" weghalen bij dit bord?\n\nDan bepalen de vinkjes "mag bevestigen" bij de rollen weer wie mag bevestigen. Dat is een afspraak in de app, geen controle door GitHub. Ongedaan maken kan.`)) {
+        render();
+        return;
+      }
+      ObeyaState.setGithubTeam(slug);
+      const keuze = root.querySelector('#f-github-team');
+      if (keuze) keuze.focus();
       return;
     }
     if (e.target.matches('[data-role-confirm]')) {

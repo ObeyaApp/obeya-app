@@ -443,6 +443,7 @@ const ObeyaState = (function () {
   function saveGitConfig(fields) {
     ObeyaGitBackend.setConfig(fields);
     resetConfirmTeam();
+    resetBeheer();
     gitTestResult = null;
     notify();
   }
@@ -451,6 +452,7 @@ const ObeyaState = (function () {
     clearGitBase();
     ObeyaGitBackend.clearConfig();
     resetConfirmTeam();
+    resetBeheer();
     gitTestResult = null;
     notify();
   }
@@ -550,12 +552,9 @@ const ObeyaState = (function () {
   function readGitBase() {
     if (sessionBase === undefined) sessionBase = readGitBaseFromStorage();
     const key = repoKey();
-    // Het teamrepo is verhuisd of hernoemd: de uitgangsversie van het oude
-    // adres hoort bij het nieuwe (review data-guardian, 7 december 2026).
-    // Alleen in het geheugen; ze wordt met de eigen data weer weggeschreven.
-    if (sessionBase && key && sessionBase.repo !== key && typeof ObeyaGitBackend.isFormerTeamRepo === 'function' && ObeyaGitBackend.isFormerTeamRepo(sessionBase.repo)) {
-      sessionBase = { ...sessionBase, repo: key };
-    }
+    // Een hernoemd repo volgt de app bewust niet vanzelf: GitHub stuurt het
+    // oude adres door, en een omleiding bewijst niet dat het hetzelfde repo is
+    // (review data-guardian, 7 december 2026).
     return sessionBase && sessionBase.repo === key ? sessionBase : null;
   }
 
@@ -776,11 +775,12 @@ const ObeyaState = (function () {
 
   // Op de achtergrond (na opstarten en ophalen): een fout komt in de inbox
   // terecht, nooit in het ophalen van het bord zelf.
-  // "Mag bevestigen" via GitHub (25 november 2026): verbonden met het
-  // teamrepo, dan bepaalt het team Bevestigers in de GitHub-organisatie wie
-  // mag bevestigen, niet de rollen in de app. Alleen in het geheugen: bij elk
+  // "Mag bevestigen" via GitHub (idee 113): verbonden, en het bord heeft een
+  // GitHub-team (config.githubTeam), dan bepaalt het subteam met "bevestig"
+  // in de naam wie mag bevestigen, niet de rollen in de app. Streng: zolang
+  // GitHub het niet bevestigde, mag niemand. Alleen in het geheugen: bij elk
   // opstarten, ophalen en testen van de verbinding opnieuw nagevraagd.
-  const LEEG_TEAM = { checking: false, logins: null, me: '', error: '' };
+  const LEEG_TEAM = { checking: false, logins: null, me: '', error: '', forTeam: '', label: '', parentName: '' };
   let confirmTeamState = { ...LEEG_TEAM };
   // Elke navraag krijgt een nummer; een trager, ouder antwoord overschrijft
   // nooit een nieuwer (bijv. opstarten en ophalen vlak na elkaar).
@@ -793,7 +793,7 @@ const ObeyaState = (function () {
   }
 
   function confirmTeamSlug() {
-    return typeof ObeyaGitBackend.confirmTeam === 'function' ? ObeyaGitBackend.confirmTeam() : '';
+    return ObeyaGitBackend.isConfigured() && dataset ? ObeyaData.getGithubTeam(dataset) : '';
   }
 
   // null: geen gate, de rollen gelden. Anders { team, login, logins, error,
@@ -801,22 +801,26 @@ const ObeyaState = (function () {
   function getConfirmGate() {
     const team = confirmTeamSlug();
     if (!team) return null;
-    // Bij een eigen bord telt het team pas als GitHub de leden gaf; tot dan,
-    // en zonder team, gelden de rollen.
-    const optioneel = typeof ObeyaGitBackend.confirmTeamOptional === 'function' && ObeyaGitBackend.confirmTeamOptional();
-    if (optioneel && !Array.isArray(confirmTeamState.logins)) return null;
+    // Een antwoord over een ander team (het bord kreeg intussen een ander
+    // team, bijv. na ophalen) telt niet: dan opnieuw nagaan.
+    const st = confirmTeamState.forTeam === team ? confirmTeamState : { ...LEEG_TEAM, checking: confirmTeamState.checking };
     // De login die GitHub bij de laatste navraag gaf, niet de bewaarde.
-    return { team, login: confirmTeamState.me, logins: confirmTeamState.logins, error: confirmTeamState.error, checking: confirmTeamState.checking };
+    return { team: st.label || team, parentName: st.parentName, login: st.me, logins: st.logins, error: st.error, checking: st.checking };
   }
 
   // De beheerder van het bord (idee 112): beheerrechten op het data-repo.
   // admin: true, false, of null zolang het niet bekend is.
-  let beheer = { checking: false, admin: null };
+  let beheer = { checking: false, admin: null, fullName: '' };
   let beheerRonde = 0;
+  // Een ander bord of token: wat GitHub over het vorige zei, geldt niet meer.
+  function resetBeheer() {
+    beheerRonde += 1;
+    beheer = { checking: false, admin: null, fullName: '' };
+  }
 
   async function refreshAdmin() {
     if (!ObeyaGitBackend.isConfigured() || typeof ObeyaGitBackend.repoPermissions !== 'function') {
-      beheer = { checking: false, admin: null };
+      beheer = { checking: false, admin: null, fullName: '' };
       return;
     }
     const ronde = ++beheerRonde;
@@ -829,8 +833,9 @@ const ObeyaState = (function () {
       r = { ok: false, error: 'network' };
     }
     if (ronde !== beheerRonde) return;
-    // Zonder netwerk blijft het laatst bekende antwoord gelden.
-    beheer = r.ok ? { checking: false, admin: r.admin } : { checking: false, admin: r.error === 'network' ? beheer.admin : false };
+    // Zonder netwerk blijft het laatst bekende antwoord gelden. fullName: hoe
+    // GitHub het repo nu noemt (na hernoemen), voor de link voor je team.
+    beheer = r.ok ? { checking: false, admin: r.admin, fullName: r.fullName || '' } : { checking: false, admin: r.error === 'network' ? beheer.admin : false, fullName: beheer.fullName || '' };
     notify();
   }
 
@@ -849,25 +854,67 @@ const ObeyaState = (function () {
     // De beheerder gaat altijd mee, ook bij een bord zonder GitHub-team.
     refreshAdmin().catch((err) => console.warn('Beheerrechten konden niet worden nagegaan:', err));
     const team = confirmTeamSlug();
-    if (!team || typeof ObeyaGitBackend.listTeamMembers !== 'function') return;
+    if (!team) {
+      if (confirmTeamState.forTeam) { resetConfirmTeam(); notify(); }
+      return;
+    }
+    if (typeof ObeyaGitBackend.findConfirmTeam !== 'function' || typeof ObeyaGitBackend.listTeamMembers !== 'function') return;
     const ronde = ++confirmTeamRonde;
-    confirmTeamState = { ...confirmTeamState, checking: true };
+    const zelfde = confirmTeamState.forTeam === team;
+    confirmTeamState = zelfde ? { ...confirmTeamState, checking: true } : { ...LEEG_TEAM, forTeam: team, checking: true };
     notify();
     let r;
+    let gevonden = null;
     try {
-      r = await ObeyaGitBackend.listTeamMembers(team);
+      gevonden = await ObeyaGitBackend.findConfirmTeam(team);
+      r = gevonden.ok ? await ObeyaGitBackend.listTeamMembers(gevonden.slug) : gevonden;
     } catch (err) {
       r = { ok: false, error: 'network' };
     }
-    // Zonder netwerk blijft de laatst bekende lijst gelden; elke andere fout
-    // (geen recht, geen team) betekent: niemand mag, tot het weer klopt.
+    // Zonder netwerk blijft de laatst bekende lijst van dít team gelden; elke
+    // andere fout (geen recht, geen team, geen subteam) betekent: niemand mag,
+    // tot het weer klopt.
     if (ronde !== confirmTeamRonde) return;
+    const parentName = (gevonden && gevonden.parentName) || '';
+    const label = gevonden && gevonden.ok ? (parentName ? `${parentName} › ${gevonden.name}` : gevonden.name) : '';
     confirmTeamState = r.ok
-      ? { checking: false, logins: r.logins, me: r.me || '', error: '' }
+      ? { checking: false, logins: r.logins, me: r.me || '', error: '', forTeam: team, label, parentName }
       : r.error === 'network'
         ? { ...confirmTeamState, checking: false, error: 'network' }
-        : { ...LEEG_TEAM, error: r.error || 'unknown' };
+        : { ...LEEG_TEAM, forTeam: team, error: r.error || 'unknown', parentName };
     notify();
+  }
+
+  // Het GitHub-team van het bord kiezen (Instellingen → Rollen). slug leeg:
+  // de rollen in de app bepalen het weer.
+  function setGithubTeam(slug) {
+    const voor = ObeyaData.getGithubTeam(dataset);
+    if ((slug || '') === voor) return;
+    mutate((ds) => ObeyaData.setGithubTeam(ds, slug), slug ? 'GitHub-team van het bord gekozen' : 'GitHub-team van het bord weggehaald');
+    refreshConfirmTeamQuietly();
+  }
+
+  // De teams in de organisatie van het data-repo, om er een te kiezen. Alleen
+  // in het geheugen, opgehaald als Rollen opengaat.
+  let githubTeams = { loading: false, teams: null, error: '', forRepo: '' };
+  async function loadGithubTeams() {
+    const key = repoKey();
+    if (!key || typeof ObeyaGitBackend.listOrgTeams !== 'function') return;
+    if (githubTeams.loading && githubTeams.forRepo === key) return;
+    githubTeams = { loading: true, teams: githubTeams.forRepo === key ? githubTeams.teams : null, error: '', forRepo: key };
+    notify();
+    let r;
+    try {
+      r = await ObeyaGitBackend.listOrgTeams();
+    } catch (err) {
+      r = { ok: false, error: 'network' };
+    }
+    if (repoKey() !== key) return;
+    githubTeams = r.ok ? { loading: false, teams: r.teams, error: '', forRepo: key } : { loading: false, teams: githubTeams.teams, error: r.error || 'unknown', forRepo: key };
+    notify();
+  }
+  function getGithubTeams() {
+    return githubTeams.forRepo && githubTeams.forRepo === repoKey() ? githubTeams : { loading: false, teams: null, error: '', forRepo: '' };
   }
 
   function refreshConfirmTeamQuietly() {
@@ -2094,6 +2141,10 @@ const ObeyaState = (function () {
     getGitIdentity,
     getConfirmGate,
     refreshConfirmTeam,
+    setGithubTeam,
+    loadGithubTeams,
+    getGithubTeams,
+    getRepoFullName: () => beheer.fullName || '',
     boardSwitchNeedsConfirm,
     boardSettingsAccess,
     getMe,
