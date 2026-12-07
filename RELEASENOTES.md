@@ -4,6 +4,11 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.79.3 — 2026-12-07
+
+### Opgelost
+- **Hulp** — **Aan de slag** en **Een eigen bord opzetten** staan bovenaan, in de groep **Beginnen**. Een hoofdstuk bij een tabblad dat uit staat, zoals Stukken, staat niet meer in het menu.
+
 ## 0.79.2 — 2026-12-07
 
 ### Gewijzigd

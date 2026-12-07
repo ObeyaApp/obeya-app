@@ -16,7 +16,8 @@ const ObeyaHelpView = (function () {
 
   const NIEUW = 'nieuw';
   const METHODE = 'obeya-methode';
-  const GROEPEN = ['Achtergrond', 'Weergaven', 'Werken met het bord', 'Overleg en delen'];
+  // Beginnen bovenaan: wie de app voor het eerst opent, zoekt Aan de slag.
+  const GROEPEN = ['Beginnen', 'Achtergrond', 'Weergaven', 'Werken met het bord', 'Overleg en delen'];
   // "Wat is er nieuw" toont alleen de versies van de laatste maand (besluit
   // 25 november 2026). Oudere versies staan in RELEASENOTES.md.
   const RECENT_MAANDEN = 1;
@@ -63,7 +64,10 @@ const ObeyaHelpView = (function () {
   function nav(actief) {
     const link = (slug, titel) => `<li><button type="button" class="help-nav__link" data-action="open-help" data-page="${slug}"${slug === actief ? ' aria-current="page"' : ''}>${H.escapeHtml(titel)}</button></li>`;
     const perGroep = {};
-    pages().forEach((p) => { (perGroep[p.groep] = perGroep[p.groep] || []).push(p); });
+    // Een hoofdstuk bij een tabblad dat uit staat (zoals Stukken) staat niet in
+    // het menu; via een link blijft het te openen.
+    const tabAan = (p) => !p.weergave || p.slug === actief || H.TABS.some(([id]) => id === p.weergave);
+    pages().filter(tabAan).forEach((p) => { (perGroep[p.groep] = perGroep[p.groep] || []).push(p); });
     const groepen = [...GROEPEN, ...Object.keys(perGroep).filter((g) => !GROEPEN.includes(g))]
       .filter((g) => perGroep[g])
       .map((g) => `<li class="help-nav__group"><span class="help-nav__label">${H.escapeHtml(g || 'Overig')}</span><ul>${perGroep[g].map((p) => link(p.slug, p.titel)).join('')}</ul></li>`);

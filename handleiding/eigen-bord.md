@@ -1,7 +1,7 @@
 ---
 titel: Een eigen bord opzetten
-groep: Werken met het bord
-volgorde: 0
+groep: Beginnen
+volgorde: 2
 ---
 **Waarom:** een Obeya is van het team zelf: één gedeeld bord dat het team bijhoudt, op een plek die het team beheert. Zie [Waarom een Obeya?](pagina:obeya-methode#waarom-een-obeya).
 

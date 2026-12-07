@@ -1,7 +1,7 @@
 ---
 titel: Aan de slag
-groep: Werken met het bord
-volgorde: 0
+groep: Beginnen
+volgorde: 1
 ---
 **Waarom:** een Obeya werkt alleen als iedereen naar hetzelfde, actuele bord kijkt. Zie [Valkuilen](pagina:obeya-methode#valkuilen).
 
