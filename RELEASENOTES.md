@@ -4,6 +4,11 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.79.2 — 2026-12-07
+
+### Gewijzigd
+- **Beschrijving van de app** — de openbare beschrijving zegt dat de app nog volop in ontwikkeling is en flink kan veranderen, en noemt de iconen van Lucide.
+
 ## 0.79.1 — 2026-12-07
 
 ### Nieuw
