@@ -4,6 +4,14 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.79.1 — 2026-12-07
+
+### Nieuw
+- **Handleiding: Een eigen bord opzetten** — voor de beheerder: met het sjabloon een eigen bord maken in de eigen organisatie op GitHub, toegang regelen en het team uitnodigen.
+
+### Gewijzigd
+- **Aan de slag** — bij het verbinden controleer je eerst of het adres van het bord klopt.
+
 ## 0.79.0 — 2026-12-05
 
 ### Nieuw

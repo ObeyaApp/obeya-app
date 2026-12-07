@@ -16,6 +16,8 @@ Het bord van je team staat in een afgeschermde opslag op GitHub (een *data-repo*
 
 Reken op een kwartier, één keer. Tot je verbonden bent, zie je een verzonnen voorbeeldbord; wat je daar verandert, blijft in je eigen browser.
 
+Zet je zelf een bord op voor je team? Begin dan bij [Een eigen bord opzetten](pagina:eigen-bord).
+
 # Stap 1: een GitHub-account
 
 1. Maak een account op [github.com/signup](https://github.com/signup), als je er nog geen hebt.
@@ -45,7 +47,7 @@ Klik **Generate token** en kopieer de code meteen: GitHub laat hem maar één ke
 # Stap 4: verbinden
 
 1. Klik rechtsboven op **Alleen in deze browser** (de doorgestreepte wolk) en dan op **Verbinden met team**.
-2. Staat het adres van het bord er al, plak dan alleen je sleutel. Zo niet, dan vul je de organisatie en de naam van het data-repo in.
+2. Controleer bij **Eigenaar** en **Repo** of daar de organisatie en het data-repo staan die de beheerder doorgaf. Staat er iets anders of niets, vul ze dan in. Plak daarna je sleutel.
 3. Klik **Opslaan & testen**. Staat er "Verbonden als …", dan is het gelukt.
 4. Klik **Ophalen van team**: het voorbeeldbord maakt plaats voor het bord van je team.
 5. Kies bij [Instellingen](pagina:instellingen) → **Team en opslag** onder **Jij bent** je eigen naam. Zo staat bij elke wijziging wie het deed.
