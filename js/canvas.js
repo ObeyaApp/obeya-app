@@ -340,9 +340,11 @@ const ObeyaCanvas = (function () {
     const niveau = levelOf(objective.id, ctx);
     const kop = muur && niveau === 'head';
     const ingeklapt = !!(ctx.folded && ctx.folded.has(objective.id));
-    // Inklappen per doel hoort bij "onder elkaar"; organogram en mindmap
-    // hebben daarvoor hun eigen openklapknop.
-    const foldBtn = muur && !ctx.print && (ctx.chainLayout || 'rows') === 'rows'
+    // Inklappen per doel hoort bij "onder elkaar" en bij Strategisch (daar gaan
+    // de meetbare resultaten dicht); organogram en mindmap hebben daarvoor hun
+    // eigen openklapknop. Een ingeklapt doel blijft in beide lenzen dicht.
+    const strategisch = ctx.lens === 'strategic';
+    const foldBtn = !ctx.print && muur && (ctx.chainLayout || 'rows') === 'rows'
       ? `<button class="btn btn--ghost btn--small" type="button" data-action="canvas-fold" data-id="${H.escapeHtml(objective.id)}" aria-expanded="${!ingeklapt}">${ingeklapt ? 'Uitklappen' : 'Inklappen'}</button>`
       : '';
     return `
@@ -351,6 +353,7 @@ const ObeyaCanvas = (function () {
           ${H.entityTypeBadge('objective')}
           ${focusButton(objective.id, objective.title, ctx.chainSet, ctx.focusId, 'cv-card__title', ctx.print)}
           ${expandButton(objective.id, ctx)}
+          ${strategisch && !ctx.print && mrs.length ? `<button class="icon-btn cv-fold" type="button" id="cv-fold-${H.escapeHtml(objective.id)}" data-action="canvas-fold" data-id="${H.escapeHtml(objective.id)}" aria-expanded="${!ingeklapt}" aria-label="Meetbare resultaten ${ingeklapt ? 'uitklappen' : 'inklappen'}" title="Meetbare resultaten ${ingeklapt ? 'uitklappen' : 'inklappen'}">${H.icon(ingeklapt ? 'chevron-right' : 'chevron-down')}</button>` : ''}
         </div>
         <div class="cv-card__meta">
           ${H.statusPill(objective.status, { entityType: 'objective', compact: kop, card: true })}
@@ -365,6 +368,7 @@ const ObeyaCanvas = (function () {
         ]) : ''}
         ${muur ? '' : geenMr
           ? '<p class="cv-tag cv-tag--gap cv-gap-line">Geen meetbaar resultaat</p>'
+          : strategisch && ingeklapt ? ''
           : `${mrs.length ? `<ul class="cv-mrs" aria-label="Meetbare resultaten">${mrs.map((m) => mrRow(dataset, objective, m, ctx)).join('')}</ul>` : ''}${verborgenTekst}`}
         ${ctx.print || kop ? (kop && foldBtn ? `<div class="cv-card__foot"><span></span><span class="cv-card__buttons">${foldBtn}</span></div>` : '') : `<div class="cv-card__foot">
           <span class="muted">${telwerk}</span>
@@ -462,11 +466,9 @@ const ObeyaCanvas = (function () {
   function renderStrategic(dataset, filters, ctx) {
     const themes = H.visibleThemes(dataset, filters);
     const visible = new Set(themes.map((t) => t.id));
-    // De visie als wortel boven de thema's (de balk bovenaan is weg sinds
-    // 0.65.0; daar staat nu de knop Visie).
-    const vision = dataset.meta && dataset.meta.vision;
+    // Geen visie meer boven de thema's (idee 112): die staat achter de knop
+    // Visie in de kop. In de keten (organogram, mindmap) blijft hij de wortel.
     const content = `
-      ${vision ? `<div class="cv-vision"><span class="cv-vision__label">Visie</span><p>${H.escapeHtml(vision)}</p></div>` : ''}
       <div class="cv-themes">
         ${themes.map((t) => `
           <section class="cv-theme" style="--theme-color:${H.escapeHtml(ObeyaData.themeColor(t))}" aria-label="Thema ${H.escapeHtml(t.name)}">

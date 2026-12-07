@@ -4,6 +4,16 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.80.0 — 2026-12-07
+
+### Nieuw
+- **Bordinstellingen alleen voor beheerder en bevestigers** — met het team verbonden kunnen alleen de beheerder en wie mag bevestigen de instellingen van het bord wijzigen, en importeren of terugzetten. Anderen zien de instellingen wel.
+- **Samenhang: doelen in- en uitklappen** — in Strategisch klap je per doel de meetbare resultaten in en uit met het pijltje op de kaart.
+
+### Gewijzigd
+- **Geen pictogram van een organisatie meer** — een bord heeft het neutrale pictogram of een eigen afbeelding.
+- **Visie** — rustiger in het venster, en niet meer boven de thema's in Samenhang.
+
 ## 0.79.3 — 2026-12-07
 
 ### Opgelost
@@ -253,7 +263,7 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 ## 0.51.0 — 2026-11-25
 
 ### Gewijzigd
-- **Neutraal pictogram als standaard** in het browsertabblad en op een telefoon. Het pictogram van de gemeente Leiden of een eigen afbeelding kies je bij *Instellingen → Bord*.
+- **Neutraal pictogram als standaard** in het browsertabblad en op een telefoon. Een eigen afbeelding kies je bij *Instellingen → Bord*.
 
 ## 0.50.2 — 2026-11-25
 

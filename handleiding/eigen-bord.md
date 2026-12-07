@@ -36,7 +36,7 @@ Deze pagina is voor de **beheerder**: wie voor een team een eigen bord opzet, in
 1. Klik in de app op **Alleen in deze browser** (de doorgestreepte wolk) en dan op **Verbinden met team**.
 2. Vul bij **Eigenaar** je organisatie in en bij **Repo** de naam van het data-repo. Staat er al een ander adres, vervang het dan. Plak je sleutel, klik **Opslaan & testen** en daarna **Ophalen van team**.
 3. Vul bij [Instellingen](pagina:instellingen) → **Bord** de naam van het bord en de visie in, bij **Rollen** de rollen en bij **Eigenaren** de mensen van het team.
-4. Wie in het overleg wijzigingen mag bevestigen, regel je bij **Rollen** met **mag bevestigen**. Spreek met het team af wie dat zijn: iedereen met schrijfrecht kan die instelling aanpassen.
+4. Wie in het overleg wijzigingen mag bevestigen, regel je bij **Rollen** met **mag bevestigen**. Kies een kleine groep: wie mag bevestigen, mag ook de instellingen van het bord wijzigen, net als jij als beheerder (beheerrechten op het data-repo).
 5. Zet de eerste thema's op het [Bord](pagina:bord) met **+ Thema** en klik **Delen met team**.
 
 Heb je al een bord als export uit de app, kies dan na stap 2 bij *Instellingen → Data* **Importeren**, en daarna **Delen met team**.

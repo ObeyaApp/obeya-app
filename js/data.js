@@ -1185,6 +1185,22 @@ const ObeyaData = (function () {
     })).filter((g) => g.names.length);
   }
 
+  // Mag deze browser de instellingen wijzigen die voor het hele bord gelden
+  // (idee 112)? Zonder verbinding wel: het bord staat dan alleen hier. Met
+  // het team de beheerder (beheerrechten op het data-repo bij GitHub) en wie
+  // mag bevestigen. Alleen in het scherm: wie schrijfrecht heeft, kan het
+  // bestand op GitHub nog steeds wijzigen. s: { connected, admin (true,
+  // false of null: nog niet bekend), checking, confirmer }.
+  function boardSettingsAccess(s) {
+    const o = s || {};
+    if (!o.connected) return { may: true, reason: 'local' };
+    if (o.admin === true) return { may: true, reason: 'admin' };
+    if (o.confirmer) return { may: true, reason: 'confirmer' };
+    if (o.checking) return { may: false, reason: 'checking' };
+    if (o.admin === null || o.admin === undefined) return { may: false, reason: 'unknown' };
+    return { may: false, reason: 'not-allowed' };
+  }
+
   // Mag deze persoon bevestigen? Zonder gate gelden de rollen in de app. Met
   // een gate (het GitHub-team, zie ObeyaState.getConfirmGate) alleen wie met
   // een GitHub-login in dat team verbonden is; de rollen tellen dan niet.
@@ -1209,14 +1225,13 @@ const ObeyaData = (function () {
   // haalt de visie weg.
   const BOARD_LIMITS = { name: 120, vision: 600 };
 
-  // Het pictogram in het browsertabblad, per bord (idee 58). Standaard dat van
-  // de gemeente Leiden; de bestanden staan in img/ in dit repo, zodat er nooit
-  // iets live bij een andere site wordt opgehaald. Een eigen afbeelding is een
+  // Het pictogram in het browsertabblad, per bord (idee 58). Standaard het
+  // neutrale Obeya-pictogram; het bestand staat in img/ in dit repo, zodat er
+  // nooit iets live bij een andere site wordt opgehaald. Een eigen afbeelding is een
   // kleine PNG als data-URL (geen SVG uit een bestand: die kan scripts
   // bevatten). De standaard staat niet in het bord, zodat een bestaand bord
   // niet als gewijzigd geldt.
   const FAVICONS = {
-    leiden: { label: 'Gemeente Leiden', href: 'img/favicon-leiden-32.png' },
     obeya: { label: 'Obeya (neutraal)', href: 'img/favicon-obeya.svg' },
   };
   const FAVICON_MAX = 20000; // een 64 × 64 PNG is meestal 2 tot 8 kB
@@ -1224,8 +1239,7 @@ const ObeyaData = (function () {
   function getFavicon(dataset) {
     const f = dataset && dataset.config && dataset.config.favicon;
     if (f && f.kind === 'custom' && validFaviconData(f.dataUrl)) return { kind: 'custom', href: f.dataUrl };
-    if (f && f.kind === 'leiden') return { kind: 'leiden', href: FAVICONS.leiden.href };
-    // Standaard het neutrale pictogram (25 november 2026; daarvoor Leiden).
+    // Anders het neutrale pictogram, ook bij een keuze die niet meer bestaat.
     return { kind: 'obeya', href: FAVICONS.obeya.href };
   }
 
@@ -1239,8 +1253,6 @@ const ObeyaData = (function () {
     if (c.kind === 'custom') {
       if (!validFaviconData(c.dataUrl)) return false;
       dataset.config.favicon = { kind: 'custom', dataUrl: c.dataUrl };
-    } else if (c.kind === 'leiden') {
-      dataset.config.favicon = { kind: 'leiden' };
     } else {
       delete dataset.config.favicon;
     }
@@ -2952,6 +2964,7 @@ const ObeyaData = (function () {
     canConfirm,
     confirmingRoles,
     mayConfirm,
+    boardSettingsAccess,
     confirmersFromLogins,
     ownersByRole,
     DISPLAY_DEFAULTS,

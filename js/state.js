@@ -787,7 +787,45 @@ const ObeyaState = (function () {
     return { team, login: confirmTeamState.me, logins: confirmTeamState.logins, error: confirmTeamState.error, checking: confirmTeamState.checking };
   }
 
+  // De beheerder van het bord (idee 112): beheerrechten op het data-repo.
+  // admin: true, false, of null zolang het niet bekend is.
+  let beheer = { checking: false, admin: null };
+  let beheerRonde = 0;
+
+  async function refreshAdmin() {
+    if (!ObeyaGitBackend.isConfigured() || typeof ObeyaGitBackend.repoPermissions !== 'function') {
+      beheer = { checking: false, admin: null };
+      return;
+    }
+    const ronde = ++beheerRonde;
+    beheer = { ...beheer, checking: true };
+    notify();
+    let r;
+    try {
+      r = await ObeyaGitBackend.repoPermissions();
+    } catch (err) {
+      r = { ok: false, error: 'network' };
+    }
+    if (ronde !== beheerRonde) return;
+    // Zonder netwerk blijft het laatst bekende antwoord gelden.
+    beheer = r.ok ? { checking: false, admin: r.admin } : { checking: false, admin: r.error === 'network' ? beheer.admin : false };
+    notify();
+  }
+
+  function boardSettingsAccess() {
+    const gate = getConfirmGate();
+    const me = getMe();
+    return ObeyaData.boardSettingsAccess({
+      connected: ObeyaGitBackend.isConfigured(),
+      admin: beheer.admin,
+      checking: beheer.checking || !!(gate && gate.checking),
+      confirmer: !!dataset && ObeyaData.mayConfirm(dataset, me ? me.name : '', gate),
+    });
+  }
+
   async function refreshConfirmTeam() {
+    // De beheerder gaat altijd mee, ook bij een bord zonder GitHub-team.
+    refreshAdmin().catch((err) => console.warn('Beheerrechten konden niet worden nagegaan:', err));
     const team = confirmTeamSlug();
     if (!team || typeof ObeyaGitBackend.listTeamMembers !== 'function') return;
     const ronde = ++confirmTeamRonde;
@@ -2033,6 +2071,7 @@ const ObeyaState = (function () {
     getGitIdentity,
     getConfirmGate,
     refreshConfirmTeam,
+    boardSettingsAccess,
     getMe,
     setMe,
     confirmChange,

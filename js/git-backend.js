@@ -343,6 +343,18 @@ const ObeyaGitBackend = (function () {
     return { ok: true, ...wie };
   }
 
+  // Wat de ingelogde persoon mag op het data-repo, volgens GitHub. Beheerder =
+  // beheerrechten (admin) op het repo; daarmee mag je de bordinstellingen
+  // wijzigen (idee 112).
+  async function repoPermissions(config) {
+    const cfg = config || getConfig();
+    if (!cfg) return { ok: false, error: 'not-configured' };
+    const r = await request(cfg, 'GET', `/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`);
+    if (!r.ok) return { ok: false, error: errorFor(r.status), status: r.status };
+    const p = (r.json && r.json.permissions) || {};
+    return { ok: true, admin: !!p.admin };
+  }
+
   // Haalt de huidige data/obeya.json op uit het data-repo. Geeft naast de
   // dataset ook de sha terug — nodig om straks conflictbewust (i.p.v.
   // "laatste export wint") terug te kunnen schrijven.
@@ -500,6 +512,7 @@ const ObeyaGitBackend = (function () {
     isConfigured,
     confirmTeam,
     listTeamMembers,
+    repoPermissions,
     testConnection,
     loadRemoteDataset,
     loadRemoteDocuments,

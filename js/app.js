@@ -235,7 +235,7 @@
                 toggleAll: ObeyaHistoryView.allToggle(ObeyaState.getShowAllChanges(), 'timeline'),
               } : { mode: 'notes' } })}</main>
       ${ObeyaInstall.render(ObeyaState.isPresentationMode())}
-      ${ObeyaModal.render(dataset, selection, ObeyaState.getEditingNoteId(), ObeyaState.getGitTestResult(), ObeyaState.getPendingMerge(), ObeyaState.getReview(), { me: ObeyaState.getMe(), gate: ObeyaState.getConfirmGate(), rejecting: ObeyaState.getRejectingChange(), problems: ObeyaState.getRevertProblems(), showAll: ObeyaState.getShowAllChanges(), feedback: ObeyaState.getFeedback() })}
+      ${ObeyaModal.render(dataset, selection, ObeyaState.getEditingNoteId(), ObeyaState.getGitTestResult(), ObeyaState.getPendingMerge(), ObeyaState.getReview(), { me: ObeyaState.getMe(), gate: ObeyaState.getConfirmGate(), access: ObeyaState.boardSettingsAccess(), rejecting: ObeyaState.getRejectingChange(), problems: ObeyaState.getRevertProblems(), showAll: ObeyaState.getShowAllChanges(), feedback: ObeyaState.getFeedback() })}
     `;
 
     openDetails.forEach((id) => { const d = document.getElementById(id); if (d) d.open = true; });
@@ -1776,12 +1776,17 @@
         ObeyaState.stopEditNote();
         break;
       case 'import':
+        if (!ObeyaState.boardSettingsAccess().may) break;
         document.getElementById('import-file').click();
+        break;
+      case 'recheck-access':
+        ObeyaState.refreshConfirmTeam();
         break;
       case 'export':
         ObeyaData.downloadDataset(ObeyaState.getDataset());
         break;
       case 'reset-data':
+        if (!ObeyaState.boardSettingsAccess().may) break;
         ObeyaState.resetToExampleData(() =>
           confirmDialog('Dit vervangt de huidige data door de voorbeelddata uit data/obeya.json. Exporteer eerst als je wijzigingen wilt bewaren. Doorgaan?')
         );
@@ -2329,6 +2334,7 @@
       return;
     }
     if (e.target.id === 'import-file' && e.target.files && e.target.files[0]) {
+      if (!ObeyaState.boardSettingsAccess().may) { e.target.value = ''; return; }
       handleImportFile(e.target.files[0]);
       e.target.value = '';
     }

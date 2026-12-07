@@ -10,9 +10,13 @@ weergave: canvas
 
 Bovenaan kies je het niveau (ook met de toetsen 1, 2 en 3):
 
-- **Strategisch:** de visie, de thema's en de doelen met hun meetbare resultaten.
+- **Strategisch:** de thema's en de doelen met hun meetbare resultaten. De visie toon je met **Visie** in de kop.
 - **Operationeel:** de projecten en acties, te groeperen op doel, thema, eigenaar of status.
 - **Keten:** van thema via doel, meetbaar resultaat en project naar actie, van links naar rechts. Kies hoeveel er per kaart staat (Kop, Standaard, Detail) en hoe de keten ligt (Onder elkaar, Organogram, Mindmap).
+
+::: nieuw 2026-12-07
+In **Strategisch** klap je per doel de meetbare resultaten dicht en weer open met het pijltje rechtsboven in de kaart. Een gat, zoals "Geen meetbaar resultaat", blijft altijd zichtbaar. Een ingeklapt doel is ook in de Keten dicht.
+:::
 
 ::: gewijzigd 2026-11-12
 De filters gelden in **Strategisch** ook voor de meetbare resultaten in een doelkaart: kies je bijvoorbeeld alleen "Buiten koers", dan zie je alleen die resultaten. Onder in de kaart staat hoeveel resultaten verborgen zijn. Zoek je op de naam van een doel, dan blijven al zijn resultaten staan. Een doel blijft in beeld als iets eronder bij het filter past, bijvoorbeeld een project van de gekozen eigenaar.

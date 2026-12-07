@@ -235,7 +235,7 @@ const ObeyaModal = (function () {
       } else if (type === 'displaySettings') {
         inner = viewDisplaySettings(dataset);
       } else if (type === 'settings') {
-        inner = viewSettings(dataset, gitTestResult, context.section, context, (extra || {}).me || null, (extra || {}).gate || null);
+        inner = viewSettings(dataset, gitTestResult, context.section, context, (extra || {}).me || null, (extra || {}).gate || null, (extra || {}).access || null);
       } else if (type === 'printSheets') {
         inner = viewPrintSheets(dataset);
       } else if (type === 'vision') {
@@ -1327,7 +1327,7 @@ const ObeyaModal = (function () {
           ${ObeyaData.getRoles(dataset).map((r) => `<label class="field-checkbox"><input type="checkbox" name="role" value="${H.escapeHtml(r.id)}" ${p.roles.includes(r.id) ? 'checked' : ''}> ${H.escapeHtml(r.name)}</label>`).join('')}
         </fieldset>
         <label class="person-form__field">GitHub-login <span class="muted">(optioneel: dan herkent de app ${H.escapeHtml(name)} als die met het team verbonden is)</span>
-          <input id="f-person-github" type="text" name="github" value="${H.escapeHtml(p.github)}" autocomplete="off" spellcheck="false" placeholder="bijv. daan-leiden">
+          <input id="f-person-github" type="text" name="github" value="${H.escapeHtml(p.github)}" autocomplete="off" spellcheck="false" placeholder="bijv. daan-devries">
         </label>
         <div class="person-form__actions">
           <button class="btn btn--small btn--primary" type="submit">Opslaan</button>
@@ -1928,7 +1928,6 @@ const ObeyaModal = (function () {
         <p class="field-hint">Zo herken je het bord tussen je andere tabbladen. Geldt voor iedereen met dit bord.</p>
         <div class="favicon-choices">
           ${keuze('obeya', ObeyaData.FAVICONS.obeya.label, ObeyaData.FAVICONS.obeya.href, ' <span class="muted">(standaard)</span>')}
-          ${keuze('leiden', ObeyaData.FAVICONS.leiden.label, ObeyaData.FAVICONS.leiden.href)}
           ${keuze('custom', 'Eigen afbeelding', huidig.kind === 'custom' ? huidig.href : null)}
         </div>
         <input type="hidden" id="f-favicon-data" value="">
@@ -1940,8 +1939,13 @@ const ObeyaModal = (function () {
       </fieldset>`;
   }
 
-  function settingsDataSection() {
+  // Importeren en terugzetten vervangen het hele bord, ook de instellingen;
+  // dat valt onder hetzelfde slot (review data-guardian). Exporteren mag altijd.
+  function settingsDataSection(access) {
+    const slot = access && !access.may;
+    const uit = slot ? ' disabled aria-describedby="data-lock-note"' : '';
     return `
+      ${slot ? `<p class="settings__locked" id="data-lock-note">${H.icon('lock', { size: 16 })} Importeren en terugzetten vervangen het hele bord, ook de instellingen. Dat kan alleen de beheerder of een bevestiger.</p>` : ''}
       <div class="settings-data">
         <div class="settings-data__item">
           <div><strong>Exporteren</strong><p class="muted">Het hele bord als JSON-bestand, om te bewaren of door te geven.</p></div>
@@ -1949,18 +1953,27 @@ const ObeyaModal = (function () {
         </div>
         <div class="settings-data__item">
           <div><strong>Importeren</strong><p class="muted">Een eerder geëxporteerd bord inlezen. Het huidige bord wordt pas vervangen als het bestand klopt, en ongedaan maken kan.</p></div>
-          <button class="btn btn--small" data-action="import">Importeren…</button>
+          <button class="btn btn--small" data-action="import"${uit}>Importeren…</button>
         </div>
         <div class="settings-data__item settings-data__item--danger">
           <div><strong>Terug naar voorbeelddata</strong><p class="muted">Vervangt het bord in deze browser door de voorbeelddata. Je krijgt eerst een vraag om te bevestigen.</p></div>
-          <button class="btn btn--ghost btn--small settings-data__danger" data-action="reset-data">Terug naar voorbeelddata</button>
+          <button class="btn btn--ghost btn--small settings-data__danger" data-action="reset-data"${uit}>Terug naar voorbeelddata</button>
         </div>
       </div>`;
   }
 
-  function viewSettings(dataset, gitTestResult, sectionId, context, me, gate) {
+  // Wat iemand ziet die de bordinstellingen niet mag wijzigen (idee 112): alles
+  // blijft zichtbaar, maar de velden en knoppen staan uit.
+  const SLOT_TEKST = {
+    checking: 'Even nagaan of je dit mag wijzigen…',
+    unknown: 'Kon niet nagaan of je dit mag wijzigen.',
+    'not-allowed': 'Alleen de beheerder of een bevestiger kan dit wijzigen. Jij kunt het bekijken.',
+  };
+
+  function viewSettings(dataset, gitTestResult, sectionId, context, me, gate, access) {
     const actief = SETTINGS_SECTIONS.find((s) => s.id === sectionId) || SETTINGS_SECTIONS[0];
-    const inhoud = {
+    const opSlot = actief.scope === 'board' && access && !access.may;
+    const ruw = {
       board: () => viewBoardSettings(dataset, true),
       owners: () => viewOwnersConfig(dataset, true, (context || {}).person),
       roles: () => viewRolesConfig(dataset, gate),
@@ -1968,8 +1981,15 @@ const ObeyaModal = (function () {
       statusLabels: () => viewStatusLabelsConfig(dataset, true),
       display: () => viewDisplaySettings(dataset, true),
       team: () => meFieldset(dataset, me, gate) + viewGitConfig(gitTestResult, true),
-      data: () => settingsDataSection(),
+      data: () => settingsDataSection(access),
     }[actief.id]();
+    // De knoppen onderaan (zoals Sluiten) blijven werken.
+    const knoppen = opSlot ? ruw.lastIndexOf('<div class="modal-actions">') : -1;
+    const velden = knoppen >= 0 ? ruw.slice(0, knoppen) : ruw;
+    const inhoud = opSlot
+      ? `<p class="settings__locked" id="settings-lock-note"${['checking', 'unknown'].includes(access.reason) ? ' role="status"' : ''}>${H.icon('lock', { size: 16 })} ${H.escapeHtml(SLOT_TEKST[access.reason] || SLOT_TEKST['not-allowed'])}${access.reason === 'unknown' ? ' <button type="button" class="link-btn" data-action="recheck-access">Opnieuw nagaan</button>' : ''}</p>
+          <fieldset class="settings__lock" disabled aria-describedby="settings-lock-note"><legend class="sr-only">${H.escapeHtml(SLOT_TEKST[access.reason] || SLOT_TEKST['not-allowed'])}</legend>${velden}</fieldset>${knoppen >= 0 ? ruw.slice(knoppen) : ''}`
+      : ruw;
     return `
       ${closeBtn()}
       <h2 class="modal__title">Instellingen</h2>
@@ -2008,7 +2028,7 @@ const ObeyaModal = (function () {
     // Het pictogram: alleen welk soort, nooit de afbeeldingsdata zelf.
     if (conflict.field === 'favicon') {
       const kind = value && value.kind;
-      return kind === 'custom' ? 'Eigen afbeelding' : (ObeyaData.FAVICONS[kind] || ObeyaData.FAVICONS.leiden).label;
+      return kind === 'custom' ? 'Eigen afbeelding' : (ObeyaData.FAVICONS[kind] || ObeyaData.FAVICONS.obeya).label;
     }
     if (value === null || value === undefined || value === '') return '(leeg)';
     if (value === true) return 'Ja';

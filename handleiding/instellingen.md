@@ -7,12 +7,18 @@ volgorde: 4
 
 Het tandwiel in de hoofdbalk opent **Instellingen** (op de telefoon in het menu **≡**). Elk onderdeel zegt of het voor het hele bord geldt of alleen voor deze browser.
 
+::: nieuw 2026-12-07
+Ben je met het team verbonden, dan mogen alleen de **beheerder** en wie mag **bevestigen** de onderdelen wijzigen die voor het hele bord gelden: Bord, Eigenaren, Rollen, Groepen, Statuslabels en Weergave van de muur. De beheerder is wie in GitHub beheerrechten heeft op het data-repo van het team. Anderen zien die onderdelen wel, met een slotje erboven. **Team en opslag** en **Data** zijn van jezelf. Ook **Importeren** en **Terug naar voorbeelddata** bij *Data* vallen daaronder: die vervangen het hele bord. Exporteren kan iedereen. Zonder verbinding staat het bord alleen in je eigen browser en kun je alles wijzigen.
+
+Let op: dit slot zit alleen in de app. Wie schrijfrecht op het data-repo heeft, kan het bestand op GitHub nog steeds wijzigen. En heeft je bord geen GitHub-team voor de bevestigers, dan kiest ieder bij **Jij bent** zelf wie hij is: het slot is dan een afspraak, geen beveiliging.
+:::
+
 # Voor het hele bord
 
 - **Bord:** de naam, de visie, de principes uit de visie, en het pictogram in het browsertabblad.
 
 ::: gewijzigd 2026-11-25
-Het **pictogram** is standaard een neutraal Obeya-pictogram. Het pictogram van de gemeente Leiden of een eigen afbeelding kies je bij *Instellingen → Bord*.
+Het **pictogram** is standaard een neutraal Obeya-pictogram. Een eigen afbeelding kies je bij *Instellingen → Bord*.
 :::
 - **Eigenaren:** de lijst met mensen die eigenaar kunnen zijn, ingedeeld per rol. Met het potlood bewerk je per persoon de naam, de rollen en de GitHub-login. Wie meer rollen heeft, staat onder de eerste in de volgorde van de rollenlijst.
 

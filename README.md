@@ -4,7 +4,7 @@
 
 ## English
 
-A lightweight **Obeya** board for strategy execution. A team sees at a glance its strategic themes, objectives, measurable results, projects and actions, who owns what, and what needs attention. Built as a proof of concept by a team at the municipality of Leiden (the Netherlands). **The user interface and the in-app handbook are in Dutch.**
+A lightweight **Obeya** board for strategy execution. A team sees at a glance its strategic themes, objectives, measurable results, projects and actions, who owns what, and what needs attention. Built as a proof of concept by a Dutch public-sector team. **The user interface and the in-app handbook are in Dutch.**
 
 > **Work in progress.** The app is still under active development and may change considerably: screens, features and the way data is stored can change, and new versions appear often. Export your board now and then (*Exporteren*).
 
@@ -39,7 +39,7 @@ Every item has an `id`, a `status` (`green`, `amber`, `red`, `grey`, and for wor
 
 ## Nederlands
 
-Een lichte app voor een **Obeya**: een team ziet in één oogopslag zijn strategische thema's, doelen, meetbare resultaten, projecten en acties, wie waar eigenaar van is, en wat aandacht vraagt. Gemaakt door een team van de gemeente Leiden, als proof of concept.
+Een lichte app voor een **Obeya**: een team ziet in één oogopslag zijn strategische thema's, doelen, meetbare resultaten, projecten en acties, wie waar eigenaar van is, en wat aandacht vraagt. Gemaakt als proof of concept door een team bij de Nederlandse overheid.
 
 > **Nog volop in ontwikkeling.** De app verandert nog flink: schermen, functies en de manier waarop de gegevens zijn opgeslagen kunnen anders worden, en er verschijnen vaak nieuwe versies. Maak af en toe een export van je bord (*Exporteren*).
 
