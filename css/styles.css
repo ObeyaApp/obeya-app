@@ -3342,3 +3342,11 @@ button .icon, summary .icon, a .icon { pointer-events: none; }
 .settings__lock .icon-btn:disabled:hover { color: inherit; background: none; }
 /* Inklappen per doel in Strategisch: een klein pijltje rechtsboven in de kaart. */
 .cv-fold { margin-left: auto; flex: none; color: var(--obeya-ink-muted); }
+
+/* ---------- link voor je team (idee 113) ---------- */
+.git-team-link { margin: 0 0 var(--obeya-space-5); padding: var(--obeya-space-3) var(--obeya-space-4); border: 1px solid var(--obeya-n-200); border-radius: var(--obeya-radius-md); background: var(--obeya-n-0); }
+.git-team-link__title { margin: 0 0 var(--obeya-space-1); }
+.git-team-link input[readonly] { font-family: inherit; font-size: var(--obeya-font-size-sm); }
+/* Het adres van het bord, vast in beeld (Team en opslag). */
+.git-address__label { margin: 0 0 4px; font-size: var(--obeya-font-size-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-soft); }
+.git-address__value { margin: 0 0 var(--obeya-space-2); }

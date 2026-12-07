@@ -153,6 +153,12 @@
   function applyUrl() {
     const scherm = ObeyaRouter.fromHash(location.hash);
     if (!scherm) return;
+    // Een link naar een bord: het verbindingsvenster met het adres ingevuld.
+    // Er verandert niets tot iemand zelf Opslaan & testen kiest.
+    if (scherm.connect) {
+      ObeyaState.select('settings', null, 'view', { section: 'team', prefill: scherm.connect });
+      return;
+    }
     adresActief = false;
     try {
       if (scherm.view === 'help') {
@@ -1077,6 +1083,10 @@
       alert('Vul in elk geval eigenaar, repo en token in.');
       return;
     }
+    if (ObeyaState.boardSwitchNeedsConfirm(fields.owner, fields.repo)) {
+      const nu = ObeyaGitBackend.getSettings();
+      if (!confirmDialog(`Je hebt wijzigingen die nog niet met ${nu.owner}/${nu.repo} gedeeld zijn. Stap je nu over naar ${fields.owner}/${fields.repo}, dan kun je die kwijtraken. Deel ze eerst, of exporteer het bord. Toch overstappen?`)) return;
+    }
     ObeyaState.saveGitConfig(fields);
     ObeyaState.testGitConnection();
   }
@@ -1779,6 +1789,20 @@
         if (!ObeyaState.boardSettingsAccess().may) break;
         document.getElementById('import-file').click();
         break;
+      case 'git-edit-address': {
+        ObeyaState.updateSelectionContext({ editAddress: true });
+        const veld = document.getElementById('f-git-owner');
+        if (veld) veld.focus();
+        break;
+      }
+      case 'copy-team-link': {
+        const veld = document.getElementById('f-team-link');
+        if (!veld) break;
+        const klaar = () => { target.textContent = 'Gekopieerd'; };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(veld.value).then(klaar, () => { veld.select(); });
+        else veld.select();
+        break;
+      }
       case 'recheck-access':
         ObeyaState.refreshConfirmTeam();
         break;

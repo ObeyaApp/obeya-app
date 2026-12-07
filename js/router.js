@@ -28,6 +28,10 @@ const ObeyaRouter = (function () {
   // Alleen een gewone bestandsnaam: geen mappen, geen ".." en geen vreemde tekens.
   const NAAM = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
   const STUKKEN = 'stukken/';
+  // Een link naar een bord (idee 113): #/verbinden/<organisatie>/<repo> opent het
+  // verbindingsvenster met dat adres ingevuld. Namen zoals GitHub ze toestaat.
+  const EIGENAAR = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
+  const REPO = /^[A-Za-z0-9._-]{1,100}$/;
 
   function decode(deel) {
     try { return decodeURIComponent(deel); } catch (e) { return ''; }
@@ -43,10 +47,22 @@ const ObeyaRouter = (function () {
     return `#/${PADEN[view]}`;
   }
 
-  // Geeft { view, doc, helpPage } terug, of null als het adres geen scherm is.
+  // De link voor teamleden: het adres van de app met het bord erachter.
+  function connectLink(basis, owner, repo) {
+    if (!EIGENAAR.test(String(owner || '')) || !REPO.test(String(repo || '')) || String(repo).includes('..')) return '';
+    return `${String(basis || '').replace(/#.*$/, '')}#/verbinden/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+  }
+
+  // Geeft { view, doc, helpPage } terug, of { connect: { owner, repo } } bij
+  // een link naar een bord, of null als het adres geen scherm is.
   function fromHash(hash) {
     const delen = String(hash || '').replace(/^#\/?/, '').split('/').filter(Boolean);
     if (!String(hash || '').startsWith('#/') || !delen.length) return null;
+    if (decode(delen[0]).toLowerCase() === 'verbinden') {
+      const owner = delen.length === 3 ? decode(delen[1]) : '';
+      const repo = delen.length === 3 ? decode(delen[2]) : '';
+      return EIGENAAR.test(owner) && REPO.test(repo) && !repo.includes('..') ? { connect: { owner, repo } } : null;
+    }
     const view = WEERGAVEN[decode(delen[0]).toLowerCase()];
     if (!view) return null;
     const naam = delen.length === 2 ? decode(delen[1]) : '';
@@ -58,5 +74,5 @@ const ObeyaRouter = (function () {
     };
   }
 
-  return { toHash, fromHash };
+  return { toHash, fromHash, connectLink };
 })();

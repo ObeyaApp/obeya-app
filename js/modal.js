@@ -1519,24 +1519,63 @@ const ObeyaModal = (function () {
   // Instellingen en token komen uit twee bronnen (zie js/git-backend.js): de
   // eigenaar en repo staan er ook als het token ontbreekt, zodat dit scherm
   // altijd zo veel mogelijk ingevuld opent.
-  function viewGitConfig(gitTestResult, embedded) {
+  // prefill: { owner, repo } uit een link naar een bord (idee 113). Er
+  // verandert niets tot iemand zelf Opslaan & testen kiest.
+  function viewGitConfig(gitTestResult, embedded, prefill, access, bewerken) {
     const s = ObeyaGitBackend.getSettings();
     const token = ObeyaGitBackend.getToken();
+    const verbonden = ObeyaGitBackend.isConfigured();
+    const anders = !!(prefill && (prefill.owner !== s.owner || prefill.repo !== s.repo));
+    const owner = anders ? prefill.owner : s.owner;
+    const repo = anders ? prefill.repo : s.repo;
+    // De link voor teamleden en (voor de beheerder) alle feedback van de
+    // organisatie, alleen op een echte website: een link naar file:// werkt
+    // bij een ander niet.
+    const web = typeof location !== 'undefined' && /^https?:$/.test(location.protocol || '');
+    const link = verbonden && web ? ObeyaRouter.connectLink(`${location.origin}${location.pathname}`, s.owner, s.repo) : '';
+    const beheerder = verbonden && access && access.reason === 'admin';
+    // Het adres staat vast in beeld zodra het bekend is (keuze David, 7
+    // december 2026): zo verandert niemand het per ongeluk. Ander bord maakt
+    // de velden vrij; overstappen met niet-gedeelde wijzigingen vraagt dan nog
+    // om bevestiging (app.js). Echt afsluiten kan een app zonder server niet.
+    const vast = !!(owner && repo) && !bewerken;
+    const adresHint = anders
+      ? `<p class="field-hint git-link-hint">Ingevuld vanuit een link naar het bord <strong>${H.escapeHtml(prefill.owner)} / ${H.escapeHtml(prefill.repo)}</strong>.${verbonden ? ` Je bent nu verbonden met ${H.escapeHtml(s.owner)} / ${H.escapeHtml(s.repo)}: deel eerst je wijzigingen, en verbind dan met Opslaan &amp; testen.` : ' Plak je sleutel en kies Opslaan &amp; testen.'}</p>`
+      : s.isTeamRepo && !verbonden ? '<p class="field-hint">Het bord van het team staat al ingevuld; alleen je eigen sleutel hoeft er nog bij.</p>' : '';
     const onthouden = ObeyaGitBackend.isTokenRemembered();
     const standaard = s.branch === 'main' && s.path === 'data/obeya.json';
     return `
       ${titled('Verbinden met GitHub', embedded)}
       <p class="modal__description">Deelt de Obeya-data met een los GitHub-repo, zodat het team via commits kan samenwerken: elke opslag wordt een commit, dus wie wat wanneer wijzigde blijft altijd terug te vinden. Het token gaat rechtstreeks naar GitHub en nergens anders heen.</p>
+      ${link ? `<div class="git-team-link">
+        <p class="git-team-link__title"><strong>Link voor je team</strong></p>
+        <p class="field-hint" id="team-link-hint">Teamleden openen deze link: het adres van het bord staat dan al ingevuld, en ze plakken alleen hun eigen sleutel.</p>
+        <div class="input-with-button">
+          <input id="f-team-link" type="text" readonly value="${H.escapeHtml(link)}" aria-label="Link voor je team" aria-describedby="team-link-hint">
+          <button class="btn btn--small" type="button" data-action="copy-team-link">Kopiëren</button>
+        </div>
+        ${beheerder ? `<p class="field-hint"><a href="https://github.com/search?q=${encodeURIComponent(`org:${s.owner} label:feedback is:issue`)}&amp;type=issues" target="_blank" rel="noopener">Feedback van alle borden in ${H.escapeHtml(s.owner)}</a> op GitHub, met per melding het label van het bord.</p>` : ''}
+      </div>` : ''}
       <form class="git-config-form" data-action="git-save-config-form">
-        <div class="field">
+        ${vast ? `<div class="field git-address">
+          <p class="git-address__label">Bord</p>
+          <p class="git-address__value"><strong>${H.escapeHtml(owner)} / ${H.escapeHtml(repo)}</strong>${standaard ? '' : ` <span class="muted">(${H.escapeHtml(s.branch)}, ${H.escapeHtml(s.path)})</span>`}</p>
+          ${adresHint}
+          <button type="button" class="btn btn--ghost btn--small" data-action="git-edit-address">Ander bord</button>
+          <input type="hidden" id="f-git-owner" value="${H.escapeHtml(owner)}">
+          <input type="hidden" id="f-git-repo" value="${H.escapeHtml(repo)}">
+          <input type="hidden" id="f-git-branch" value="${H.escapeHtml(s.branch)}">
+          <input type="hidden" id="f-git-path" value="${H.escapeHtml(s.path)}">
+        </div>` : `        <div class="field">
           <label for="f-git-owner">Eigenaar (gebruiker of organisatie)</label>
-          <input id="f-git-owner" name="username" type="text" autocomplete="username" value="${H.escapeHtml(s.owner)}" placeholder="bijv. jouw-organisatie">
+          <input id="f-git-owner" name="username" type="text" autocomplete="username" value="${H.escapeHtml(owner)}" placeholder="bijv. jouw-organisatie">
         </div>
         <div class="field">
           <label for="f-git-repo">Repo</label>
-          <input id="f-git-repo" name="obeya-repo" type="text" autocomplete="off" value="${H.escapeHtml(s.repo)}" placeholder="obeya-data">
-          ${s.isTeamRepo ? '<p class="field-hint">Eigenaar en repo van het team staan al ingevuld; alleen je eigen token hoeft er nog bij.</p>' : ''}
+          <input id="f-git-repo" name="obeya-repo" type="text" autocomplete="off" value="${H.escapeHtml(repo)}" placeholder="obeya-data-teamnaam">
+          ${adresHint}
         </div>
+        `}
         <div class="field">
           <label for="f-git-token">Personal access token</label>
           <div class="input-with-button">
@@ -1548,14 +1587,14 @@ const ObeyaModal = (function () {
           </label>
           <p class="field-hint">Zonder dit vinkje geldt het token alleen zolang deze browser openstaat en vult je wachtwoordbeheerder het daarna opnieuw in — veiliger op een gedeeld of publiek bereikbaar adres. Fine-grained token, rechten beperkt tot precies dit repo, met "Contents: Read and write". <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Token aanmaken op GitHub ↗</a></p>
         </div>
-        <details class="advanced" ${standaard ? '' : 'open'}>
+        ${vast ? '' : `        <details class="advanced" ${standaard ? '' : 'open'}>
           <summary>Geavanceerd — branch en bestandspad</summary>
           <p class="field-hint">Deze staan voor vrijwel elk team vast; aanpassen hoeft alleen als jullie data ergens anders staat.</p>
           <div class="field-row">
             <div class="field"><label for="f-git-branch">Branch</label><input id="f-git-branch" name="obeya-branch" type="text" autocomplete="off" value="${H.escapeHtml(s.branch)}" placeholder="main"></div>
             <div class="field"><label for="f-git-path">Bestandspad in het repo</label><input id="f-git-path" name="obeya-path" type="text" autocomplete="off" value="${H.escapeHtml(s.path)}" placeholder="data/obeya.json"></div>
           </div>
-        </details>
+        </details>`}
         ${gitTestResultHtml(gitTestResult)}
         <div class="modal-actions">
           ${token ? '<button class="btn btn--ghost" type="button" data-action="git-disconnect">Verbinding verwijderen</button>' : '<span></span>'}
@@ -1980,7 +2019,7 @@ const ObeyaModal = (function () {
       roleGroups: () => viewRoleGroupsConfig(dataset),
       statusLabels: () => viewStatusLabelsConfig(dataset, true),
       display: () => viewDisplaySettings(dataset, true),
-      team: () => meFieldset(dataset, me, gate) + viewGitConfig(gitTestResult, true),
+      team: () => meFieldset(dataset, me, gate) + viewGitConfig(gitTestResult, true, (context || {}).prefill, access, !!(context || {}).editAddress),
       data: () => settingsDataSection(access),
     }[actief.id]();
     // De knoppen onderaan (zoals Sluiten) blijven werken.

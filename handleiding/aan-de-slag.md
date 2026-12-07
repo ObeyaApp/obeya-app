@@ -46,8 +46,8 @@ Klik **Generate token** en kopieer de code meteen: GitHub laat hem maar één ke
 
 # Stap 4: verbinden
 
-1. Klik rechtsboven op **Alleen in deze browser** (de doorgestreepte wolk) en dan op **Verbinden met team**.
-2. Controleer bij **Eigenaar** en **Repo** of daar de organisatie en het data-repo staan die de beheerder doorgaf. Staat er iets anders of niets, vul ze dan in. Plak daarna je sleutel.
+1. Kreeg je van de beheerder een link naar het bord? Open die: het verbindingsvenster opent met het adres al ingevuld. Anders klik je rechtsboven op **Alleen in deze browser** (de doorgestreepte wolk) en dan op **Verbinden met team**.
+2. Bovenaan staat bij **Bord** het adres: de organisatie en het data-repo. Is dat het bord dat de beheerder doorgaf, plak dan alleen je sleutel. Staat er een ander bord, kies **Ander bord** en vul bij **Eigenaar** de organisatie in (niet je eigen naam) en bij **Repo** de naam van het data-repo.
 3. Klik **Opslaan & testen**. Staat er "Verbonden als …", dan is het gelukt.
 4. Klik **Ophalen van team**: het voorbeeldbord maakt plaats voor het bord van je team.
 5. Kies bij [Instellingen](pagina:instellingen) → **Team en opslag** onder **Jij bent** je eigen naam. Zo staat bij elke wijziging wie het deed.

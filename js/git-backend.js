@@ -292,12 +292,33 @@ const ObeyaGitBackend = (function () {
   // --- publieke acties ------------------------------------------------
 
   // Het GitHub-team dat bepaalt wie mag bevestigen, of '' als dat niet
-  // geldt: alleen met het teamrepo uit team-config.js, en alleen als daar een
-  // team staat. Een eigen repo houdt de rollen in de app.
+  // geldt. Met het teamrepo uit team-config.js het team daaruit (verplicht:
+  // geen team betekent dat niemand mag). Met een eigen bord (idee 113) het
+  // team "<repo>-bevestigers", als de beheerder dat maakte; zonder dat team
+  // gelden de rollen in de app (zie confirmTeamOptional).
   function confirmTeam() {
-    const slug = typeof ObeyaTeamConfig !== 'undefined' && ObeyaTeamConfig ? String(ObeyaTeamConfig.confirmTeam || '').trim() : '';
-    if (!slug || !isConfigured()) return '';
-    return getSettings().isTeamRepo ? slug : '';
+    if (!isConfigured()) return '';
+    const s = getSettings();
+    if (s.isTeamRepo) return typeof ObeyaTeamConfig !== 'undefined' && ObeyaTeamConfig ? String(ObeyaTeamConfig.confirmTeam || '').trim() : '';
+    const slug = String(s.repo || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return slug ? `${slug}-bevestigers` : '';
+  }
+
+  // Hoort een opgeslagen uitgangsversie (sleutel "eigenaar/repo@branch:pad")
+  // bij een vroeger adres van het teamrepo, terwijl nu het teamrepo gekozen
+  // is? Dan is het repo verhuisd of hernoemd en hoort ze nog steeds hierbij.
+  function isFormerTeamRepo(key) {
+    if (!isConfigured() || !getSettings().isTeamRepo) return false;
+    const m = /^([^/]+)\/([^@]+)@/.exec(String(key || ''));
+    if (!m) return false;
+    const vroeger = (typeof ObeyaTeamConfig !== 'undefined' && ObeyaTeamConfig && ObeyaTeamConfig.formerDataRepos) || [];
+    return vroeger.map(parseOwnerRepoFromUrl).some((r) => r && r.owner.toLowerCase() === m[1].toLowerCase() && r.repo.toLowerCase() === m[2].toLowerCase());
+  }
+
+  // Bij een eigen bord is het team een keuze: bestaat het niet (of mag de
+  // sleutel het niet zien), dan gelden de rollen.
+  function confirmTeamOptional() {
+    return isConfigured() && !getSettings().isTeamRepo;
   }
 
   // De leden van een team in de organisatie die eigenaar is van het data-repo,
@@ -511,6 +532,8 @@ const ObeyaGitBackend = (function () {
     clearConfig,
     isConfigured,
     confirmTeam,
+    confirmTeamOptional,
+    isFormerTeamRepo,
     listTeamMembers,
     repoPermissions,
     testConnection,

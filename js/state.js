@@ -549,7 +549,25 @@ const ObeyaState = (function () {
 
   function readGitBase() {
     if (sessionBase === undefined) sessionBase = readGitBaseFromStorage();
-    return sessionBase && sessionBase.repo === repoKey() ? sessionBase : null;
+    const key = repoKey();
+    // Het teamrepo is verhuisd of hernoemd: de uitgangsversie van het oude
+    // adres hoort bij het nieuwe (review data-guardian, 7 december 2026).
+    // Alleen in het geheugen; ze wordt met de eigen data weer weggeschreven.
+    if (sessionBase && key && sessionBase.repo !== key && typeof ObeyaGitBackend.isFormerTeamRepo === 'function' && ObeyaGitBackend.isFormerTeamRepo(sessionBase.repo)) {
+      sessionBase = { ...sessionBase, repo: key };
+    }
+    return sessionBase && sessionBase.repo === key ? sessionBase : null;
+  }
+
+  // Overstappen naar een ander bord terwijl er nog niet-gedeelde wijzigingen
+  // zijn: bij het volgende ophalen kunnen die verloren gaan, dus eerst een
+  // bevestiging (review data-guardian, idee 113).
+  function boardSwitchNeedsConfirm(owner, repo) {
+    if (!ObeyaGitBackend.isConfigured()) return false;
+    const s = ObeyaGitBackend.getSettings() || {};
+    const anders = String(s.owner || '').toLowerCase() !== String(owner || '').toLowerCase()
+      || String(s.repo || '').toLowerCase() !== String(repo || '').toLowerCase();
+    return anders && hasUnsharedChanges();
   }
 
   function storeGitBase() {
@@ -783,6 +801,10 @@ const ObeyaState = (function () {
   function getConfirmGate() {
     const team = confirmTeamSlug();
     if (!team) return null;
+    // Bij een eigen bord telt het team pas als GitHub de leden gaf; tot dan,
+    // en zonder team, gelden de rollen.
+    const optioneel = typeof ObeyaGitBackend.confirmTeamOptional === 'function' && ObeyaGitBackend.confirmTeamOptional();
+    if (optioneel && !Array.isArray(confirmTeamState.logins)) return null;
     // De login die GitHub bij de laatste navraag gaf, niet de bewaarde.
     return { team, login: confirmTeamState.me, logins: confirmTeamState.logins, error: confirmTeamState.error, checking: confirmTeamState.checking };
   }
@@ -892,7 +914,8 @@ const ObeyaState = (function () {
   // Eén verzending tegelijk: een dubbelklik maakt geen tweede issue.
   async function sendFeedback(fields) {
     if (feedback.sending) return { ok: false, error: 'busy' };
-    const issue = ObeyaFeedback.newIssue({ ...fields, login: wieBenIk() });
+    const repo = ObeyaGitBackend.isConfigured() && typeof ObeyaGitBackend.getSettings === 'function' ? (ObeyaGitBackend.getSettings() || {}).repo : '';
+    const issue = ObeyaFeedback.newIssue({ ...fields, login: wieBenIk(), board: repo || '' });
     if (!issue) return { ok: false, error: 'empty' };
     feedback = { ...feedback, sending: true };
     try {
@@ -2071,6 +2094,7 @@ const ObeyaState = (function () {
     getGitIdentity,
     getConfirmGate,
     refreshConfirmTeam,
+    boardSwitchNeedsConfirm,
     boardSettingsAccess,
     getMe,
     setMe,

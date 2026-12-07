@@ -25,10 +25,13 @@ const ObeyaFeedback = (function () {
     return s ? s[1] : 'Opmerking';
   }
 
-  function labels(soort, view) {
+  // bord: de naam van het data-repo, zodat feedback van alle borden in één
+  // overzicht van de organisatie te herkennen is (idee 113).
+  function labels(soort, view, bord) {
     const s = SOORTEN.some(([k]) => k === soort) ? soort : 'opmerking';
     const t = TABBLADEN.includes(view) ? view : 'overig';
-    return [LABEL, `feedback:${s}`, `tabblad:${t}`];
+    const b = String(bord || '').toLowerCase().replace(/[^a-z0-9._-]+/g, '-').slice(0, 44);
+    return [LABEL, `feedback:${s}`, `tabblad:${t}`, ...(b ? [`bord:${b}`] : [])];
   }
 
   // Een @naam of #12 in vrije tekst maakt op GitHub een melding of een
@@ -69,7 +72,7 @@ const ObeyaFeedback = (function () {
       contextRegels(f.context).map((r) => `- ${onschadelijk(r)}`).join('\n'),
       `_Ingediend via de feedbackknop van het Obeya-bord${f.login ? ` door ${onschadelijk('@' + f.login)}` : ''}._`,
     ].join('\n\n');
-    return { title: titel(f.soort, tekst), body, labels: labels(f.soort, f.context && f.context.view) };
+    return { title: titel(f.soort, tekst), body, labels: labels(f.soort, f.context && f.context.view, f.board) };
   }
 
   // Een issue-adres om zonder verbinding via GitHub in te dienen.

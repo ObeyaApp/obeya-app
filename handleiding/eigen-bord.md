@@ -21,22 +21,24 @@ Deze pagina is voor de **beheerder**: wie voor een team een eigen bord opzet, in
 
 1. Open het sjabloon: [github.com/ObeyaApp/obeya-data-sjabloon](https://github.com/ObeyaApp/obeya-data-sjabloon).
 2. Klik **Use this template** → **Create a new repository**.
-3. Kies bij **Owner** je organisatie en geef een naam, bijvoorbeeld *obeya-teamnaam*.
+3. Kies bij **Owner** je organisatie en noem het repo **obeya-data-** met de naam van je team erachter, bijvoorbeeld *obeya-data-teamnaam*. Met die vaste naamgeving herken je de borden van alle teams.
 4. Kies **Private**. Anders kan iedereen het bord van je team lezen.
 5. Klik **Create repository**. Dit is het *data-repo*: het bord staat erin, nog leeg.
 
 # Stap 3: toegang en sleutels
 
-1. Maak een team voor de leden: *Teams* → **New team**, bijvoorbeeld *obeya-teamnaam*. Geef het team bij *Repositories* het recht **Write** op het data-repo.
+1. Maak een team voor de leden: *Teams* → **New team**, bijvoorbeeld *obeya-data-teamnaam*. Geef het team bij *Repositories* het recht **Write** op het data-repo.
 2. Sta bij *Settings → Personal access tokens* fine-grained tokens toe, en kies of je ze eerst zelf goedkeurt. Dat raden we aan.
-3. Maak je eigen sleutel zoals in [Aan de slag, stap 3](pagina:aan-de-slag#stap-3-een-eigen-sleutel-maken): je organisatie als *Resource owner* en alleen het data-repo uit stap 2. Het recht *Members* heb je bij een eigen bord niet nodig.
+3. Maak je eigen sleutel zoals in [Aan de slag, stap 3](pagina:aan-de-slag#stap-3-een-eigen-sleutel-maken): je organisatie als *Resource owner* en alleen het data-repo uit stap 2. Het recht *Members* (Read-only) heb je alleen nodig als je bevestigers in GitHub regelt (zie stap 4).
 
 # Stap 4: verbinden en inrichten
 
 1. Klik in de app op **Alleen in deze browser** (de doorgestreepte wolk) en dan op **Verbinden met team**.
-2. Vul bij **Eigenaar** je organisatie in en bij **Repo** de naam van het data-repo. Staat er al een ander adres, vervang het dan. Plak je sleutel, klik **Opslaan & testen** en daarna **Ophalen van team**.
+2. Staat bij **Bord** al een ander adres, kies dan **Ander bord**. Vul bij **Eigenaar** je organisatie in (niet je eigen naam) en bij **Repo** de naam van het data-repo. Plak je sleutel, klik **Opslaan & testen** en daarna **Ophalen van team**. Daarna staat het adres vast in beeld, zodat niemand het per ongeluk wijzigt.
 3. Vul bij [Instellingen](pagina:instellingen) → **Bord** de naam van het bord en de visie in, bij **Rollen** de rollen en bij **Eigenaren** de mensen van het team.
 4. Wie in het overleg wijzigingen mag bevestigen, regel je bij **Rollen** met **mag bevestigen**. Kies een kleine groep: wie mag bevestigen, mag ook de instellingen van het bord wijzigen, net als jij als beheerder (beheerrechten op het data-repo).
+
+   Liever dat GitHub het bepaalt? Maak dan een team met de naam van het data-repo en **-bevestigers** erachter, bijvoorbeeld *obeya-data-teamnaam-bevestigers*, en zet de bevestigers daarin. Dan gelden de rollen daarvoor niet meer, en kan niemand zich in de app als bevestiger voordoen. Teamleden hebben daarvoor in hun sleutel het recht *Members* (Read-only) nodig.
 5. Zet de eerste thema's op het [Bord](pagina:bord) met **+ Thema** en klik **Delen met team**.
 
 Heb je al een bord als export uit de app, kies dan na stap 2 bij *Instellingen → Data* **Importeren**, en daarna **Delen met team**.
@@ -50,7 +52,9 @@ Per collega:
 3. Zet de persoon in het team uit stap 3.
 4. Keur de sleutel goed zodra het verzoek binnenkomt: *Settings → Personal access tokens → Pending requests*.
 5. Vul bij **Eigenaren** de GitHub-login van de persoon in.
-6. Stuur de link naar [Aan de slag](pagina:aan-de-slag), met de naam van je organisatie en van het data-repo: die vullen teamleden in bij het verbinden.
+6. Stuur de **link voor je team** uit *Instellingen → Team en opslag*, samen met [Aan de slag](pagina:aan-de-slag). Wie die link opent, krijgt het adres van het bord al ingevuld en plakt alleen de eigen sleutel.
+
+Feedback uit de app komt als issue in het data-repo, met een label met de naam van het bord. Als beheerder zie je bij *Team en opslag* een link naar de feedback van alle borden in je organisatie, in één lijst.
 
 # Iemand vertrekt
 

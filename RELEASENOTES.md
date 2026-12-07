@@ -4,6 +4,17 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.81.0 — 2026-12-07
+
+### Nieuw
+- **Link voor je team** — onder *Team en opslag* staat een link naar het bord. Wie die opent, krijgt het adres van het bord al ingevuld en plakt alleen de eigen sleutel.
+- **Bevestigers per bord** — met een GitHub-team `<repo>-bevestigers` bepaalt GitHub wie op dat bord mag bevestigen; zonder zo'n team gelden de rollen in de app.
+- **Feedback per bord** — feedback krijgt een label met de naam van het bord, en de beheerder heeft een link naar de feedback van alle borden in de organisatie.
+
+### Gewijzigd
+- **Adres van het bord vast in beeld** — bij *Team en opslag* staat het adres als tekst; met **Ander bord** kies je een ander. Overstappen met wijzigingen die nog niet gedeeld zijn, vraagt eerst om bevestiging.
+- **Vaste naamgeving** — het data-repo van een team heet `obeya-data-<team>`.
+
 ## 0.80.0 — 2026-12-07
 
 ### Nieuw
