@@ -58,9 +58,19 @@ Per collega:
 5. Vul bij **Eigenaren** de GitHub-login van de persoon in.
 6. Stuur de e-mail uit *Instellingen → Team en opslag* → **Teamleden uitnodigen** (alleen de beheerder ziet hem). Daarin staan de link naar het bord en de instellingen voor de sleutel al ingevuld, met jullie organisatie en data-repo. Kopieer de tekst en plak hem in een nieuwe e-mail: in Outlook en Gmail komt hij opgemaakt mee, met het Obeya-logo bovenaan en klikbare links. Wie de link opent, krijgt het adres van het bord ingevuld en plakt alleen de eigen sleutel. Deel je de link in Teams of een chat, dan verschijnt er een kaartje met het Obeya-logo; de naam van jullie bord staat daar niet op. [Aan de slag](pagina:aan-de-slag) toont dezelfde namen zodra iemand verbonden is.
 
-Als beheerder zie je bij *Team en opslag* ook een **checklist**: wat de app zelf kan nagaan staat op *Klaar* of *Nog doen*, en wat alleen op GitHub te zien is (teams, uitnodigingen, sleutels goedkeuren) op *Zelf nagaan*, met een link naar de juiste pagina. Staat het bord op een persoonlijk account, dan waarschuwt de checklist: daar kunnen collega's met een eigen sleutel niet bij.
+Als beheerder zie je bij *Team en opslag* ook een **checklist**: wat de app zelf kan nagaan staat op *Klaar* of *Nog doen*, en wat alleen op GitHub te zien is (teams, uitnodigingen, sleutels goedkeuren) op *Zelf nagaan*, met een link naar de juiste pagina. Staat het bord op een persoonlijk account, dan waarschuwt de checklist: daar kunnen collega's met een eigen sleutel niet bij. Met een GitHub-team bij het bord gaat de checklist ook na of het ledenteam schrijfrecht (*Write*) heeft op het data-repo.
 
 Feedback uit de app komt als issue in het data-repo, met een label met de naam van het bord. Als beheerder zie je bij *Team en opslag* een link naar de feedback van alle borden in je organisatie, in één lijst.
+
+# Een nieuw lid kan geen sleutel maken
+
+GitHub toont bij het maken van een sleutel alleen organisaties waar je lid van bent, en alleen repo's waar je bij kunt. Loop dan na:
+
+1. **Lid van de organisatie?** Bij *People* → *Invitations* zie je of de uitnodiging nog openstaat. Eist de organisatie tweestapsverificatie (*Settings* → *Authentication security*), dan kan iemand zonder 2FA de uitnodiging niet accepteren: laat het lid eerst 2FA aanzetten ([Aan de slag, stap 1](pagina:aan-de-slag#stap-1-een-github-account)) en de uitnodiging opnieuw openen.
+2. **Sleutels toegestaan?** Bij *Settings* → *Personal access tokens* → *Settings* moet *Allow access via fine-grained personal access tokens* aan staan.
+3. **In het ledenteam, en heeft dat team Write op het data-repo?** De checklist bij *Team en opslag* zegt het; anders bij *Teams* → het ledenteam → *Repositories*.
+4. **Sleutel te vroeg gemaakt?** Maakte het lid de sleutel voordat 1 tot 3 klopten, dan staat het data-repo er niet in. Pas de sleutel op GitHub aan (*Repository access*) of maak een nieuwe.
+5. **Goedgekeurd?** Keur de sleutel goed bij *Settings* → *Personal access tokens* → *Pending requests*.
 
 # Iemand vertrekt
 

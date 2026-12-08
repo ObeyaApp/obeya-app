@@ -919,6 +919,35 @@ const ObeyaState = (function () {
     return githubTeams.forRepo && githubTeams.forRepo === repoKey() ? githubTeams : { loading: false, teams: null, error: '', forRepo: '' };
   }
 
+  // Welk recht de teams van het bord op het data-repo hebben, voor de
+  // checklist van de beheerder. Alleen in het geheugen, per bord en team;
+  // opgehaald als Team en opslag opengaat.
+  let teamToegang = { loading: false, teams: null, error: '', forKey: '' };
+  function teamToegangKey() {
+    const team = confirmTeamSlug();
+    return team && repoKey() ? `${repoKey()}|${team}` : '';
+  }
+  async function loadTeamAccess() {
+    const key = teamToegangKey();
+    if (!key || typeof ObeyaGitBackend.teamsRepoAccess !== 'function') return;
+    if (teamToegang.loading && teamToegang.forKey === key) return;
+    teamToegang = { loading: true, teams: teamToegang.forKey === key ? teamToegang.teams : null, error: '', forKey: key };
+    notify();
+    let r;
+    try {
+      r = await ObeyaGitBackend.teamsRepoAccess(confirmTeamSlug());
+    } catch (err) {
+      r = { ok: false, error: 'network' };
+    }
+    if (teamToegangKey() !== key) return;
+    teamToegang = r.ok ? { loading: false, teams: r.teams, error: '', forKey: key } : { loading: false, teams: teamToegang.teams, error: r.error || 'unknown', forKey: key };
+    notify();
+  }
+  function getTeamAccess() {
+    const key = teamToegangKey();
+    return key && teamToegang.forKey === key ? teamToegang : { loading: false, teams: null, error: '', forKey: '' };
+  }
+
   function refreshConfirmTeamQuietly() {
     refreshConfirmTeam().catch((err) => console.warn('Bevestigers konden niet worden opgehaald:', err));
   }
@@ -2145,6 +2174,8 @@ const ObeyaState = (function () {
     refreshConfirmTeam,
     setGithubTeam,
     loadGithubTeams,
+    loadTeamAccess,
+    getTeamAccess,
     getGithubTeams,
     getRepoFullName: () => beheer.fullName || '',
     // 'Organization', 'User' of '' (nog niet bekend).

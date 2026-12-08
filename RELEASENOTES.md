@@ -4,6 +4,15 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.87.0 — 2026-12-08
+
+### Nieuw
+- **Checklist: schrijfrecht van het ledenteam** — met een GitHub-team bij het bord gaat de checklist voor de beheerder na of het ledenteam *Write* heeft op het data-repo. Zonder dat recht kan een nieuw lid geen sleutel voor het bord maken; de checklist zegt dan waar je het regelt.
+- **Handleiding: een nieuw lid kan geen sleutel maken** — de vijf dingen om na te lopen, in *Een eigen bord opzetten*.
+
+### Gewijzigd
+- **Uitnodiging noemt tweestapsverificatie** — eist de organisatie 2FA, dan kan iemand zonder 2FA de uitnodiging niet accepteren; de e-mail zegt nu dat je die eerst aanzet.
+
 ## 0.86.0 — 2026-12-08
 
 ### Gewijzigd

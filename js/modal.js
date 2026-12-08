@@ -1617,6 +1617,28 @@ const ObeyaModal = (function () {
       : !team ? stap('doen', `kies het GitHub-team van het bord bij ${ga('roles', 'Rollen')}, dan bepaalt GitHub wie mag bevestigen.`)
         : gate && gate.error && gate.error !== 'network' ? stap('let', `het GitHub-team <strong>${H.escapeHtml(team)}</strong> is gekozen, maar de app kan wie mag bevestigen niet vinden. Zie ${ga('roles', 'Rollen')}.`)
           : stap('klaar', `GitHub-team van het bord: <strong>${H.escapeHtml((gate && gate.team) || team)}</strong>.`);
+    // Schrijfrecht van het ledenteam op het data-repo: zonder dat kan een
+    // nieuw lid er geen sleutel voor maken, want GitHub toont het repo dan
+    // niet. Zolang het nagaan loopt, nog geen stap.
+    const ta = o.teamAccess || {};
+    const naarRepos = (slug) => extern(`https://github.com/orgs/${org}/teams/${encodeURIComponent(slug)}/repositories`, 'Repositories van het team op GitHub');
+    const opnieuw = '<button type="button" class="doc-link" data-action="recheck-team-access">Opnieuw nagaan</button>';
+    const namen = (lijst) => lijst.map((t) => `<strong>${H.escapeHtml(t.name)}</strong>`).join(', ');
+    const toegangStap = (() => {
+      if (persoonlijk || !team || (!ta.teams && !ta.error)) return '';
+      if (!ta.teams) {
+        return ta.error === 'no-permission'
+          ? stap('zelf', `schrijfrecht van het ledenteam op <strong>${H.escapeHtml(o.repo)}</strong>: de app kan dat niet nagaan, omdat je sleutel het recht <em>Members: Read-only</em> mist. ${naarRepos(team)}`)
+          : stap('zelf', `schrijfrecht van het ledenteam op <strong>${H.escapeHtml(o.repo)}</strong> kon niet worden nagegaan. ${naarRepos(team)} · ${opnieuw}`);
+      }
+      const leden = ta.teams.filter((t) => !t.confirm);
+      const schrijvers = leden.filter((t) => t.access === 'write');
+      const lezers = leden.filter((t) => t.access === 'read');
+      const ledenteam = leden.find((t) => !t.parent) || leden[0] || { slug: team };
+      if (schrijvers.length) return stap('klaar', `schrijfrecht op <strong>${H.escapeHtml(o.repo)}</strong>: ${namen(schrijvers)}. Wie daarin zit, kan een sleutel voor het data-repo maken.`);
+      if (lezers.length) return stap('let', `${namen(lezers)} heeft alleen leesrecht op <strong>${H.escapeHtml(o.repo)}</strong>: teamleden kunnen het bord wel ophalen maar niet delen. Geef het ledenteam de rol <strong>Write</strong>. ${naarRepos(ledenteam.slug)} · ${opnieuw}`);
+      return stap('let', `geen team onder <strong>${H.escapeHtml((gate && gate.parentName) || team)}</strong> heeft recht op <strong>${H.escapeHtml(o.repo)}</strong>. Nieuwe leden kunnen er dan geen sleutel voor maken, want GitHub toont het repo niet. Geef het ledenteam bij <em>Repositories</em> de rol <strong>Write</strong>. ${naarRepos(ledenteam.slug)} · ${opnieuw}`);
+    })();
     const info = ObeyaData.getBoardSettings(ds);
     const eigenaren = ObeyaData.getOwnerOptions(ds);
     const metLogin = eigenaren.filter((n) => ObeyaData.getPerson(ds, n).github).length;
@@ -1627,6 +1649,7 @@ const ObeyaModal = (function () {
           ${stap('klaar', `verbonden met <strong>${H.escapeHtml(o.owner)} / ${H.escapeHtml(o.repo)}</strong>, en jij bent beheerder van het data-repo.`)}
           ${persoonlijk ? stap('let', `dit bord staat op een persoonlijk account. Collega's kunnen er met een eigen sleutel niet bij. Zet het data-repo in een organisatie; zie <button type="button" class="doc-link" data-action="open-help" data-page="eigen-bord">Een eigen bord opzetten</button>.`) : ''}
           ${teamStap}
+          ${toegangStap}
           ${stap(info.name && info.vision ? 'klaar' : 'doen', `naam en visie van het bord${info.name && info.vision ? '' : ` invullen bij ${ga('board', 'Bord')}`}.`)}
           ${stap(allemaal ? 'klaar' : 'doen', `${metLogin} van de ${eigenaren.length} eigenaren hebben een GitHub-login${allemaal ? '' : `. Vul die aan bij ${ga('owners', 'Eigenaren')}, zodat wijzigingen op naam komen`}.`)}
           ${persoonlijk ? '' : stap('zelf', `teams in <strong>${H.escapeHtml(o.owner)}</strong>: een hoofdteam voor je team, met een subteam voor de leden (recht Write op <strong>${H.escapeHtml(o.repo)}</strong>) en een subteam met <strong>bevestig</strong> in de naam. ${extern(`https://github.com/orgs/${org}/teams`, 'Teams op GitHub')}`)}
@@ -1673,7 +1696,7 @@ const ObeyaModal = (function () {
       ${titled('Verbinden met GitHub', embedded)}
       <p class="modal__description">Deelt de Obeya-data met een los GitHub-repo, zodat het team via commits kan samenwerken: elke opslag wordt een commit, dus wie wat wanneer wijzigde blijft altijd terug te vinden. Het token gaat rechtstreeks naar GitHub en nergens anders heen.</p>
       ${link ? inviteBlock({ link, hernoemd, canon, beheerder, repo: hernoemd ? canon[2] : s.repo, ownerName: hernoemd ? canon[1] : s.owner, ownerType: x.ownerType, dataset: x.dataset, me: x.me }) : ''}
-      ${beheerder && x.dataset ? adminChecklist({ owner: hernoemd ? canon[1] : s.owner, repo: hernoemd ? canon[2] : s.repo, ownerType: x.ownerType, dataset: x.dataset, gate: x.gate }) : ''}
+      ${beheerder && x.dataset ? adminChecklist({ owner: hernoemd ? canon[1] : s.owner, repo: hernoemd ? canon[2] : s.repo, ownerType: x.ownerType, dataset: x.dataset, gate: x.gate, teamAccess: x.teamAccess }) : ''}
       <form class="git-config-form" data-action="git-save-config-form">
         ${vast ? `<div class="field git-address">
           <p class="git-address__label">Bord</p>
@@ -2138,7 +2161,7 @@ const ObeyaModal = (function () {
       roleGroups: () => viewRoleGroupsConfig(dataset),
       statusLabels: () => viewStatusLabelsConfig(dataset, true),
       display: () => viewDisplaySettings(dataset, true),
-      team: () => meFieldset(dataset, me, gate) + viewGitConfig(gitTestResult, true, (context || {}).prefill, access, !!(context || {}).editAddress, { fullName: meer.repoFullName, ownerType: meer.repoOwnerType, dataset, me, gate }),
+      team: () => meFieldset(dataset, me, gate) + viewGitConfig(gitTestResult, true, (context || {}).prefill, access, !!(context || {}).editAddress, { fullName: meer.repoFullName, ownerType: meer.repoOwnerType, teamAccess: meer.teamAccess, dataset, me, gate }),
       data: () => settingsDataSection(access),
     }[actief.id]();
     // De knoppen onderaan (zoals Sluiten) blijven werken.

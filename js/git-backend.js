@@ -225,14 +225,14 @@ const ObeyaGitBackend = (function () {
 
   // --- low-level request --------------------------------------------------
 
-  async function request(config, method, path, body) {
+  async function request(config, method, path, body, accept) {
     let res;
     try {
       res = await fetch(`${API_BASE}${path}`, {
         method,
         headers: {
           Authorization: `Bearer ${config.token}`,
-          Accept: 'application/vnd.github+json',
+          Accept: accept || 'application/vnd.github+json',
           'X-GitHub-Api-Version': API_VERSION,
           ...(body ? { 'Content-Type': 'application/json' } : {}),
         },
@@ -321,6 +321,33 @@ const ObeyaGitBackend = (function () {
     const gekozen = precies.length === 1 ? precies[0] : kandidaten.length === 1 ? kandidaten[0] : null;
     if (!gekozen) return { ok: false, error: kandidaten.length ? 'ambiguous' : 'no-confirm-team', parentName: naam };
     return { ok: true, slug: String(gekozen.slug), name: String(gekozen.name || gekozen.slug), parentName: naam };
+  }
+
+  // Welk recht het team van het bord en zijn subteams hebben op het data-repo
+  // (een recht van het hoofdteam erven de subteams). Zonder schrijfrecht kan
+  // een nieuw lid geen sleutel voor het repo maken: GitHub toont het repo dan
+  // niet. Het token heeft daarvoor "Members: Read-only" nodig, zoals voor de
+  // bevestigers. access: 'write' (Write, Maintain of Admin), 'read' of 'none'.
+  async function teamsRepoAccess(slug, config) {
+    const cfg = config || getConfig();
+    if (!cfg) return { ok: false, error: 'not-configured' };
+    const org = encodeURIComponent(cfg.owner);
+    const fout = (r) => ({ ok: false, error: r.status === 403 ? 'no-permission' : r.status === 404 ? 'no-team' : errorFor(r.status), status: r.status });
+    const team = await request(cfg, 'GET', `/orgs/${org}/teams/${encodeURIComponent(slug)}`);
+    if (!team.ok) return fout(team);
+    const sub = await request(cfg, 'GET', `/orgs/${org}/teams/${encodeURIComponent(slug)}/teams?per_page=100`);
+    if (!sub.ok) return fout(sub);
+    const teams = [team.json].concat(Array.isArray(sub.json) ? sub.json : [])
+      .filter((t) => t && t.slug)
+      .map((t, i) => ({ slug: String(t.slug), name: String(t.name || t.slug), parent: i === 0, confirm: BEVESTIG.test(t.name || '') || BEVESTIG.test(t.slug) }));
+    for (const t of teams) {
+      const r = await request(cfg, 'GET', `/orgs/${org}/teams/${encodeURIComponent(t.slug)}/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`, null, 'application/vnd.github.v3.repository+json');
+      if (r.status === 404) { t.access = 'none'; continue; }
+      if (!r.ok) return fout(r);
+      const p = (r.json && r.json.permissions) || {};
+      t.access = p.admin || p.maintain || p.push ? 'write' : p.pull || p.triage ? 'read' : 'none';
+    }
+    return { ok: true, teams };
   }
 
   // De leden van een team in de organisatie die eigenaar is van het data-repo,
@@ -540,6 +567,7 @@ const ObeyaGitBackend = (function () {
     isConfigured,
     listOrgTeams,
     findConfirmTeam,
+    teamsRepoAccess,
     listTeamMembers,
     repoPermissions,
     testConnection,

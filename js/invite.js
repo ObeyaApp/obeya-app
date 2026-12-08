@@ -57,7 +57,10 @@ const ObeyaInvite = (function () {
     const intro = `Ons team werkt met ${bord ? `het Obeya-bord "${bord}"` : 'een Obeya-bord'}. Zo doe je mee; reken op een kwartier, één keer.`;
     const stappen = [
       { regel: ['Maak een gratis GitHub-account als je er nog geen hebt: ', { url: SIGNUP_URL }, '. Stuur mij je gebruikersnaam.'] },
-      { regel: [`Je krijgt van GitHub een uitnodiging voor de organisatie ${g.owner}. Klik in die mail op Join.`] },
+      {
+        regel: [`Je krijgt van GitHub een uitnodiging voor de organisatie ${g.owner}. Klik in die mail op Join.`],
+        onder: [['Vraagt GitHub om tweestapsverificatie (2FA), zet die dan eerst aan bij Settings → Password and authentication, bijvoorbeeld met Microsoft Authenticator; anders kun je niet lid worden.']],
+      },
       {
         regel: ['Maak een sleutel (token), een soort wachtwoord waarmee de app namens jou het bord leest en opslaat: ', { url: TOKEN_URL }],
         onder: [

@@ -85,9 +85,21 @@
     if (!gt.teams && !gt.loading && !gt.error) ObeyaState.loadGithubTeams();
   }
 
+  // Team en opslag open voor de beheerder, met een GitHub-team: nagaan welk
+  // recht de teams op het data-repo hebben (checklist). Eén keer per bord en
+  // team; opnieuw met Opnieuw nagaan.
+  function laadTeamToegangAlsNodig() {
+    const sel = ObeyaState.getSelection();
+    if (!sel || sel.type !== 'settings' || !sel.context || sel.context.section !== 'team' || !ObeyaState.isGitConfigured()) return;
+    if (ObeyaState.boardSettingsAccess().reason !== 'admin') return;
+    const ta = ObeyaState.getTeamAccess();
+    if (!ta.forKey && !ta.loading) ObeyaState.loadTeamAccess();
+  }
+
   function render() {
     try {
       laadTeamsAlsNodig();
+      laadTeamToegangAlsNodig();
       renderApp();
       syncUrl(false);
       setTimeout(volgVenster, 0);
@@ -251,7 +263,7 @@
                 toggleAll: ObeyaHistoryView.allToggle(ObeyaState.getShowAllChanges(), 'timeline'),
               } : { mode: 'notes' } })}</main>
       ${ObeyaInstall.render(ObeyaState.isPresentationMode())}
-      ${ObeyaModal.render(dataset, selection, ObeyaState.getEditingNoteId(), ObeyaState.getGitTestResult(), ObeyaState.getPendingMerge(), ObeyaState.getReview(), { me: ObeyaState.getMe(), gate: ObeyaState.getConfirmGate(), access: ObeyaState.boardSettingsAccess(), githubTeams: ObeyaState.getGithubTeams(), repoFullName: ObeyaState.getRepoFullName(), repoOwnerType: ObeyaState.getRepoOwnerType(), rejecting: ObeyaState.getRejectingChange(), problems: ObeyaState.getRevertProblems(), showAll: ObeyaState.getShowAllChanges(), feedback: ObeyaState.getFeedback() })}
+      ${ObeyaModal.render(dataset, selection, ObeyaState.getEditingNoteId(), ObeyaState.getGitTestResult(), ObeyaState.getPendingMerge(), ObeyaState.getReview(), { me: ObeyaState.getMe(), gate: ObeyaState.getConfirmGate(), access: ObeyaState.boardSettingsAccess(), githubTeams: ObeyaState.getGithubTeams(), repoFullName: ObeyaState.getRepoFullName(), repoOwnerType: ObeyaState.getRepoOwnerType(), teamAccess: ObeyaState.getTeamAccess(), rejecting: ObeyaState.getRejectingChange(), problems: ObeyaState.getRevertProblems(), showAll: ObeyaState.getShowAllChanges(), feedback: ObeyaState.getFeedback() })}
     `;
 
     openDetails.forEach((id) => { const d = document.getElementById(id); if (d) d.open = true; });
@@ -1853,6 +1865,9 @@
       }
       case 'recheck-access':
         ObeyaState.refreshConfirmTeam();
+        break;
+      case 'recheck-team-access':
+        ObeyaState.loadTeamAccess();
         break;
       case 'load-github-teams':
         ObeyaState.loadGithubTeams();
