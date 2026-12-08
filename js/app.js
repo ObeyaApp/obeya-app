@@ -1834,8 +1834,21 @@
           clearTimeout(target._terug);
           target._terug = setTimeout(() => { target.textContent = label; if (status) status.textContent = ''; }, 3000);
         };
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(veld.value).then(klaar, () => { veld.select(); });
-        else veld.select();
+        const alsTekst = () => {
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(veld.value).then(klaar, () => { veld.select(); });
+          else veld.select();
+        };
+        // De e-mail gaat ook opgemaakt mee (logo bovenaan, klikbare links):
+        // Outlook en Gmail plakken die versie, een programma zonder opmaak de
+        // platte tekst. Lukt dat niet, dan alleen de tekst.
+        const opgemaakt = action === 'copy-invite-mail' && document.getElementById('invite-mail-html');
+        if (opgemaakt && navigator.clipboard && navigator.clipboard.write && typeof ClipboardItem === 'function') {
+          const item = new ClipboardItem({
+            'text/plain': new Blob([veld.value], { type: 'text/plain' }),
+            'text/html': new Blob([opgemaakt.innerHTML], { type: 'text/html' }),
+          });
+          navigator.clipboard.write([item]).then(klaar, alsTekst);
+        } else alsTekst();
         break;
       }
       case 'recheck-access':

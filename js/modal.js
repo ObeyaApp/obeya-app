@@ -1569,7 +1569,7 @@ const ObeyaModal = (function () {
   function inviteBlock(o) {
     const bord = o.dataset ? ObeyaData.getBoardSettings(o.dataset).name : '';
     const m = o.beheerder && o.ownerType === 'Organization'
-      ? ObeyaInvite.mail({ owner: o.ownerName, repo: o.repo, link: o.link, boardName: bord, sender: o.me ? o.me.name : '' }) : null;
+      ? ObeyaInvite.mail({ owner: o.ownerName, repo: o.repo, link: o.link, boardName: bord, sender: o.me ? o.me.name : '', logo: ObeyaInvite.kopUrl(o.link) }) : null;
     return `<div class="git-team-link">
         <p class="git-team-link__title"><strong>Teamleden uitnodigen</strong></p>
         <p class="field-hint" id="team-link-hint">Teamleden openen deze link: het adres van het bord staat dan al ingevuld, en ze plakken alleen hun eigen sleutel.${o.hernoemd ? ` Het bord heet op GitHub nu <strong>${H.escapeHtml(o.canon[1])} / ${H.escapeHtml(o.canon[2])}</strong>; de link gebruikt die naam.` : ''}</p>
@@ -1579,7 +1579,9 @@ const ObeyaModal = (function () {
         </div>
         ${m ? `<details class="invite-mail" id="invite-mail">
           <summary>E-mail voor een nieuw teamlid</summary>
-          <p class="field-hint" id="invite-mail-hint">Met de link en de instellingen voor de sleutel al ingevuld. Kopieer de tekst en plak hem in een nieuwe e-mail; het onderwerp <strong>${H.escapeHtml(m.subject)}</strong> staat er dan al in.</p>
+          <p class="field-hint" id="invite-mail-hint">Met de link en de instellingen voor de sleutel al ingevuld. Kopieer de tekst en plak hem in een nieuwe e-mail: het logo bovenaan en de links komen mee, en het onderwerp <strong>${H.escapeHtml(m.subject)}</strong> staat er dan al in.</p>
+          <img class="invite-mail__kop" src="img/mail-kop.png" width="600" height="120" alt="Bovenaan de e-mail: het Obeya-logo met de tekst Obeya, het digitale bord van je team">
+          <template id="invite-mail-html">${m.html}</template>
           <label class="invite-mail__label" for="f-invite-mail">Tekst van de e-mail</label>
           <textarea id="f-invite-mail" readonly rows="12" aria-describedby="invite-mail-hint">${H.escapeHtml(m.body)}</textarea>
           <div class="invite-mail__actions">

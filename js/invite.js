@@ -28,34 +28,80 @@ const ObeyaInvite = (function () {
     ];
   }
 
-  // { subject, body } of null als de gegevens niet kloppen.
-  // o: { owner, repo, link, boardName, sender }
+  // De kop van de opgemaakte e-mail: het logo naast de app, dus op hetzelfde
+  // adres als de link (GitHub Pages of de eigen hosting). Leeg via file://.
+  function kopUrl(basis) {
+    const b = String(basis || '').replace(/[?#].*$/, '');
+    if (!/^https?:\/\/[^\s"'<>]+$/.test(b)) return '';
+    return `${b.replace(/[^/]*$/, '')}img/mail-kop.png`;
+  }
+
+  const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  // Een regel als reeks stukken: tekst, of { url } voor een link. Zo komt
+  // dezelfde inhoud als platte tekst en als opgemaakte e-mail uit één bron.
+  const alsTekst = (stukken) => stukken.map((s) => (typeof s === 'string' ? s : s.url)).join('');
+  const alsHtml = (stukken) => stukken.map((s) => (typeof s === 'string' ? esc(s) : `<a href="${esc(s.url)}">${esc(s.url)}</a>`)).join('');
+
+  const LETTER = 'font-family:Segoe UI,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2933';
+
+  // { subject, body, html } of null als de gegevens niet kloppen. body is de
+  // platte tekst (het tekstvak en mailprogramma's zonder opmaak), html dezelfde
+  // mail opgemaakt met het logo bovenaan, als o.logo een http(s)-adres is.
+  // o: { owner, repo, link, boardName, sender, logo }
   function mail(o) {
     const g = o || {};
     if (!NAAM.test(String(g.owner || '')) || !NAAM.test(String(g.repo || '')) || !/^https?:\/\/\S+$/.test(String(g.link || ''))) return null;
     const bord = String(g.boardName || '').trim().replace(/\s+/g, ' ').slice(0, 120);
-    const regels = tokenSettings(g.owner, g.repo).map(([veld, keuze]) => `   - ${veld}: ${keuze}`);
+    const afzender = String(g.sender || '').trim().replace(/\s+/g, ' ').slice(0, 80);
+    const intro = `Ons team werkt met ${bord ? `het Obeya-bord "${bord}"` : 'een Obeya-bord'}. Zo doe je mee; reken op een kwartier, één keer.`;
+    const stappen = [
+      { regel: ['Maak een gratis GitHub-account als je er nog geen hebt: ', { url: SIGNUP_URL }, '. Stuur mij je gebruikersnaam.'] },
+      { regel: [`Je krijgt van GitHub een uitnodiging voor de organisatie ${g.owner}. Klik in die mail op Join.`] },
+      {
+        regel: ['Maak een sleutel (token), een soort wachtwoord waarmee de app namens jou het bord leest en opslaat: ', { url: TOKEN_URL }],
+        onder: [
+          ['Kies daar (de namen staan in het Engels, zoals op GitHub):'],
+          { rijen: tokenSettings(g.owner, g.repo) },
+          ['Klik Generate token en kopieer de sleutel meteen. Bewaar hem in je wachtwoordbeheerder en deel hem met niemand.'],
+        ],
+      },
+      {
+        regel: ['Open deze link: ', { url: g.link }],
+        onder: [['Plak je sleutel, klik Opslaan & testen en daarna Ophalen van team. Lukt dat nog niet, dan moet ik je sleutel misschien eerst goedkeuren; laat het me even weten.']],
+      },
+      { regel: ['Kies bij Instellingen → Team en opslag onder "Jij bent" je eigen naam.'] },
+    ];
+    const slot = 'Vastgelopen? In de app staat de handleiding onder het vraagteken (Aan de slag).';
+
     const body = [
       'Hoi,',
       '',
-      `Ons team werkt met ${bord ? `het Obeya-bord "${bord}"` : 'een Obeya-bord'}. Zo doe je mee; reken op een kwartier, één keer.`,
+      intro,
       '',
-      `1. Maak een gratis GitHub-account als je er nog geen hebt: ${SIGNUP_URL}. Stuur mij je gebruikersnaam.`,
-      `2. Je krijgt van GitHub een uitnodiging voor de organisatie ${g.owner}. Klik in die mail op Join.`,
-      `3. Maak een sleutel (token), een soort wachtwoord waarmee de app namens jou het bord leest en opslaat: ${TOKEN_URL}`,
-      '   Kies daar (de namen staan in het Engels, zoals op GitHub):',
-      ...regels,
-      '   Klik Generate token en kopieer de sleutel meteen. Bewaar hem in je wachtwoordbeheerder en deel hem met niemand.',
-      `4. Open deze link: ${g.link}`,
-      '   Plak je sleutel, klik Opslaan & testen en daarna Ophalen van team. Lukt dat nog niet, dan moet ik je sleutel misschien eerst goedkeuren; laat het me even weten.',
-      '5. Kies bij Instellingen → Team en opslag onder "Jij bent" je eigen naam.',
+      ...stappen.flatMap((s, i) => [
+        `${i + 1}. ${alsTekst(s.regel)}`,
+        ...(s.onder || []).flatMap((o2) => (o2.rijen ? o2.rijen.map(([veld, keuze]) => `   - ${veld}: ${keuze}`) : [`   ${alsTekst(o2)}`])),
+      ]),
       '',
-      'Vastgelopen? In de app staat de handleiding onder het vraagteken (Aan de slag).',
+      slot,
       '',
       'Groet,',
-      String(g.sender || '').trim().replace(/\s+/g, ' ').slice(0, 80),
+      afzender,
     ].join('\n').replace(/\n+$/, '');
-    return { subject: bord ? `Uitnodiging: ${bord}` : 'Uitnodiging: ons Obeya-bord', body };
+
+    const logo = /^https?:\/\/[^\s"'<>]+$/.test(String(g.logo || '')) ? String(g.logo) : '';
+    const html = `<div style="${LETTER};max-width:600px">`
+      + (logo ? `<p style="margin:0 0 20px"><img src="${esc(logo)}" alt="Obeya, het digitale bord van je team" width="600" height="120" style="display:block;width:100%;max-width:600px;height:auto;border:0"></p>` : '')
+      + `<p style="margin:0 0 12px">Hoi,</p>`
+      + `<p style="margin:0 0 12px">${esc(intro)}</p>`
+      + `<ol style="margin:0 0 12px;padding-left:24px">${stappen.map((s) => `<li style="margin:0 0 8px">${alsHtml(s.regel)}${(s.onder || []).map((o2) => (o2.rijen
+        ? `<ul style="margin:4px 0;padding-left:20px">${o2.rijen.map(([veld, keuze]) => `<li>${esc(veld)}: <strong>${esc(keuze)}</strong></li>`).join('')}</ul>`
+        : `<div>${alsHtml(o2)}</div>`)).join('')}</li>`).join('')}</ol>`
+      + `<p style="margin:0 0 12px">${esc(slot)}</p>`
+      + `<p style="margin:0">Groet,${afzender ? `<br>${esc(afzender)}` : ''}</p>`
+      + '</div>';
+    return { subject: bord ? `Uitnodiging: ${bord}` : 'Uitnodiging: ons Obeya-bord', body, html };
   }
 
   // Een nieuwe e-mail met alleen het onderwerp; de tekst plak je erin. Met de
@@ -66,5 +112,5 @@ const ObeyaInvite = (function () {
     return `mailto:?subject=${encodeURIComponent(m.subject)}`;
   }
 
-  return { mail, mailtoUrl, tokenSettings };
+  return { mail, mailtoUrl, tokenSettings, kopUrl };
 })();

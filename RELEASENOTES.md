@@ -4,6 +4,11 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.85.0 — 2026-12-08
+
+### Nieuw
+- **Uitnodiging met logo** — *Tekst kopiëren* bij de e-mail voor een nieuw teamlid kopieert de mail ook opgemaakt: in Outlook en Gmail staat het Obeya-logo bovenaan, met genummerde stappen en klikbare links. Een mailprogramma zonder opmaak krijgt de gewone tekst.
+
 ## 0.84.0 — 2026-12-08
 
 ### Nieuw

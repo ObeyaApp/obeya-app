@@ -3360,6 +3360,7 @@ button .icon, summary .icon, a .icon { pointer-events: none; }
 /* Onderdeel van het kader: lichter dan de titel van het kader. */
 .invite-mail > summary { font-size: var(--obeya-font-size-sm); }
 .invite-mail > .field-hint { margin-top: 0; }
+.invite-mail__kop { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 0 var(--obeya-space-2); border-radius: var(--obeya-radius-md); }
 .invite-mail__label { display: block; margin: var(--obeya-space-2) 0 4px; font-size: var(--obeya-font-size-sm); font-weight: 600; }
 .invite-mail textarea { width: 100%; font-family: inherit; font-size: var(--obeya-font-size-sm); line-height: 1.45; resize: vertical; }
 /* De velden in de stijl van de app, niet die van de browser (ook het token). */
