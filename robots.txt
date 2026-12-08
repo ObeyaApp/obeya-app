@@ -1,5 +1,19 @@
 # Het Obeya-bord is bedoeld voor het team, niet voor zoekmachines. De inhoud
 # achter de inlogpoort is sowieso niet bereikbaar voor een crawler, maar ook de
 # meegeleverde demodata hoeft niet in zoekresultaten te belanden.
+#
+# Uitzondering: de diensten die bij een gedeelde link een voorbeeld met het
+# logo tonen (Teams, LinkedIn, WhatsApp en dergelijke). Die indexeren niets;
+# ze lezen alleen de og:-regels in index.html en halen img/linkvoorbeeld.png.
+User-agent: SkypeUriPreview
+User-agent: LinkedInBot
+User-agent: Twitterbot
+User-agent: facebookexternalhit
+User-agent: Slackbot-LinkExpanding
+User-agent: WhatsApp
+User-agent: TelegramBot
+User-agent: Discordbot
+Allow: /
+
 User-agent: *
 Disallow: /

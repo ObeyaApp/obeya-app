@@ -4,6 +4,11 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.84.0 — 2026-12-08
+
+### Nieuw
+- **Logo bij een gedeelde link** — wie een link naar de app deelt in Teams, LinkedIn, WhatsApp of een andere chat, ziet een kaartje met het Obeya-logo, de naam en een korte beschrijving. De naam van je bord staat daar niet op.
+
 ## 0.83.0 — 2026-12-08
 
 ### Nieuw
