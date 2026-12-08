@@ -263,7 +263,7 @@
                 toggleAll: ObeyaHistoryView.allToggle(ObeyaState.getShowAllChanges(), 'timeline'),
               } : { mode: 'notes' } })}</main>
       ${ObeyaInstall.render(ObeyaState.isPresentationMode())}
-      ${ObeyaModal.render(dataset, selection, ObeyaState.getEditingNoteId(), ObeyaState.getGitTestResult(), ObeyaState.getPendingMerge(), ObeyaState.getReview(), { me: ObeyaState.getMe(), gate: ObeyaState.getConfirmGate(), access: ObeyaState.boardSettingsAccess(), githubTeams: ObeyaState.getGithubTeams(), repoFullName: ObeyaState.getRepoFullName(), repoOwnerType: ObeyaState.getRepoOwnerType(), teamAccess: ObeyaState.getTeamAccess(), rejecting: ObeyaState.getRejectingChange(), problems: ObeyaState.getRevertProblems(), showAll: ObeyaState.getShowAllChanges(), feedback: ObeyaState.getFeedback() })}
+      ${ObeyaModal.render(dataset, selection, ObeyaState.getEditingNoteId(), ObeyaState.getGitTestResult(), ObeyaState.getPendingMerge(), ObeyaState.getReview(), { me: ObeyaState.getMe(), gate: ObeyaState.getConfirmGate(), access: ObeyaState.boardSettingsAccess(), githubTeams: ObeyaState.getGithubTeams(), repoFullName: ObeyaState.getRepoFullName(), repoOwnerType: ObeyaState.getRepoOwnerType(), teamAccess: ObeyaState.getTeamAccess(), autoPull: ObeyaState.getAutoPull(), rejecting: ObeyaState.getRejectingChange(), problems: ObeyaState.getRevertProblems(), showAll: ObeyaState.getShowAllChanges(), feedback: ObeyaState.getFeedback() })}
     `;
 
     openDetails.forEach((id) => { const d = document.getElementById(id); if (d) d.open = true; });
@@ -2336,6 +2336,7 @@
     // vóórdat een keuzelijst het scherm opnieuw opbouwt.
     if (e.target.matches('[data-review-field], #rv-note')) return;
     if (e.target.id === 'rv-note-author') { H.setLastAuthor(e.target.value); return; }
+    if (e.target.id === 'f-auto-pull') { ObeyaState.setAutoPull(e.target.checked); return; }
     // (Ook als het scherm daarbij opnieuw wordt opgebouwd, houdt e.target
     // zijn gekozen waarde en data-attributen.)
     // Streefkwartaal in het detailscherm: "2026-3" = 2026 Q3, "2026-" = heel jaar.
@@ -2830,12 +2831,39 @@
   if (/[?&]ververs=/.test(location.search)) {
     try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) { /* laat staan */ }
   }
+  // Vanzelf ophalen (idee 124): elke 30 seconden zolang de app in beeld is,
+  // en meteen bij terugkeren. Niet als iemand typt, kiest of sleept: dan
+  // meldt de wolk het alleen (de regels voor wat veilig is staan in
+  // ObeyaState.autoPull).
+  const OPHAAL_INTERVAL = 30 * 1000;
+  let ophalenBezig = false;
+  function bezigMetInvoer() {
+    const a = document.activeElement;
+    if (a && a.matches && a.matches('input, textarea, select, [contenteditable="true"], [contenteditable=""]')) return true;
+    // Slepen op de muur (js/wall.js), het paneel van de wolk, of een blad
+    // van onderen (telefoon: filter, menu).
+    return !!document.querySelector('.is-drag-chosen, .is-dragging, .team-status__menu[open], [aria-modal="true"]');
+  }
+  async function vanzelfOphalen() {
+    if (ophalenBezig || document.visibilityState === 'hidden') return;
+    ophalenBezig = true;
+    try {
+      await ObeyaState.autoPull({ magNu: () => !bezigMetInvoer() });
+    } catch (err) {
+      console.warn('Vanzelf ophalen mislukte:', err);
+    } finally {
+      ophalenBezig = false;
+    }
+  }
+
   ObeyaState.init()
     .then(() => {
       applyUrl();
       adresActief = true;
       syncUrl(true);
       render();
+      setInterval(vanzelfOphalen, OPHAAL_INTERVAL);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') vanzelfOphalen(); });
       window.addEventListener('hashchange', () => {
         // Een adres dat de app zelf net zette, hoeft niet opnieuw te worden
         // toegepast (dat zou de focus van bijvoorbeeld een kop in Hulp wegnemen).

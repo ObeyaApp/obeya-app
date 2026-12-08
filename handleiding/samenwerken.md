@@ -18,7 +18,19 @@ De chip rechts in de hoofdbalk laat zien hoe je bord ervoor staat, met een wolk:
 - **Ophalen van team** haalt de laatste versie van het team op.
 - **Delen met team** zet jouw wijzigingen in het data-repo.
 
+::: vervallen 2026-12-08
 Je ziet de wijzigingen van een ander pas als je ophaalt of deelt, niet terwijl die typt.
+:::
+
+::: nieuw 2026-12-08
+**Vanzelf ophalen.** Zolang de app in beeld is, kijkt hij elke 30 seconden of het team iets heeft gedeeld, en haalt dat dan vanzelf op. Jouw wijzigingen die nog niet gedeeld zijn, blijven staan; de melding zegt hoeveel wijzigingen van het team erbij kwamen. Delen blijft een knop: wat jij doet, gaat pas naar het team als je **Delen met team** kiest.
+
+Heb je een venster open, ben je aan het typen of sleep je een briefje, dan wacht de app: de wolk zegt dan **Nieuwe versie van het team**. Zodra je klaar bent, haalt hij het alsnog op. Botst een wijziging van het team met die van jou, dan haalt hij niets vanzelf op: kies zelf **Ophalen van team**, dan vraagt een keuzescherm welke versie blijft (zie [Samenvoegen](pagina:samenwerken#samenvoegen)).
+
+Na ophalen (vanzelf of zelf) kun je met ongedaan maken niet terug naar daarvoor. Zo draai je nooit per ongeluk het werk van een collega terug.
+
+Vanzelf ophalen staat aan; zet het uit bij [Instellingen → Team en opslag](pagina:instellingen) als je dat liever niet hebt. Dat geldt alleen voor deze browser. Weigert GitHub je sleutel, dan stopt het vanzelf ophalen tot **Ophalen van team** weer lukt.
+:::
 
 # Een link delen
 

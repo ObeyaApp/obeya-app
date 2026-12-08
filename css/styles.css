@@ -1957,6 +1957,9 @@ body.presentation-mode .cv-lane { width: 320px; }
 .role-list__confirm { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .team-status--unshared .team-chip { background: #ffe9b8; color: #6b4300; border-color: #ffe9b8; }
 .team-status--error .team-chip { background: #f8d7d3; color: #8a1c12; border-color: #f8d7d3; }
+/* Vanzelf ophalen kon niet: er staat iets nieuws van het team klaar (idee 124). */
+.team-status--newer .team-chip { background: #dce8f3; color: #173a5c; border-color: #dce8f3; }
+.auto-pull { margin-top: var(--obeya-space-4); }
 .team-status--busy .team-chip__sym { display: inline-block; animation: draai 1.2s linear infinite; }
 @keyframes draai { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .team-status--busy .team-chip__sym { animation: none; } }

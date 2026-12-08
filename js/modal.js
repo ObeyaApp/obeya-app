@@ -227,7 +227,7 @@ const ObeyaModal = (function () {
       } else if (type === 'statusLabelsConfig') {
         inner = viewStatusLabelsConfig(dataset);
       } else if (type === 'gitConfig') {
-        inner = viewGitConfig(gitTestResult);
+        inner = viewGitConfig(gitTestResult, false, null, null, false, { autoPull: (extra || {}).autoPull });
       } else if (type === 'reviewRound') {
         inner = viewReviewRound(dataset, review);
       } else if (type === 'boardSettings') {
@@ -1596,6 +1596,19 @@ const ObeyaModal = (function () {
       </div>`;
   }
 
+  // Vanzelf ophalen (idee 124): aan of uit per browser, en waarom het
+  // stilstaat als GitHub de sleutel of het repo weigerde.
+  function autoPullField(stand) {
+    const a = stand || { on: true, stopped: '' };
+    const stil = a.on && a.stopped
+      ? ` <strong>Staat stil:</strong> ${H.escapeHtml(H.gitErrorMessage(a.stopped))} Na een gelukte <em>Ophalen van team</em> gaat het weer vanzelf.`
+      : '';
+    return `<div class="field auto-pull">
+        <label class="field-checkbox"><input id="f-auto-pull" type="checkbox" ${a.on ? 'checked' : ''} aria-describedby="f-auto-pull-hint"> Wijzigingen van het team vanzelf ophalen</label>
+        <p class="field-hint" id="f-auto-pull-hint">Elke 30 seconden, zolang de app in beeld is en je niets openhebt of aan het typen bent; botst iets, dan meldt de wolk het en kies je zelf. Alleen in deze browser.${stil}</p>
+      </div>`;
+  }
+
   // De checklist voor de beheerder (idee 119). Eerst wat de app zelf kan
   // nagaan (Klaar, Nog doen, Let op), daarna wat alleen op GitHub te zien is
   // (Zelf nagaan), zodat er geen stap eeuwig op "Nog doen" blijft staan. Elke
@@ -1745,6 +1758,7 @@ const ObeyaModal = (function () {
           </div>
         </div>
       </form>
+      ${verbonden ? autoPullField(x.autoPull) : ''}
       ${token ? `<section class="modal-section git-reset">
         <div class="modal-section__head"><h3>Herstellen</h3></div>
         <p class="field-hint">Klopt de data in deze browser niet meer, bijvoorbeeld doordat er een ander bord doorheen is geraakt? Vervang hem dan door de laatste versie van het team. Wat je nog niet gedeeld hebt, gaat daarbij verloren; exporteer eerst als je dat wilt bewaren.</p>
@@ -2161,7 +2175,7 @@ const ObeyaModal = (function () {
       roleGroups: () => viewRoleGroupsConfig(dataset),
       statusLabels: () => viewStatusLabelsConfig(dataset, true),
       display: () => viewDisplaySettings(dataset, true),
-      team: () => meFieldset(dataset, me, gate) + viewGitConfig(gitTestResult, true, (context || {}).prefill, access, !!(context || {}).editAddress, { fullName: meer.repoFullName, ownerType: meer.repoOwnerType, teamAccess: meer.teamAccess, dataset, me, gate }),
+      team: () => meFieldset(dataset, me, gate) + viewGitConfig(gitTestResult, true, (context || {}).prefill, access, !!(context || {}).editAddress, { fullName: meer.repoFullName, ownerType: meer.repoOwnerType, teamAccess: meer.teamAccess, autoPull: meer.autoPull, dataset, me, gate }),
       data: () => settingsDataSection(access),
     }[actief.id]();
     // De knoppen onderaan (zoals Sluiten) blijven werken.

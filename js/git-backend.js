@@ -225,18 +225,23 @@ const ObeyaGitBackend = (function () {
 
   // --- low-level request --------------------------------------------------
 
-  async function request(config, method, path, body, accept) {
+  // opts: { accept, cache }. cache 'no-cache' laat de browser bij GitHub
+  // navragen of zijn kopie nog klopt (GitHub zegt "60 seconden bewaren");
+  // een ongewijzigd antwoord (304) telt bij GitHub niet mee voor de limiet.
+  async function request(config, method, path, body, opts) {
+    const o = opts || {};
     let res;
     try {
       res = await fetch(`${API_BASE}${path}`, {
         method,
         headers: {
           Authorization: `Bearer ${config.token}`,
-          Accept: accept || 'application/vnd.github+json',
+          Accept: o.accept || 'application/vnd.github+json',
           'X-GitHub-Api-Version': API_VERSION,
           ...(body ? { 'Content-Type': 'application/json' } : {}),
         },
         body: body ? JSON.stringify(body) : undefined,
+        ...(o.cache ? { cache: o.cache } : {}),
       });
     } catch (err) {
       // Netwerkfout (geen verbinding, CORS, etc.) — geen HTTP-status
@@ -341,7 +346,7 @@ const ObeyaGitBackend = (function () {
       .filter((t) => t && t.slug)
       .map((t, i) => ({ slug: String(t.slug), name: String(t.name || t.slug), parent: i === 0, confirm: BEVESTIG.test(t.name || '') || BEVESTIG.test(t.slug) }));
     for (const t of teams) {
-      const r = await request(cfg, 'GET', `/orgs/${org}/teams/${encodeURIComponent(t.slug)}/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`, null, 'application/vnd.github.v3.repository+json');
+      const r = await request(cfg, 'GET', `/orgs/${org}/teams/${encodeURIComponent(t.slug)}/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`, null, { accept: 'application/vnd.github.v3.repository+json' });
       if (r.status === 404) { t.access = 'none'; continue; }
       if (!r.ok) return fout(r);
       const p = (r.json && r.json.permissions) || {};
@@ -412,11 +417,13 @@ const ObeyaGitBackend = (function () {
 
   // Haalt de huidige data/obeya.json op uit het data-repo. Geeft naast de
   // dataset ook de sha terug — nodig om straks conflictbewust (i.p.v.
-  // "laatste export wint") terug te kunnen schrijven.
+  // "laatste export wint") terug te kunnen schrijven. Altijd vers: anders
+  // geeft de browser tot een minuut lang de vorige versie (vanzelf ophalen,
+  // idee 124, en Ophalen vlak nadat een collega deelde).
   async function loadRemoteDataset(config) {
     const cfg = config || getConfig();
     if (!cfg) return { ok: false, error: 'not-configured' };
-    const { ok, status, json } = await request(cfg, 'GET', `${contentsPath(cfg)}?ref=${encodeURIComponent(cfg.branch)}`);
+    const { ok, status, json } = await request(cfg, 'GET', `${contentsPath(cfg)}?ref=${encodeURIComponent(cfg.branch)}`, null, { cache: 'no-cache' });
     if (status === 404) return { ok: false, error: await diagnoseNotFound(cfg), status };
     if (!ok) return { ok: false, error: errorFor(status), status, detail: json && json.message };
     if (!json || json.encoding !== 'base64' || typeof json.content !== 'string') {

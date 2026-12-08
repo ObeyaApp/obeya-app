@@ -356,6 +356,8 @@ const ObeyaToolbar = (function () {
     const status = state.getGitStatus();
     if (status.busy) return { key: 'busy', icon: 'refresh-cw', text: 'Bezig…' };
     if (status.lastError) return { key: 'error', icon: 'triangle-alert', text: 'Mislukt' };
+    // Vanzelf ophalen kon niet (je was bezig, of het botst): jij kiest.
+    if (status.remoteNewer) return { key: 'newer', icon: 'cloud-download', text: 'Nieuwe versie van het team' };
     if (state.hasUnsharedChanges && state.hasUnsharedChanges()) return { key: 'unshared', icon: 'cloud-upload', text: 'Niet gedeeld' };
     // Verbonden, maar nog nooit opgehaald: dan is er niets gedeeld om te melden.
     if (state.hasGitBase && !state.hasGitBase()) return { key: 'notfetched', icon: 'cloud-download', text: 'Nog niet opgehaald' };
@@ -391,6 +393,7 @@ const ObeyaToolbar = (function () {
             ${configured ? `
             <p><strong>${repo}</strong> <span class="muted">(${H.escapeHtml(cfg.branch)})</span></p>
             <p class="muted">${H.escapeHtml(syncLabel)}${identity ? ` · delen gebeurt op naam van ${H.escapeHtml(identity.name)}` : ''}</p>
+            ${status.remoteNewer ? '<p><strong>Het team heeft iets nieuws gedeeld.</strong> Kies <em>Ophalen van team</em> als je klaar bent; botst iets, dan kies je per onderdeel.</p>' : ''}
             ${state.hasUnsharedChanges && state.hasUnsharedChanges() ? '<p><strong class="git-unshared">niet gedeelde wijzigingen</strong></p>' : ''}
             ${status.lastError ? `<p class="team-status__error">Fout bij de laatste poging: ${H.escapeHtml(H.gitErrorMessage(status.lastError, status.lastErrorDetail))}</p>` : ''}` : '<p>Dit bord staat alleen in deze browser. Verbind met de data-repo van het team om samen te werken.</p>'}
             <p class="muted">${renderSaveIndicator(state)}</p>

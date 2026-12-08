@@ -4,6 +4,15 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.88.0 — 2026-12-08
+
+### Nieuw
+- **Vanzelf ophalen** — zolang de app in beeld is, kijkt hij elke 30 seconden of het team iets heeft gedeeld en haalt dat vanzelf op. Jouw ongedeelde wijzigingen blijven staan. Heb je iets open, ben je aan het typen of botst een wijziging, dan meldt de wolk *Nieuwe versie van het team* en kies je zelf. Per browser uit te zetten bij *Instellingen → Team en opslag*.
+
+### Gewijzigd
+- **Ongedaan maken na ophalen** — na ophalen kun je niet meer terug naar daarvoor, zodat je nooit per ongeluk het werk van een collega terugdraait.
+- **Ophalen is altijd vers** — vlak nadat een collega deelde, haalt *Ophalen van team* meteen de nieuwe versie op in plaats van een kopie van tot een minuut oud.
+
 ## 0.87.0 — 2026-12-08
 
 ### Nieuw

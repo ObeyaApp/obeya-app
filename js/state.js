@@ -30,7 +30,13 @@ const ObeyaState = (function () {
   // geheugen, dan botste elke commit na het herladen van de pagina.
   const GIT_BASE_KEY = 'obeya-git-base';
   const MAX_PUSH_POGINGEN = 3;
-  let gitStatus = { busy: false, lastError: null, lastSyncedAt: null, notice: null };
+  let gitStatus = { busy: false, lastError: null, lastSyncedAt: null, notice: null, remoteNewer: false };
+  // Vanzelf ophalen (idee 124): telt elke opgeslagen wijziging, zodat een
+  // antwoord van GitHub dat binnenkomt na een wijziging niet meer wordt
+  // toegepast; en een slot zolang ophalen, delen of samenvoegen op GitHub
+  // wacht (review data-guardian, 8 december 2026).
+  let wijzigTeller = 0;
+  let syncBezig = 0;
   // Een botsing die op een keuze wacht: { mode: 'pull' | 'push', base,
   // theirs, sha, conflicts, message }. Zolang die er is, toont de app het
   // keuzescherm (selection type 'gitConflict').
@@ -96,6 +102,7 @@ const ObeyaState = (function () {
     // staat is verouderd, en wegschrijven zou dat werk overschrijven.
     if (staleTab) return;
     stampAppVersion();
+    wijzigTeller += 1;
     try {
       lastSavedAt = new Date();
       localStorage.setItem(STORAGE_KEY, ObeyaData.exportDataset(dataset));
@@ -664,7 +671,29 @@ const ObeyaState = (function () {
   // helemaal vervangt (eerste keer, zonder uitgangsversie) terwijl er n eigen
   // wijzigingen op staan ten opzichte van de voorbeelddata. Geeft die false
   // terug, dan blijft alles zoals het was.
-  async function pullFromGit(opts) {
+  // Ongedaan maken gaat niet terug voorbij het werk van het team: een
+  // momentopname van vóór het ophalen zou dat werk terugdraaien, en bij het
+  // volgende delen ging het dan als jouw wijziging naar het team (review
+  // data-guardian, idee 124). Na herstellen met de teamversie blijft het
+  // vangnet wel staan.
+  function nietTerugVoorbijHetTeam() {
+    undoStack = [];
+  }
+
+  async function metSlot(fn) {
+    syncBezig += 1;
+    try {
+      return await fn();
+    } finally {
+      syncBezig -= 1;
+    }
+  }
+
+  function pullFromGit(opts) {
+    return metSlot(() => pullIntern(opts));
+  }
+
+  async function pullIntern(opts) {
     if (staleTab) return staleFout();
     if (reviewOpen()) return { ok: false, error: 'review-open' };
     setGitStatus({ busy: true, lastError: null, notice: null });
@@ -694,7 +723,11 @@ const ObeyaState = (function () {
       const toegepast = gitApply(theirs.dataset, 'ophalen van team');
       if (!toegepast.ok) return gitFout({ ok: false, error: 'invalid-data', detail: (toegepast.errors || []).join(' ') });
       writeGitBase(result.sha, JSON.parse(JSON.stringify(dataset)));
-      setGitStatus({ busy: false, lastError: null, lastSyncedAt: new Date(), notice: metWaarschuwingen('Laatste versie van het team opgehaald') });
+      // Zonder uitgangsversie verving ophalen het bord (de bevestiging ging
+      // vooraf): dan blijft ongedaan maken het vangnet.
+      if (base) nietTerugVoorbijHetTeam();
+      autoStop = '';
+      setGitStatus({ busy: false, lastError: null, lastSyncedAt: new Date(), remoteNewer: false, notice: metWaarschuwingen('Laatste versie van het team opgehaald') });
       notify();
       loadInboxQuietly();
       refreshConfirmTeamQuietly();
@@ -710,7 +743,9 @@ const ObeyaState = (function () {
     const toegepast = gitApply(samen.dataset, 'ophalen van team (samengevoegd)');
     if (!toegepast.ok) return gitFout({ ok: false, error: 'invalid-data', detail: (toegepast.errors || []).join(' ') });
     writeGitBase(result.sha, theirs.dataset);
-    setGitStatus({ busy: false, lastError: null, lastSyncedAt: new Date(), notice: metWaarschuwingen(`${teamwijzigingenTekst(samen.theirsChanges)}; jouw wijzigingen zijn nog niet gedeeld`) });
+    nietTerugVoorbijHetTeam();
+    autoStop = '';
+    setGitStatus({ busy: false, lastError: null, lastSyncedAt: new Date(), remoteNewer: false, notice: metWaarschuwingen(`${teamwijzigingenTekst(samen.theirsChanges)}; jouw wijzigingen zijn nog niet gedeeld`) });
     notify();
     loadInboxQuietly();
     refreshConfirmTeamQuietly();
@@ -720,7 +755,11 @@ const ObeyaState = (function () {
   // Herstel: de data in deze browser vervangen door de teamversie, zonder
   // samenvoegen. Eigen niet-gedeelde wijzigingen verdwijnen (de UI vraagt om
   // bevestiging); ongedaan maken kan, zolang de pagina openstaat.
-  async function replaceWithTeamVersion() {
+  function replaceWithTeamVersion() {
+    return metSlot(replaceIntern);
+  }
+
+  async function replaceIntern() {
     if (staleTab) return staleFout();
     setGitStatus({ busy: true, lastError: null, notice: null });
     notify();
@@ -733,9 +772,110 @@ const ObeyaState = (function () {
     writeGitBase(result.sha, JSON.parse(JSON.stringify(dataset)));
     pendingMerge = null;
     selection = null;
-    setGitStatus({ busy: false, lastError: null, lastSyncedAt: new Date(), notice: metWaarschuwingen('Teamversie overgenomen') });
+    setGitStatus({ busy: false, lastError: null, lastSyncedAt: new Date(), remoteNewer: false, notice: metWaarschuwingen('Teamversie overgenomen') });
     notify();
     return { ok: true };
+  }
+
+  // --- vanzelf ophalen (idee 124) -----------------------------------------------
+
+  // Keuze David (8 december 2026): elke 30 seconden zolang de app in beeld is
+  // (app.js) kijkt de app of het team iets deelde, en haalt het dan vanzelf op
+  // en voegt per item samen. Alleen als het veilig kan (review data-guardian):
+  // - met een uitgangsversie: vanzelf ophalen vervangt nooit een bord;
+  // - niets open (venster, beoordelingsronde, keuze bij een botsing), niet
+  //   bezig met typen of slepen (opts.magNu), geen ophalen of delen bezig;
+  // - niets gewijzigd terwijl GitHub antwoordde, en de uitgangsversie nog
+  //   dezelfde als bij het vragen;
+  // - geen botsing: dan alleen de melding, en kies je zelf met Ophalen.
+  // Anders blijft alles staan en meldt de wolk "Nieuwe versie van het team".
+  // Per browser uit te zetten; stopt bij een fout met sleutel of toegang.
+  const AUTO_KEY = 'obeya-vanzelf-ophalen';
+  const AUTO_STOP = ['invalid-token', 'forbidden', 'no-repo-access', 'branch-not-found', 'file-not-found', 'unexpected-format', 'invalid-data'];
+  const AUTO_PAUZE_MS = 5 * 60 * 1000;
+  let autoStop = '';
+  let autoPauzeTot = 0;
+
+  function isAutoPullOn() {
+    try { return localStorage.getItem(AUTO_KEY) !== 'uit'; } catch (err) { return true; }
+  }
+
+  function setAutoPull(aan) {
+    try {
+      if (aan) localStorage.removeItem(AUTO_KEY);
+      else localStorage.setItem(AUTO_KEY, 'uit');
+    } catch (err) { /* geblokkeerd: dan geldt het alleen tot herladen niet */ }
+    autoStop = '';
+    autoPauzeTot = 0;
+    notify();
+  }
+
+  // { on, stopped } voor het scherm: stopped is de reden als het stilstaat.
+  function getAutoPull() {
+    return { on: isAutoPullOn(), stopped: autoStop };
+  }
+
+  async function autoPull(opts) {
+    const o = opts || {};
+    if (!ObeyaGitBackend.isConfigured() || !isAutoPullOn() || autoStop || staleTab) return { ok: false, skipped: 'off' };
+    if (Date.now() < autoPauzeTot) return { ok: false, skipped: 'pause' };
+    const base = readGitBase();
+    if (!base) return { ok: false, skipped: 'no-base' };
+    if (syncBezig || pendingMerge) return { ok: false, skipped: 'busy' };
+    const rev = wijzigTeller;
+    const key = repoKey();
+    let result;
+    try {
+      result = await ObeyaGitBackend.loadRemoteDataset();
+    } catch (err) {
+      result = { ok: false, error: 'network' };
+    }
+    if (repoKey() !== key || staleTab) return { ok: false, skipped: 'changed' };
+    if (!result.ok) {
+      if (AUTO_STOP.includes(result.error)) {
+        autoStop = result.error;
+        setGitStatus({ notice: 'Vanzelf ophalen staat stil; kijk bij Team en opslag.' });
+        notify();
+      } else if (result.error !== 'network') {
+        autoPauzeTot = Date.now() + AUTO_PAUZE_MS;
+      }
+      return { ok: false, error: result.error };
+    }
+    const nu = readGitBase();
+    if (!nu || nu.sha !== base.sha) return { ok: false, skipped: 'changed' };
+    if (result.sha === base.sha) {
+      if (gitStatus.remoteNewer) { setGitStatus({ remoteNewer: false }); notify(); }
+      return { ok: true, unchanged: true };
+    }
+    const melden = (reden) => {
+      if (!gitStatus.remoteNewer) { setGitStatus({ remoteNewer: true }); notify(); }
+      return { ok: true, newer: true, applied: 0, reason: reden };
+    };
+    const magNu = !syncBezig && !pendingMerge && !reviewOpen() && !selection && (!o.magNu || o.magNu());
+    if (rev !== wijzigTeller) return melden('changed-meanwhile');
+    if (!magNu) return melden('busy');
+    const waarschuwingenVoor = gitWaarschuwingen;
+    const theirs = canonical(result.dataset);
+    if (!theirs.ok) {
+      // Een teamversie die niet klopt, wordt niet beter van elke 30 seconden
+      // opnieuw ophalen: stil tot gewoon Ophalen weer lukt.
+      gitWaarschuwingen = waarschuwingenVoor;
+      autoStop = 'invalid-data';
+      setGitStatus({ notice: 'Vanzelf ophalen staat stil; kijk bij Team en opslag.' });
+      return melden('invalid');
+    }
+    const eigen = hasUnsharedChanges();
+    const samen = eigen ? ObeyaMerge.merge3(base.dataset, dataset, theirs.dataset) : null;
+    if (samen && samen.conflicts.length) { gitWaarschuwingen = waarschuwingenVoor; return melden('conflict'); }
+    const aantal = samen ? samen.theirsChanges : ObeyaMerge.changesBetween(dataset, theirs.dataset);
+    const toegepast = gitApply(samen ? samen.dataset : theirs.dataset, 'vanzelf opgehaald van het team');
+    if (!toegepast.ok) return melden('invalid');
+    writeGitBase(result.sha, samen ? theirs.dataset : JSON.parse(JSON.stringify(dataset)));
+    nietTerugVoorbijHetTeam();
+    const tekst = aantal === 1 ? 'Bijgewerkt: 1 wijziging van het team' : `Bijgewerkt: ${aantal} wijzigingen van het team`;
+    setGitStatus({ remoteNewer: false, lastError: null, lastSyncedAt: new Date(), notice: metWaarschuwingen(eigen ? `${tekst}; jouw wijzigingen zijn nog niet gedeeld` : tekst) });
+    notify();
+    return { ok: true, applied: aantal };
   }
 
   // --- delen -----------------------------------------------------------------
@@ -1161,7 +1301,11 @@ const ObeyaState = (function () {
     return res;
   }
 
-  async function pushToGit(message) {
+  function pushToGit(message) {
+    return metSlot(() => pushIntern(message));
+  }
+
+  async function pushIntern(message) {
     if (staleTab) return staleFout();
     if (reviewOpen()) return { ok: false, error: 'review-open' };
     let base = readGitBase();
@@ -1185,7 +1329,7 @@ const ObeyaState = (function () {
         writeGitBase(res.sha, JSON.parse(JSON.stringify(dataset)));
         source = { kind: 'git', detail: null };
         const notice = metWaarschuwingen(meegenomen ? `Gedeeld, met ${teamwijzigingenTekst(meegenomen)}` : 'Gedeeld met het team');
-        setGitStatus({ busy: false, lastError: null, lastSyncedAt: new Date(), notice });
+        setGitStatus({ busy: false, lastError: null, lastSyncedAt: new Date(), remoteNewer: false, notice });
         notify();
         return { ...res, mergedFromTeam: meegenomen };
       }
@@ -1204,6 +1348,7 @@ const ObeyaState = (function () {
       if (!toegepast.ok) return gitFout({ ok: false, error: 'invalid-data', detail: (toegepast.errors || []).join(' ') });
       base = { sha: remote.sha, dataset: theirs.dataset };
       writeGitBase(base.sha, base.dataset);
+      nietTerugVoorbijHetTeam();
       meegenomen += samen.theirsChanges;
     }
     return gitFout({ ok: false, error: 'conflict' });
@@ -1215,7 +1360,11 @@ const ObeyaState = (function () {
   // keuzes (op de huidige data, voor het geval die intussen nog wijzigde),
   // neemt het resultaat over en deelt het als de botsing bij het delen
   // ontstond.
-  async function resolvePendingMerge(choices) {
+  function resolvePendingMerge(choices) {
+    return metSlot(() => resolveIntern(choices));
+  }
+
+  async function resolveIntern(choices) {
     if (staleTab) return staleFout();
     const p = pendingMerge;
     if (!p) return { ok: false, error: 'unknown' };
@@ -1223,10 +1372,11 @@ const ObeyaState = (function () {
     const toegepast = gitApply(samen.dataset, 'botsing met het team opgelost');
     if (!toegepast.ok) return gitFout({ ok: false, error: 'invalid-data', detail: (toegepast.errors || []).join(' ') });
     writeGitBase(p.sha, p.theirs);
+    nietTerugVoorbijHetTeam();
     pendingMerge = null;
     selection = null;
-    if (p.mode === 'push') return pushToGit(p.message);
-    setGitStatus({ busy: false, lastError: null, lastSyncedAt: new Date(), notice: metWaarschuwingen('Samengevoegd met de teamversie; jouw wijzigingen zijn nog niet gedeeld') });
+    if (p.mode === 'push') return pushIntern(p.message);
+    setGitStatus({ busy: false, lastError: null, lastSyncedAt: new Date(), remoteNewer: false, notice: metWaarschuwingen('Samengevoegd met de teamversie; jouw wijzigingen zijn nog niet gedeeld') });
     notify();
     return { ok: true };
   }
@@ -2168,6 +2318,9 @@ const ObeyaState = (function () {
     applyImportedDataset,
     isGitConfigured,
     getGitStatus,
+    autoPull,
+    getAutoPull,
+    setAutoPull,
     getGitTestResult,
     getGitIdentity,
     getConfirmGate,
