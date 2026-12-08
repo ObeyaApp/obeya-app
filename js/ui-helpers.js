@@ -363,14 +363,18 @@ const ObeyaUI = (function () {
   }
 
   // Wie een notitie schrijft, kies je uit dezelfde eigenarenlijst, zodat
-  // namen overal hetzelfde gespeld zijn. De laatst gekozen naam staat bij
-  // de volgende notitie al klaar (alleen in deze sessie).
+  // namen overal hetzelfde gespeld zijn. Bij een nieuwe notitie staat wie er
+  // in deze browser werkt ("Jij bent", `ikBen`) al klaar; is dat niet bekend,
+  // dan de laatst gekozen naam (alleen in deze sessie). Een bestaande notitie
+  // houdt altijd haar eigen schrijver.
   let lastAuthor = '';
   function setLastAuthor(name) { lastAuthor = name || ''; }
 
-  function authorSelect(id, dataset, currentAuthor, extraAttrs) {
+  function authorSelect(id, dataset, currentAuthor, extraAttrs, ikBen) {
     const options = ObeyaData.getOwnerOptions(dataset);
-    const value = currentAuthor == null ? (options.includes(lastAuthor) ? lastAuthor : '') : currentAuthor;
+    const value = currentAuthor != null ? currentAuthor
+      : options.includes(ikBen) ? ikBen
+        : options.includes(lastAuthor) ? lastAuthor : '';
     const html = ['<option value="">Wie schrijft dit?</option>']
       .concat(options.map((o) => `<option value="${escapeHtml(o)}" ${o === value ? 'selected' : ''}>${escapeHtml(o)}</option>`));
     if (value && !options.includes(value)) html.push(`<option value="${escapeHtml(value)}" selected>${escapeHtml(value)} (niet in beheerlijst)</option>`);

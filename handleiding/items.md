@@ -106,6 +106,10 @@ Onderaan het detailscherm leg je vast wat er gebeurt, met een soort: update, vra
 Het formulier voor een nieuwe notitie verschijnt pas als je op **+ Notitie** klikt; eerst zie je de notities die er al zijn.
 :::
 
+::: nieuw 2026-12-08
+Als schrijver staat je eigen naam al ingevuld, zodra je bij [Instellingen → Team en opslag](pagina:instellingen) onder **Jij bent** hebt gekozen wie je bent. Schrijf je een notitie voor iemand anders, bijvoorbeeld in het overleg, kies dan die naam in de lijst. Een bestaande notitie houdt altijd haar eigen schrijver. Dat geldt ook voor de notities in de [beoordelingsronde](pagina:overleg#de-beoordelingsronde).
+:::
+
 # Geschiedenis
 
 ::: nieuw 2026-11-08

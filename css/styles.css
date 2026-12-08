@@ -1298,6 +1298,7 @@ table.matrix th { font-size: var(--obeya-font-size-xs); font-weight: 600; color:
   grid-template-columns: auto 130px 1fr auto;
   gap: 6px;
 }
+.note-form__hint { grid-column: 1 / -1; margin: 0; }
 
 .note-form--edit {
   grid-template-columns: auto 130px 1fr auto auto;

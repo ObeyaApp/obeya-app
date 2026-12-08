@@ -380,6 +380,8 @@ const ObeyaModal = (function () {
   let noteFormOpen = false;
   let historyOpen = false;
   let reviewExtra = {};
+  // Wie er in deze browser werkt ("Jij bent"): de schrijver van een nieuwe notitie.
+  const ikBen = () => (reviewExtra.me && reviewExtra.me.name) || '';
 
   // Thema en doel kennen geen eigen status: die rekent de app uit (zie
   // ObeyaData, status roll-up). Daar de gewone statuspil, met eronder de
@@ -1794,7 +1796,7 @@ const ObeyaModal = (function () {
       <form class="field review__note" data-action="review-note">
         <label for="rv-note">Notitie of reden${notities ? ` <span class="muted">· ${notities} toegevoegd</span>` : ''}</label>
         <div class="review__note-row">
-          ${H.authorSelect('rv-note-author', dataset, null, 'aria-label="Wie schrijft dit"')}
+          ${H.authorSelect('rv-note-author', dataset, null, 'aria-label="Wie schrijft dit"', ikBen())}
           <input id="rv-note" type="text" autocomplete="off" placeholder="Waarom deze status, of wat er nog moet gebeuren" ${review.error ? 'aria-invalid="true" aria-describedby="rv-error"' : ''}>
           <button class="btn" type="submit">Toevoegen</button>
         </div>
@@ -2390,9 +2392,10 @@ const ObeyaModal = (function () {
           <select id="f-note-type" aria-label="Type notitie">
             ${Object.keys(ObeyaData.NOTE_TYPES).map((t) => `<option value="${t}">${H.escapeHtml(ObeyaData.NOTE_TYPES[t])}</option>`).join('')}
           </select>
-          ${H.authorSelect('f-note-author', dataset, null, 'aria-label="Jouw naam" required')}
+          ${H.authorSelect('f-note-author', dataset, null, `aria-label="Jouw naam" required${ikBen() ? '' : ' aria-describedby="f-note-author-hint"'}`, ikBen())}
           <input id="f-note-text" type="text" placeholder="Notitie of update toevoegen..." aria-label="Notitietekst" required>
           <button class="btn btn--primary btn--small" type="submit">Toevoegen</button>
+          ${ikBen() ? '' : '<p class="field-hint note-form__hint" id="f-note-author-hint">Kies bij <strong>Instellingen → Team en opslag</strong> onder <em>Jij bent</em> je eigen naam, dan staat die hier voortaan vanzelf.</p>'}
         </form>` : ''}
       </section>`;
   }

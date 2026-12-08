@@ -4,6 +4,11 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.86.0 — 2026-12-08
+
+### Gewijzigd
+- **Je naam staat al bij een nieuwe notitie** — heb je bij *Instellingen → Team en opslag* onder *Jij bent* gekozen wie je bent, dan staat je naam als schrijver al ingevuld, ook in de beoordelingsronde. Voor iemand anders schrijven kan nog steeds via de lijst.
+
 ## 0.85.0 — 2026-12-08
 
 ### Nieuw
