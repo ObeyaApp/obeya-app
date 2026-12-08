@@ -4,6 +4,13 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.83.0 — 2026-12-08
+
+### Nieuw
+- **E-mail voor een nieuw teamlid** — onder *Team en opslag* → *Teamleden uitnodigen* staat voor de beheerder een e-mail met de link naar het bord en de instellingen voor de sleutel, met jullie organisatie en data-repo al ingevuld. Kopieer de tekst en plak hem in een nieuwe e-mail.
+- **Checklist voor de beheerder** — onder *Team en opslag*: wat al geregeld is, wat nog moet, en wat je zelf op GitHub nagaat, met links naar de juiste pagina's. Een bord op een persoonlijk account krijgt een waarschuwing.
+- **Aan de slag met jullie gegevens** — ben je verbonden, dan staan in de handleiding *Aan de slag* de echte namen van je organisatie en data-repo.
+
 ## 0.82.0 — 2026-12-07
 
 ### Nieuw

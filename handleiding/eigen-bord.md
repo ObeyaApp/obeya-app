@@ -56,7 +56,9 @@ Per collega:
 3. Zet de persoon in het subteam voor de leden uit stap 3, en wie mag bevestigen ook in het subteam met *bevestig* in de naam.
 4. Keur de sleutel goed zodra het verzoek binnenkomt: *Settings → Personal access tokens → Pending requests*.
 5. Vul bij **Eigenaren** de GitHub-login van de persoon in.
-6. Stuur de **link voor je team** uit *Instellingen → Team en opslag*, samen met [Aan de slag](pagina:aan-de-slag). Wie die link opent, krijgt het adres van het bord al ingevuld en plakt alleen de eigen sleutel.
+6. Stuur de e-mail uit *Instellingen → Team en opslag* → **Teamleden uitnodigen** (alleen de beheerder ziet hem). Daarin staan de link naar het bord en de instellingen voor de sleutel al ingevuld, met jullie organisatie en data-repo. Kopieer de tekst en plak hem in een nieuwe e-mail. Wie de link opent, krijgt het adres van het bord ingevuld en plakt alleen de eigen sleutel. [Aan de slag](pagina:aan-de-slag) toont dezelfde namen zodra iemand verbonden is.
+
+Als beheerder zie je bij *Team en opslag* ook een **checklist**: wat de app zelf kan nagaan staat op *Klaar* of *Nog doen*, en wat alleen op GitHub te zien is (teams, uitnodigingen, sleutels goedkeuren) op *Zelf nagaan*, met een link naar de juiste pagina. Staat het bord op een persoonlijk account, dan waarschuwt de checklist: daar kunnen collega's met een eigen sleutel niet bij.
 
 Feedback uit de app komt als issue in het data-repo, met een label met de naam van het bord. Als beheerder zie je bij *Team en opslag* een link naar de feedback van alle borden in je organisatie, in één lijst.
 

@@ -377,7 +377,10 @@ const ObeyaGitBackend = (function () {
     const p = (r.json && r.json.permissions) || {};
     // full_name: het adres zoals GitHub het nu kent (na hernoemen of verhuizen).
     const fullName = r.json && typeof r.json.full_name === 'string' ? r.json.full_name : '';
-    return { ok: true, admin: !!p.admin, fullName };
+    // 'Organization' of 'User': een collega kan met een eigen sleutel alleen
+    // bij een repo in een organisatie (idee 119: de checklist waarschuwt).
+    const ownerType = r.json && r.json.owner && typeof r.json.owner.type === 'string' ? r.json.owner.type : '';
+    return { ok: true, admin: !!p.admin, fullName, ownerType };
   }
 
   // Haalt de huidige data/obeya.json op uit het data-repo. Geeft naast de

@@ -80,10 +80,26 @@ const ObeyaHelpView = (function () {
       </nav>`;
   }
 
-  function renderPage(slug, today) {
+  // De handleiding met de gegevens van het bord (idee 119): {{organisatie}} en
+  // {{repo}} worden de echte namen als deze browser een bord kent, anders een
+  // algemene omschrijving. Na het omzetten van de Markdown ingevuld, zodat een
+  // naam met een _ of * nooit opmaak wordt.
+  const VARS = { organisatie: 'de organisatie van je team', repo: 'het data-repo van je team' };
+  const NAAM = /^[A-Za-z0-9._-]{1,100}$/;
+  function vulIn(html, vars) {
+    const v = vars || {};
+    return html.replace(/\{\{(organisatie|repo)\}\}/g, (_, k) => H.escapeHtml(NAAM.test(String(v[k] || '')) ? v[k] : VARS[k]));
+  }
+  function bekend(vars) {
+    return !!(vars && NAAM.test(String(vars.organisatie || '')) && NAAM.test(String(vars.repo || '')));
+  }
+
+  function renderPage(slug, today, vars) {
     const p = pages().find((x) => x.slug === slug);
     const doc = ObeyaDocs.parse(p.text, `${slug}.md`, { today, pageLinks: true, headingIds: true });
-    return { titel: p.titel, meta: p.groep === 'Achtergrond' ? 'Achtergrond' : `Handleiding · ${p.groep}`, html: doc.html };
+    const ingevuld = /\{\{(organisatie|repo)\}\}/.test(p.text) && bekend(vars)
+      ? `<p class="help-vars">Ingevuld voor het bord <strong>${H.escapeHtml(vars.organisatie)} / ${H.escapeHtml(vars.repo)}</strong>, waarmee deze browser verbonden is.</p>` : '';
+    return { titel: p.titel, meta: p.groep === 'Achtergrond' ? 'Achtergrond' : `Handleiding · ${p.groep}`, html: ingevuld + vulIn(doc.html, vars) };
   }
 
   function renderNieuw(today) {
@@ -106,12 +122,13 @@ const ObeyaHelpView = (function () {
     };
   }
 
-  // slug: de pagina; back: de naam van de weergave waar je vandaan kwam.
+  // slug: de pagina; back: de naam van de weergave waar je vandaan kwam;
+  // vars: { organisatie, repo } van het bord in deze browser (of niets).
   function render(slug, opts) {
     const o = opts || {};
     const today = o.today || new Date().toISOString().slice(0, 10);
     const open = exists(slug) ? slug : METHODE;
-    const pagina = open === NIEUW ? renderNieuw(today) : renderPage(open, today);
+    const pagina = open === NIEUW ? renderNieuw(today) : renderPage(open, today, o.vars);
     return `
       <section class="help-view">
         <nav class="crumbs" aria-label="Kruimelpad">

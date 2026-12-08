@@ -795,7 +795,7 @@ html.presentation-mode .btn { min-height: 44px; }
 /* Tekstveld met een knop ernaast (token tonen/verbergen). */
 .input-with-button {
   display: flex;
-  gap: 6px;
+  gap: var(--obeya-space-2);
   align-items: stretch;
 }
 
@@ -3344,9 +3344,38 @@ button .icon, summary .icon, a .icon { pointer-events: none; }
 .cv-fold { margin-left: auto; flex: none; color: var(--obeya-ink-muted); }
 
 /* ---------- link voor je team (idee 113) ---------- */
-.git-team-link { margin: 0 0 var(--obeya-space-5); padding: var(--obeya-space-3) var(--obeya-space-4); border: 1px solid var(--obeya-n-200); border-radius: var(--obeya-radius-md); background: var(--obeya-n-0); }
+.git-team-link { margin: 0 0 var(--obeya-space-5); padding: var(--obeya-space-4); border: 1px solid var(--obeya-n-200); border-radius: var(--obeya-radius-md); background: var(--obeya-n-0); }
 .git-team-link__title { margin: 0 0 var(--obeya-space-1); }
+.git-team-link__title strong { font-weight: var(--obeya-weight-strong); }
+.git-team-link__title + .field-hint { margin: 0 0 var(--obeya-space-3); }
 .git-team-link input[readonly] { font-family: inherit; font-size: var(--obeya-font-size-sm); }
+/* Teamleden uitnodigen en de checklist voor de beheerder (Team en opslag,
+   idee 119). De e-mail en de checklist klappen in, zodat het formulier voor
+   de verbinding in beeld blijft. Status in de checklist: pictogram én woord. */
+.invite-mail { margin-top: var(--obeya-space-4); padding-top: var(--obeya-space-1); border-top: 1px solid var(--line-soft); }
+.admin-checklist { margin: 0 0 var(--obeya-space-6); padding: var(--obeya-space-1) var(--obeya-space-4); border: 1px solid var(--obeya-n-200); border-radius: var(--obeya-radius-md); background: var(--obeya-n-0); }
+.git-team-link:has(+ .admin-checklist) { margin-bottom: var(--obeya-space-3); }
+.invite-mail > summary, .admin-checklist > summary { cursor: pointer; display: list-item; min-height: 44px; box-sizing: border-box; padding: 11px 0; font-weight: 600; }
+.invite-mail > summary:focus-visible, .admin-checklist > summary:focus-visible { outline: 2px solid var(--canal); outline-offset: 2px; }
+/* Onderdeel van het kader: lichter dan de titel van het kader. */
+.invite-mail > summary { font-size: var(--obeya-font-size-sm); }
+.invite-mail > .field-hint { margin-top: 0; }
+.invite-mail__label { display: block; margin: var(--obeya-space-2) 0 4px; font-size: var(--obeya-font-size-sm); font-weight: 600; }
+.invite-mail textarea { width: 100%; font-family: inherit; font-size: var(--obeya-font-size-sm); line-height: 1.45; resize: vertical; }
+/* De velden in de stijl van de app, niet die van de browser (ook het token). */
+.input-with-button input, .invite-mail textarea { box-sizing: border-box; min-height: 36px; padding: var(--obeya-space-2) var(--obeya-space-3); border: 1px solid var(--obeya-field-border); border-radius: var(--obeya-radius-md); background: var(--obeya-n-0); color: var(--obeya-ink); }
+.input-with-button input[readonly], .invite-mail textarea { background: var(--obeya-n-50); }
+a.btn { text-decoration: none; }
+.invite-mail__actions { display: flex; flex-wrap: wrap; gap: var(--obeya-space-2); margin-top: var(--obeya-space-2); }
+.checklist { list-style: none; margin: 0 0 var(--obeya-space-3); padding: 0; display: grid; gap: var(--obeya-space-2); font-size: var(--obeya-font-size-sm); }
+.checklist__item { display: grid; grid-template-columns: 16px 1fr; gap: var(--obeya-space-2); align-items: start; }
+.checklist__icon { margin-top: 2px; }
+.checklist__item--klaar .checklist__icon { color: var(--green); }
+.checklist__item--let .checklist__icon { color: var(--amber); }
+.checklist__item--doen .checklist__icon, .checklist__item--zelf .checklist__icon { color: var(--ink-soft); }
+.checklist__state { font-weight: 600; }
+/* Hoort bij de metaregel van de pagina, geen blok zoals Nieuw. */
+.doc__body > .help-vars { margin: calc(-1 * var(--obeya-space-3)) 0 var(--obeya-space-5); padding: 0; border: 0; background: none; font-size: var(--obeya-font-size-sm); color: var(--obeya-ink-muted); }
 /* Wie mag bevestigen (Instellingen → Rollen, idee 113): het GitHub-team van
    het bord. De statusregel houdt ruimte vrij, zodat de rollen eronder niet
    verspringen als het antwoord binnenkomt (advies UX-designer). */

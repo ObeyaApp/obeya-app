@@ -810,17 +810,17 @@ const ObeyaState = (function () {
 
   // De beheerder van het bord (idee 112): beheerrechten op het data-repo.
   // admin: true, false, of null zolang het niet bekend is.
-  let beheer = { checking: false, admin: null, fullName: '' };
+  let beheer = { checking: false, admin: null, fullName: '', ownerType: '' };
   let beheerRonde = 0;
   // Een ander bord of token: wat GitHub over het vorige zei, geldt niet meer.
   function resetBeheer() {
     beheerRonde += 1;
-    beheer = { checking: false, admin: null, fullName: '' };
+    beheer = { checking: false, admin: null, fullName: '', ownerType: '' };
   }
 
   async function refreshAdmin() {
     if (!ObeyaGitBackend.isConfigured() || typeof ObeyaGitBackend.repoPermissions !== 'function') {
-      beheer = { checking: false, admin: null, fullName: '' };
+      beheer = { checking: false, admin: null, fullName: '', ownerType: '' };
       return;
     }
     const ronde = ++beheerRonde;
@@ -835,7 +835,9 @@ const ObeyaState = (function () {
     if (ronde !== beheerRonde) return;
     // Zonder netwerk blijft het laatst bekende antwoord gelden. fullName: hoe
     // GitHub het repo nu noemt (na hernoemen), voor de link voor je team.
-    beheer = r.ok ? { checking: false, admin: r.admin, fullName: r.fullName || '' } : { checking: false, admin: r.error === 'network' ? beheer.admin : false, fullName: beheer.fullName || '' };
+    beheer = r.ok
+      ? { checking: false, admin: r.admin, fullName: r.fullName || '', ownerType: r.ownerType || '' }
+      : { checking: false, admin: r.error === 'network' ? beheer.admin : false, fullName: beheer.fullName || '', ownerType: beheer.ownerType || '' };
     notify();
   }
 
@@ -2145,6 +2147,8 @@ const ObeyaState = (function () {
     loadGithubTeams,
     getGithubTeams,
     getRepoFullName: () => beheer.fullName || '',
+    // 'Organization', 'User' of '' (nog niet bekend).
+    getRepoOwnerType: () => beheer.ownerType || '',
     boardSwitchNeedsConfirm,
     boardSettingsAccess,
     getMe,

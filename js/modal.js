@@ -1560,7 +1560,83 @@ const ObeyaModal = (function () {
   // altijd zo veel mogelijk ingevuld opent.
   // prefill: { owner, repo } uit een link naar een bord (idee 113). Er
   // verandert niets tot iemand zelf Opslaan & testen kiest.
-  function viewGitConfig(gitTestResult, embedded, prefill, access, bewerken, fullName) {
+  // Teamleden uitnodigen (idee 119): de link voor je team, en voor de
+  // beheerder een e-mail met de link en de instellingen van de sleutel al
+  // ingevuld. Alleen de beheerder: de mail belooft een uitnodiging voor de
+  // organisatie en het goedkeuren van de sleutel. Alleen bij een organisatie:
+  // bij een persoonlijk account kan een collega met een eigen sleutel er niet
+  // bij, en zolang onbekend is wat het is, ook geen e-mail.
+  function inviteBlock(o) {
+    const bord = o.dataset ? ObeyaData.getBoardSettings(o.dataset).name : '';
+    const m = o.beheerder && o.ownerType === 'Organization'
+      ? ObeyaInvite.mail({ owner: o.ownerName, repo: o.repo, link: o.link, boardName: bord, sender: o.me ? o.me.name : '' }) : null;
+    return `<div class="git-team-link">
+        <p class="git-team-link__title"><strong>Teamleden uitnodigen</strong></p>
+        <p class="field-hint" id="team-link-hint">Teamleden openen deze link: het adres van het bord staat dan al ingevuld, en ze plakken alleen hun eigen sleutel.${o.hernoemd ? ` Het bord heet op GitHub nu <strong>${H.escapeHtml(o.canon[1])} / ${H.escapeHtml(o.canon[2])}</strong>; de link gebruikt die naam.` : ''}</p>
+        <div class="input-with-button">
+          <input id="f-team-link" type="text" readonly value="${H.escapeHtml(o.link)}" aria-label="Link voor je team" aria-describedby="team-link-hint">
+          <button class="btn btn--small" type="button" data-action="copy-team-link">Kopiëren</button>
+        </div>
+        ${m ? `<details class="invite-mail" id="invite-mail">
+          <summary>E-mail voor een nieuw teamlid</summary>
+          <p class="field-hint" id="invite-mail-hint">Met de link en de instellingen voor de sleutel al ingevuld. Kopieer de tekst en plak hem in een nieuwe e-mail; het onderwerp <strong>${H.escapeHtml(m.subject)}</strong> staat er dan al in.</p>
+          <label class="invite-mail__label" for="f-invite-mail">Tekst van de e-mail</label>
+          <textarea id="f-invite-mail" readonly rows="12" aria-describedby="invite-mail-hint">${H.escapeHtml(m.body)}</textarea>
+          <div class="invite-mail__actions">
+            <button class="btn btn--small" type="button" data-action="copy-invite-mail">Tekst kopiëren</button>
+            <a class="btn btn--ghost btn--small" href="${H.escapeHtml(ObeyaInvite.mailtoUrl(m))}">Nieuwe e-mail openen</a>
+          </div>
+        </details>` : ''}
+        ${o.beheerder ? `<p class="field-hint"><a href="https://github.com/search?q=${encodeURIComponent(`org:${o.ownerName} label:feedback is:issue`)}&amp;type=issues" target="_blank" rel="noopener">Feedback van alle borden in ${H.escapeHtml(o.ownerName)}</a> op GitHub, met per melding het label van het bord.</p>` : ''}
+        <span class="sr-only" role="status" id="invite-copy-status"></span>
+      </div>`;
+  }
+
+  // De checklist voor de beheerder (idee 119). Eerst wat de app zelf kan
+  // nagaan (Klaar, Nog doen, Let op), daarna wat alleen op GitHub te zien is
+  // (Zelf nagaan), zodat er geen stap eeuwig op "Nog doen" blijft staan. Elke
+  // stap heeft een pictogram én een woord, nooit alleen kleur.
+  function adminChecklist(o) {
+    const ds = o.dataset;
+    const org = encodeURIComponent(o.owner);
+    const persoonlijk = o.ownerType === 'User';
+    const stap = (soort, html) => {
+      const icoon = { klaar: 'check', let: 'triangle-alert', doen: 'circle', zelf: 'list-checks' }[soort];
+      const woord = { klaar: 'Klaar', let: 'Let op', doen: 'Nog doen', zelf: 'Zelf nagaan' }[soort];
+      return `<li class="checklist__item checklist__item--${soort}">${H.icon(icoon, { size: 16, className: 'checklist__icon' })}<span><span class="checklist__state">${woord}:</span> ${html}</span></li>`;
+    };
+    const ga = (sectie, tekst) => `<button type="button" class="doc-link" data-action="settings-section" data-section="${sectie}">${tekst}</button>`;
+    const extern = (href, tekst) => `<a href="${H.escapeHtml(href)}" target="_blank" rel="noopener">${tekst}</a>`;
+    const team = ObeyaData.getGithubTeam(ds);
+    const gate = o.gate;
+    const teamStap = persoonlijk ? ''
+      : !team ? stap('doen', `kies het GitHub-team van het bord bij ${ga('roles', 'Rollen')}, dan bepaalt GitHub wie mag bevestigen.`)
+        : gate && gate.error && gate.error !== 'network' ? stap('let', `het GitHub-team <strong>${H.escapeHtml(team)}</strong> is gekozen, maar de app kan wie mag bevestigen niet vinden. Zie ${ga('roles', 'Rollen')}.`)
+          : stap('klaar', `GitHub-team van het bord: <strong>${H.escapeHtml((gate && gate.team) || team)}</strong>.`);
+    const info = ObeyaData.getBoardSettings(ds);
+    const eigenaren = ObeyaData.getOwnerOptions(ds);
+    const metLogin = eigenaren.filter((n) => ObeyaData.getPerson(ds, n).github).length;
+    const allemaal = eigenaren.length > 0 && metLogin === eigenaren.length;
+    return `<details class="admin-checklist" id="admin-checklist">
+        <summary>Checklist voor de beheerder</summary>
+        <ol class="checklist">
+          ${stap('klaar', `verbonden met <strong>${H.escapeHtml(o.owner)} / ${H.escapeHtml(o.repo)}</strong>, en jij bent beheerder van het data-repo.`)}
+          ${persoonlijk ? stap('let', `dit bord staat op een persoonlijk account. Collega's kunnen er met een eigen sleutel niet bij. Zet het data-repo in een organisatie; zie <button type="button" class="doc-link" data-action="open-help" data-page="eigen-bord">Een eigen bord opzetten</button>.`) : ''}
+          ${teamStap}
+          ${stap(info.name && info.vision ? 'klaar' : 'doen', `naam en visie van het bord${info.name && info.vision ? '' : ` invullen bij ${ga('board', 'Bord')}`}.`)}
+          ${stap(allemaal ? 'klaar' : 'doen', `${metLogin} van de ${eigenaren.length} eigenaren hebben een GitHub-login${allemaal ? '' : `. Vul die aan bij ${ga('owners', 'Eigenaren')}, zodat wijzigingen op naam komen`}.`)}
+          ${persoonlijk ? '' : stap('zelf', `teams in <strong>${H.escapeHtml(o.owner)}</strong>: een hoofdteam voor je team, met een subteam voor de leden (recht Write op <strong>${H.escapeHtml(o.repo)}</strong>) en een subteam met <strong>bevestig</strong> in de naam. ${extern(`https://github.com/orgs/${org}/teams`, 'Teams op GitHub')}`)}
+          ${persoonlijk ? '' : stap('zelf', `per collega: uitnodigen in de organisatie (${extern(`https://github.com/orgs/${org}/people`, 'Mensen op GitHub')}), in het subteam voor de leden zetten, en de e-mail hierboven sturen.`)}
+          ${persoonlijk ? '' : stap('zelf', `sleutels goedkeuren zodra ze binnenkomen: ${extern(`https://github.com/organizations/${org}/settings/personal-access-token-requests`, 'Aanvragen op GitHub')}.`)}
+        </ol>
+      </details>`;
+  }
+
+  // extra (in Instellingen): { fullName, ownerType, dataset, me, gate } voor
+  // de uitnodiging en de checklist van de beheerder (idee 119).
+  function viewGitConfig(gitTestResult, embedded, prefill, access, bewerken, extra) {
+    const x = extra || {};
+    const fullName = x.fullName || '';
     const s = ObeyaGitBackend.getSettings();
     const token = ObeyaGitBackend.getToken();
     const verbonden = ObeyaGitBackend.isConfigured();
@@ -1592,15 +1668,8 @@ const ObeyaModal = (function () {
     return `
       ${titled('Verbinden met GitHub', embedded)}
       <p class="modal__description">Deelt de Obeya-data met een los GitHub-repo, zodat het team via commits kan samenwerken: elke opslag wordt een commit, dus wie wat wanneer wijzigde blijft altijd terug te vinden. Het token gaat rechtstreeks naar GitHub en nergens anders heen.</p>
-      ${link ? `<div class="git-team-link">
-        <p class="git-team-link__title"><strong>Link voor je team</strong></p>
-        <p class="field-hint" id="team-link-hint">Teamleden openen deze link: het adres van het bord staat dan al ingevuld, en ze plakken alleen hun eigen sleutel.${hernoemd ? ` Het bord heet op GitHub nu <strong>${H.escapeHtml(canon[1])} / ${H.escapeHtml(canon[2])}</strong>; de link gebruikt die naam.` : ''}</p>
-        <div class="input-with-button">
-          <input id="f-team-link" type="text" readonly value="${H.escapeHtml(link)}" aria-label="Link voor je team" aria-describedby="team-link-hint">
-          <button class="btn btn--small" type="button" data-action="copy-team-link">Kopiëren</button>
-        </div>
-        ${beheerder ? `<p class="field-hint"><a href="https://github.com/search?q=${encodeURIComponent(`org:${s.owner} label:feedback is:issue`)}&amp;type=issues" target="_blank" rel="noopener">Feedback van alle borden in ${H.escapeHtml(s.owner)}</a> op GitHub, met per melding het label van het bord.</p>` : ''}
-      </div>` : ''}
+      ${link ? inviteBlock({ link, hernoemd, canon, beheerder, repo: hernoemd ? canon[2] : s.repo, ownerName: hernoemd ? canon[1] : s.owner, ownerType: x.ownerType, dataset: x.dataset, me: x.me }) : ''}
+      ${beheerder && x.dataset ? adminChecklist({ owner: hernoemd ? canon[1] : s.owner, repo: hernoemd ? canon[2] : s.repo, ownerType: x.ownerType, dataset: x.dataset, gate: x.gate }) : ''}
       <form class="git-config-form" data-action="git-save-config-form">
         ${vast ? `<div class="field git-address">
           <p class="git-address__label">Bord</p>
@@ -2065,7 +2134,7 @@ const ObeyaModal = (function () {
       roleGroups: () => viewRoleGroupsConfig(dataset),
       statusLabels: () => viewStatusLabelsConfig(dataset, true),
       display: () => viewDisplaySettings(dataset, true),
-      team: () => meFieldset(dataset, me, gate) + viewGitConfig(gitTestResult, true, (context || {}).prefill, access, !!(context || {}).editAddress, meer.repoFullName),
+      team: () => meFieldset(dataset, me, gate) + viewGitConfig(gitTestResult, true, (context || {}).prefill, access, !!(context || {}).editAddress, { fullName: meer.repoFullName, ownerType: meer.repoOwnerType, dataset, me, gate }),
       data: () => settingsDataSection(access),
     }[actief.id]();
     // De knoppen onderaan (zoals Sluiten) blijven werken.

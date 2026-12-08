@@ -238,7 +238,7 @@
         : view === 'documents'
           ? ObeyaDocsView.render(ObeyaState.getDocuments(), ObeyaState.getOpenDocument())
         : view === 'help'
-          ? ObeyaHelpView.render(ObeyaState.getHelpPage(), { back: ObeyaToolbar.viewLabel(ObeyaState.getViewBeforeHelp()) })
+          ? ObeyaHelpView.render(ObeyaState.getHelpPage(), { back: ObeyaToolbar.viewLabel(ObeyaState.getViewBeforeHelp()), vars: helpVars() })
           : ObeyaBoard.render(dataset, filters, view, ObeyaState.getZoomLevel(), ObeyaState.getMatrixMode(),
             { agendaTop: view === 'agenda' ? ObeyaHistoryView.agendaBlock(dataset, ObeyaState.getMe(), ObeyaState.getRejectingChange(), ObeyaState.getReviewNotice(), ObeyaState.getRevertProblems(), ObeyaState.getConfirmGate()) : '',
               // De inbox na de bespreekpunten: eerst de afwijkingen, dan het nieuwe werk
@@ -251,7 +251,7 @@
                 toggleAll: ObeyaHistoryView.allToggle(ObeyaState.getShowAllChanges(), 'timeline'),
               } : { mode: 'notes' } })}</main>
       ${ObeyaInstall.render(ObeyaState.isPresentationMode())}
-      ${ObeyaModal.render(dataset, selection, ObeyaState.getEditingNoteId(), ObeyaState.getGitTestResult(), ObeyaState.getPendingMerge(), ObeyaState.getReview(), { me: ObeyaState.getMe(), gate: ObeyaState.getConfirmGate(), access: ObeyaState.boardSettingsAccess(), githubTeams: ObeyaState.getGithubTeams(), repoFullName: ObeyaState.getRepoFullName(), rejecting: ObeyaState.getRejectingChange(), problems: ObeyaState.getRevertProblems(), showAll: ObeyaState.getShowAllChanges(), feedback: ObeyaState.getFeedback() })}
+      ${ObeyaModal.render(dataset, selection, ObeyaState.getEditingNoteId(), ObeyaState.getGitTestResult(), ObeyaState.getPendingMerge(), ObeyaState.getReview(), { me: ObeyaState.getMe(), gate: ObeyaState.getConfirmGate(), access: ObeyaState.boardSettingsAccess(), githubTeams: ObeyaState.getGithubTeams(), repoFullName: ObeyaState.getRepoFullName(), repoOwnerType: ObeyaState.getRepoOwnerType(), rejecting: ObeyaState.getRejectingChange(), problems: ObeyaState.getRevertProblems(), showAll: ObeyaState.getShowAllChanges(), feedback: ObeyaState.getFeedback() })}
     `;
 
     openDetails.forEach((id) => { const d = document.getElementById(id); if (d) d.open = true; });
@@ -529,6 +529,15 @@
       if (document.getElementById(id)) uit[k] = val(id);
     });
     return uit;
+  }
+
+  // De gegevens van het bord voor de handleiding (idee 119): de naam die GitHub
+  // nu gebruikt als die bekend is, anders het opgeslagen adres.
+  function helpVars() {
+    const s = ObeyaGitBackend.getSettings();
+    const canon = /^([^/\s]+)\/([^/\s]+)$/.exec(ObeyaState.getRepoFullName() || '');
+    if (canon) return { organisatie: canon[1], repo: canon[2] };
+    return s && s.owner && s.repo ? { organisatie: s.owner, repo: s.repo } : null;
   }
 
   // Feedback gaat naar het data-repo van het bord. Zonder adres is er geen
@@ -1515,6 +1524,9 @@
         // Zonder pagina: het hoofdstuk van de weergave waar je bent. De
         // scrollpositie van die weergave komt terug als je teruggaat.
         if (ObeyaState.getView() !== 'help') helpReturnScroll = window.scrollY;
+        // Vanuit een venster (zoals de checklist van de beheerder): eerst het
+        // venster dicht, anders opent Hulp eronder.
+        if (target.closest('.modal') && ObeyaState.getSelection()) ObeyaState.closeSelection();
         const pagina = target.dataset.page || ObeyaHelpView.pageForView(ObeyaState.getView());
         ObeyaState.openHelp(pagina);
         const anker = target.dataset.anchor && document.getElementById(`h-${target.dataset.anchor}`);
@@ -1807,10 +1819,21 @@
         if (veld) veld.focus();
         break;
       }
-      case 'copy-team-link': {
-        const veld = document.getElementById('f-team-link');
+      case 'copy-team-link':
+      case 'copy-invite-mail': {
+        const veld = document.getElementById(action === 'copy-team-link' ? 'f-team-link' : 'f-invite-mail');
         if (!veld) break;
-        const klaar = () => { target.textContent = 'Gekopieerd'; };
+        // Zichtbaar op de knop, en voor een schermlezer in de statusregel;
+        // na drie seconden staat de knop er weer gewoon.
+        const klaar = () => {
+          const label = target.dataset.label || target.textContent;
+          target.dataset.label = label;
+          target.textContent = 'Gekopieerd';
+          const status = document.getElementById('invite-copy-status');
+          if (status) status.textContent = action === 'copy-team-link' ? 'De link is gekopieerd.' : 'De tekst van de e-mail is gekopieerd.';
+          clearTimeout(target._terug);
+          target._terug = setTimeout(() => { target.textContent = label; if (status) status.textContent = ''; }, 3000);
+        };
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(veld.value).then(klaar, () => { veld.select(); });
         else veld.select();
         break;

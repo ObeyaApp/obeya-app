@@ -56,6 +56,10 @@ Ook onder **Weergave**: **Rustige status op Bord en Samenhang**, standaard uit. 
 - **Team en opslag:** de verbinding met het data-repo; zie [samenwerken](pagina:samenwerken). Bovenaan kies je **Jij bent**: wie er in deze browser werkt. Het wijzigingslog legt wijzigingen op die naam vast, en je naam staat in de teamchip rechtsboven. Kies je niets, dan herkent de app je aan je GitHub-login als die bij een persoon is ingevuld.
 - **Data:** importeren, exporteren en terug naar de voorbeelddata.
 
+::: nieuw 2026-12-08
+Onder **Team en opslag** staat ook **Teamleden uitnodigen**: de link naar het bord voor je collega's. De beheerder ziet daar ook een e-mail voor een nieuw teamlid, met de link en de instellingen voor de sleutel al ingevuld, en een **checklist** met wat er geregeld is en wat nog moet; zie [Een eigen bord opzetten](pagina:eigen-bord#stap-5-het-team-uitnodigen).
+:::
+
 # Importeren en exporteren
 
 **Exporteren** bewaart het hele bord als JSON-bestand: alle items, notities, relaties, instellingen en het wijzigingslog. **Importeren** leest zo'n bestand weer in. De app controleert het eerst, herstelt wat oud of onvolledig is en zegt wat er is aangepast. Je huidige bord wordt pas vervangen als het inlezen gelukt is, en ook dat is [ongedaan te maken](pagina:overleg#ongedaan-maken).

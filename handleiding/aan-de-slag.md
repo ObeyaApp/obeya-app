@@ -8,10 +8,10 @@ volgorde: 1
 ::: nieuw 2026-12-03
 # Wat je nodig hebt
 
-Het bord van je team staat in een afgeschermde opslag op GitHub (een *data-repo*), in de organisatie van je team. De app praat daar rechtstreeks mee vanuit je browser. Je hebt nodig:
+Het bord van je team staat in een afgeschermde opslag op GitHub (een *data-repo*), in {{organisatie}} op GitHub. De app praat daar rechtstreeks mee vanuit je browser. Je hebt nodig:
 
 - een GitHub-account (gratis);
-- toegang tot de organisatie van je team, die regelt de beheerder;
+- toegang tot {{organisatie}}, die regelt de beheerder;
 - een eigen sleutel (*token*), die je zelf maakt.
 
 Reken op een kwartier, één keer. Tot je verbonden bent, zie je een verzonnen voorbeeldbord; wat je daar verandert, blijft in je eigen browser.
@@ -26,7 +26,7 @@ Zet je zelf een bord op voor je team? Begin dan bij [Een eigen bord opzetten](pa
 
 # Stap 2: de uitnodiging accepteren
 
-De beheerder nodigt je uit voor de organisatie van je team. Je krijgt een mail van GitHub; klik op **Join**. Pas daarna kun je een sleutel voor die organisatie maken.
+De beheerder nodigt je uit voor {{organisatie}}. Je krijgt een mail van GitHub; klik op **Join**. Pas daarna kun je een sleutel voor die organisatie maken.
 
 # Stap 3: een eigen sleutel maken
 
@@ -35,9 +35,9 @@ Maak de sleutel op [github.com/settings/personal-access-tokens/new](https://gith
 | Veld | Wat je kiest |
 | --- | --- |
 | Token name | bijvoorbeeld *Obeya-app* |
-| Resource owner | **de organisatie van je team** (niet je eigen naam) |
+| Resource owner | **{{organisatie}}** (niet je eigen naam) |
 | Expiration | 90 dagen |
-| Repository access | **Only select repositories** → het data-repo van je team |
+| Repository access | **Only select repositories** → **{{repo}}** |
 | Repository permissions → Contents | **Read and write** |
 | Repository permissions → Issues | **Read and write** (inbox en feedback) |
 | Organization permissions → Members | **Read-only** (zodat de app weet wie mag bevestigen) |
@@ -46,7 +46,7 @@ Klik **Generate token** en kopieer de code meteen: GitHub laat hem maar één ke
 
 # Stap 4: verbinden
 
-1. Open de link naar het bord die je van de beheerder kreeg: het verbindingsvenster opent met het adres al ingevuld. Geen link? Klik rechtsboven op **Alleen in deze browser** (de doorgestreepte wolk) en dan op **Verbinden met team**, en vul bij **Eigenaar** de organisatie in (niet je eigen naam) en bij **Repo** de naam van het data-repo. Vooraf ingevuld is er niets: de app is voor iedereen dezelfde.
+1. Open de link naar het bord die je van de beheerder kreeg: het verbindingsvenster opent met het adres al ingevuld. Geen link? Klik rechtsboven op **Alleen in deze browser** (de doorgestreepte wolk) en dan op **Verbinden met team**, en vul bij **Eigenaar** {{organisatie}} in (niet je eigen naam) en bij **Repo** {{repo}}. Vooraf ingevuld is er niets: de app is voor iedereen dezelfde.
 2. Bovenaan staat bij **Bord** het adres: de organisatie en het data-repo. Is dat het bord dat de beheerder doorgaf, plak dan alleen je sleutel. Staat er een ander bord, kies **Ander bord** en vul het juiste adres in.
 3. Klik **Opslaan & testen**. Staat er "Verbonden als …", dan is het gelukt.
 4. Klik **Ophalen van team**: het voorbeeldbord maakt plaats voor het bord van je team.
