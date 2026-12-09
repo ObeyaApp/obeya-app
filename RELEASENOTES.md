@@ -4,6 +4,11 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.93.0 — 2026-12-09
+
+### Gewijzigd
+- **Teamplan: wat aandacht vraagt inklappen** — de lijst bovenaan het Teamplan klap je in met **Inklappen**; de kop met het aantal blijft staan. De kop heet nu *Wat aandacht vraagt in het teamplan*, omdat er alleen items uit het plan in staan; wat daarbuiten rood staat, staat in het blok eronder.
+
 ## 0.92.0 — 2026-12-09
 
 ### Gewijzigd

@@ -44,7 +44,10 @@ const ObeyaTeamPlanView = (function () {
       </li>`;
   }
 
-  function aandachtSectie(dataset, plan) {
+  // Inklappen (vraag David, 9 december 2026): een knop in de kop, zodat de
+  // kop met het aantal blijft staan en de lijst verdwijnt; het blok buiten
+  // het plan klapt mee in.
+  function aandachtSectie(dataset, plan, open) {
     const afwijkingen = D.teamPlanAttention(dataset, plan);
     const gaten = D.teamPlanGaps(dataset, plan);
     const buiten = D.redOutsideTeamPlan(dataset);
@@ -60,8 +63,12 @@ const ObeyaTeamPlanView = (function () {
     gaten.forEach((g) => voegToe(g, g.gap));
     const regels = [...perItem.values()].map(({ x, redenen }) => aandachtRegel(dataset, x, redenen));
     return `
-      <section class="modal-section teamplan__attention" aria-labelledby="tp-aandacht">
-        <div class="modal-section__head"><h3 id="tp-aandacht">Wat aandacht vraagt (${regels.length})</h3></div>
+      <section class="modal-section teamplan__attention${open ? '' : ' teamplan__attention--dicht'}" aria-labelledby="tp-aandacht">
+        <div class="modal-section__head">
+          <h3 id="tp-aandacht">Wat aandacht vraagt in het teamplan (${regels.length})</h3>
+          <button type="button" class="btn btn--small" id="tp-aandacht-knop" data-action="toggle-teamplan-attention" aria-expanded="${open}" aria-controls="tp-aandacht-inhoud">${H.icon(open ? 'chevron-up' : 'chevron-down', { size: 16 })} ${open ? 'Inklappen' : 'Uitklappen'}</button>
+        </div>
+        <div id="tp-aandacht-inhoud"${open ? '' : ' hidden'}>
         ${regels.length
           ? `<ul class="timeline-list">${regels.join('')}</ul>`
           : '<p class="muted">Niets in het teamplan staat buiten koers, op aandacht nodig of te laat, en alles heeft een eigenaar.</p>'}
@@ -70,6 +77,7 @@ const ObeyaTeamPlanView = (function () {
           <summary>Buiten het teamplan ${buiten.length === 1 ? 'staat ook 1 item' : `staan ook ${buiten.length} items`} buiten koers</summary>
           <ul class="timeline-list">${buiten.map((b) => aandachtRegel(dataset, b, '')).join('')}</ul>
         </details>` : ''}
+        </div>
       </section>`;
   }
 
@@ -143,7 +151,9 @@ const ObeyaTeamPlanView = (function () {
       </div>`;
   }
 
-  function render(dataset) {
+  // opts.attentionOpen: Wat aandacht vraagt uitgeklapt (standaard) of niet.
+  function render(dataset, opts) {
+    const o = opts || {};
     const plan = D.teamPlan(dataset);
     const meta = dataset.meta || {};
     const doelen = plan.themes.reduce((n, t) => n + t.objectives.length, 0);
@@ -174,7 +184,7 @@ const ObeyaTeamPlanView = (function () {
         ${meta.vision ? `<blockquote class="teamplan__vision"><span>Visie</span>${esc(meta.vision)}</blockquote>` : ''}
         ${ObeyaCharts.statusBar(plan.themes.flatMap((t) => t.objectives.flatMap((o) => [...o.results, ...o.projects])), dataset, { titel: `Hoe het teamplan ervoor staat · ${plan.count} meetbare resultaten en projecten`, id: 'tp-balk', filter: true, teamPlan: true })}
         ${overzicht(plan)}
-        ${aandachtSectie(dataset, plan)}
+        ${aandachtSectie(dataset, plan, o.attentionOpen !== false)}
         ${plan.themes.map(({ theme, objectives }) => `
         <section class="teamplan__theme" style="--theme-color:${esc(D.themeColor(theme))}" aria-labelledby="tp-thema-${esc(theme.id)}">
           <h3 id="tp-thema-${esc(theme.id)}" class="teamplan__theme-title">${H.themeSwatch(theme)} ${esc(theme.name)}</h3>

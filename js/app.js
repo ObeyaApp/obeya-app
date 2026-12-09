@@ -246,7 +246,7 @@
       <main class="board-main">${view === 'canvas'
         ? ObeyaCanvas.render(dataset, filters, ObeyaState.getCanvasState())
         : view === 'teamplan'
-          ? ObeyaTeamPlanView.render(dataset)
+          ? ObeyaTeamPlanView.render(dataset, { attentionOpen: ObeyaState.isTeamPlanAttentionOpen() })
         : view === 'documents'
           ? ObeyaDocsView.render(ObeyaState.getDocuments(), ObeyaState.getOpenDocument())
         : view === 'help'
@@ -2024,6 +2024,10 @@
       case 'set-timeline-mode':
         ObeyaState.setTimelineMode(target.dataset.mode);
         { const knop = root.querySelector(`[data-action="set-timeline-mode"][data-mode="${target.dataset.mode}"]`); if (knop) knop.focus(); }
+        break;
+      case 'toggle-teamplan-attention':
+        // De knop heeft een vast id: na opnieuw tekenen staat de focus er weer op.
+        ObeyaState.setTeamPlanAttentionOpen(!ObeyaState.isTeamPlanAttentionOpen());
         break;
       case 'finish-meeting': {
         const open = ObeyaHistory.pending(ObeyaState.getDataset().changeLog).length;

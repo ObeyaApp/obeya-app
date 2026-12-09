@@ -1990,6 +1990,20 @@ const ObeyaState = (function () {
     return showAllChanges;
   }
 
+  // Teamplan: Wat aandacht vraagt in- of uitgeklapt. Alleen voor deze sessie,
+  // zoals hierboven: na opnieuw laden staat het weer open, zodat een
+  // afwijking niet blijvend uit beeld raakt.
+  let teamPlanAttentionOpen = true;
+
+  function isTeamPlanAttentionOpen() {
+    return teamPlanAttentionOpen;
+  }
+
+  function setTeamPlanAttentionOpen(open) {
+    teamPlanAttentionOpen = !!open;
+    notify();
+  }
+
   function setShowAllChanges(aan) {
     showAllChanges = !!aan;
     notify();
@@ -2348,6 +2362,8 @@ const ObeyaState = (function () {
     setTimelineMode,
     getShowAllChanges,
     setShowAllChanges,
+    isTeamPlanAttentionOpen,
+    setTeamPlanAttentionOpen,
     finishMeeting,
     getRevertProblems,
     saveGitConfig,

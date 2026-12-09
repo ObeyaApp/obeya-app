@@ -18,7 +18,7 @@ Klik op een naam om het detailscherm te openen. Acties en notities staan er bewu
 
 # Wat aandacht vraagt
 
-Bovenaan staat wat binnen het plan aandacht vraagt:
+Bovenaan staat **Wat aandacht vraagt in het teamplan**: alleen meetbare resultaten en projecten die in het plan staan.
 
 - wat buiten koers is, aandacht nodig heeft of te laat is (buiten koers eerst);
 - een meetbaar resultaat of project uit het plan zonder eigenaar;
@@ -27,6 +27,8 @@ Bovenaan staat wat binnen het plan aandacht vraagt:
 Een item met meer redenen staat er één keer, met alle redenen erbij.
 
 Staat er buiten het plan iets op buiten koers, dan zegt een regel daaronder hoeveel. Klap hem open om te zien wat. Zo verstopt de keuze voor het plan geen afwijking.
+
+Met **Inklappen** rechts naast de kop zet je de lijst weg, bijvoorbeeld om het plan zelf te lezen. De kop met het aantal blijft staan. Het blijft ingeklapt terwijl je met de app werkt; na opnieuw laden staat het weer open.
 
 # Samenstellen
 
