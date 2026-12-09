@@ -1612,7 +1612,9 @@ const ObeyaModal = (function () {
   // De checklist voor de beheerder (idee 119). Eerst wat de app zelf kan
   // nagaan (Klaar, Nog doen, Let op), daarna wat alleen op GitHub te zien is
   // (Zelf nagaan), zodat er geen stap eeuwig op "Nog doen" blijft staan. Elke
-  // stap heeft een pictogram én een woord, nooit alleen kleur.
+  // stap heeft een pictogram én een woord, nooit alleen kleur. Of sleutels
+  // goedgekeurd moeten worden, stelt de organisatie in; dat kan de app met een
+  // sleutel niet lezen (alleen een GitHub-app), dus Zelf nagaan.
   function adminChecklist(o) {
     const ds = o.dataset;
     const org = encodeURIComponent(o.owner);
@@ -1666,8 +1668,8 @@ const ObeyaModal = (function () {
           ${stap(info.name && info.vision ? 'klaar' : 'doen', `naam en visie van het bord${info.name && info.vision ? '' : ` invullen bij ${ga('board', 'Bord')}`}.`)}
           ${stap(allemaal ? 'klaar' : 'doen', `${metLogin} van de ${eigenaren.length} eigenaren hebben een GitHub-login${allemaal ? '' : `. Vul die aan bij ${ga('owners', 'Eigenaren')}, zodat wijzigingen op naam komen`}.`)}
           ${persoonlijk ? '' : stap('zelf', `teams in <strong>${H.escapeHtml(o.owner)}</strong>: een hoofdteam voor je team, met een subteam voor de leden (recht Write op <strong>${H.escapeHtml(o.repo)}</strong>) en een subteam met <strong>bevestig</strong> in de naam. ${extern(`https://github.com/orgs/${org}/teams`, 'Teams op GitHub')}`)}
+          ${persoonlijk ? '' : stap('zelf', `sleutels hangen af van de instellingen van <strong>${H.escapeHtml(o.owner)}</strong> op GitHub, bij <em>Settings → Personal access tokens → Settings</em>. <em>Fine-grained tokens</em> moeten zijn toegestaan. Staat goedkeuren aan (<em>Require administrator approval</em>), keur dan elke nieuwe sleutel goed; staat het uit, dan werkt een sleutel meteen. ${extern(`https://github.com/organizations/${org}/settings/profile`, 'Instellingen van de organisatie')} · ${extern(`https://github.com/organizations/${org}/settings/personal-access-token-requests`, 'Aanvragen op GitHub')}`)}
           ${persoonlijk ? '' : stap('zelf', `per collega: uitnodigen in de organisatie (${extern(`https://github.com/orgs/${org}/people`, 'Mensen op GitHub')}), in het subteam voor de leden zetten, en de e-mail hierboven sturen.`)}
-          ${persoonlijk ? '' : stap('zelf', `sleutels goedkeuren zodra ze binnenkomen: ${extern(`https://github.com/organizations/${org}/settings/personal-access-token-requests`, 'Aanvragen op GitHub')}.`)}
         </ol>
       </details>`;
   }

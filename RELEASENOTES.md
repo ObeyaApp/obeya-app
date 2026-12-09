@@ -4,6 +4,11 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.92.0 — 2026-12-09
+
+### Gewijzigd
+- **Checklist: sleutels volgens je organisatie** — de checklist voor de beheerder zegt nu dat het goedkeuren van sleutels een instelling van je organisatie op GitHub is. Staat goedkeuren aan, dan keur je elke nieuwe sleutel goed; staat het uit, dan werkt een sleutel meteen. De handleiding *Een eigen bord opzetten* zegt hetzelfde.
+
 ## 0.91.0 — 2026-12-09
 
 ### Nieuw

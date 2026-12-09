@@ -32,7 +32,7 @@ Deze pagina is voor de **beheerder**: wie voor een team een eigen bord opzet, in
    - een voor wie in het overleg wijzigingen mag bevestigen, met **bevestig** in de naam, bijvoorbeeld *A bevestigers*.
 
    Teamnamen zijn uniek in een organisatie. Zet je later een tweede team op, geef de subteams dan een eigen naam, zoals *B leden* en *B bevestigers*.
-2. Sta bij *Settings → Personal access tokens* fine-grained tokens toe, en kies of je ze eerst zelf goedkeurt. Dat raden we aan.
+2. Sta bij *Settings → Personal access tokens → Settings* fine-grained tokens toe. Kies daar ook of je nieuwe sleutels eerst zelf goedkeurt (*Require administrator approval*, standaard aan). Met goedkeuren zie je elke nieuwe sleutel voordat hij werkt. Zonder goedkeuren werkt een sleutel meteen, en bepaalt het lidmaatschap van het ledenteam waar hij bij kan. Je eigen sleutel als eigenaar van de organisatie hoeft nooit goedgekeurd te worden.
 3. Maak je eigen sleutel zoals in [Aan de slag, stap 3](pagina:aan-de-slag#stap-3-een-eigen-sleutel-maken): je organisatie als *Resource owner* en alleen het data-repo uit stap 2. Geef ook het recht *Members* (Read-only): daarmee leest de app de teams (zie stap 4).
 
 # Stap 4: verbinden en inrichten
@@ -54,11 +54,11 @@ Per collega:
 1. Vraag de gebruikersnaam op GitHub.
 2. Nodig uit via je organisatie → *People* → **Invite member**, met de rol **Member**.
 3. Zet de persoon in het subteam voor de leden uit stap 3, en wie mag bevestigen ook in het subteam met *bevestig* in de naam.
-4. Keur de sleutel goed zodra het verzoek binnenkomt: *Settings → Personal access tokens → Pending requests*.
+4. Keurt je organisatie sleutels eerst goed (stap 3), keur de sleutel dan goed zodra het verzoek binnenkomt: *Settings → Personal access tokens → Pending requests*. GitHub stuurt je daarover ook een dagelijkse e-mail. Staat goedkeuren uit, dan sla je deze stap over.
 5. Vul bij **Eigenaren** de GitHub-login van de persoon in.
 6. Stuur de e-mail uit *Instellingen → Team en opslag* → **Teamleden uitnodigen** (alleen de beheerder ziet hem). Daarin staan de link naar het bord en de instellingen voor de sleutel al ingevuld, met jullie organisatie en data-repo. Kopieer de tekst en plak hem in een nieuwe e-mail: in Outlook en Gmail komt hij opgemaakt mee, met het Obeya-logo bovenaan en klikbare links. Wie de link opent, krijgt het adres van het bord ingevuld en plakt alleen de eigen sleutel. Deel je de link in Teams of een chat, dan verschijnt er een kaartje met het Obeya-logo; de naam van jullie bord staat daar niet op. [Aan de slag](pagina:aan-de-slag) toont dezelfde namen zodra iemand verbonden is.
 
-Als beheerder zie je bij *Team en opslag* ook een **checklist**: wat de app zelf kan nagaan staat op *Klaar* of *Nog doen*, en wat alleen op GitHub te zien is (teams, uitnodigingen, sleutels goedkeuren) op *Zelf nagaan*, met een link naar de juiste pagina. Staat het bord op een persoonlijk account, dan waarschuwt de checklist: daar kunnen collega's met een eigen sleutel niet bij. Met een GitHub-team bij het bord gaat de checklist ook na of het ledenteam schrijfrecht (*Write*) heeft op het data-repo.
+Als beheerder zie je bij *Team en opslag* ook een **checklist**: wat de app zelf kan nagaan staat op *Klaar* of *Nog doen*, en wat alleen op GitHub te zien is (teams, uitnodigingen, de instellingen voor sleutels) op *Zelf nagaan*, met een link naar de juiste pagina. Staat het bord op een persoonlijk account, dan waarschuwt de checklist: daar kunnen collega's met een eigen sleutel niet bij. Met een GitHub-team bij het bord gaat de checklist ook na of het ledenteam schrijfrecht (*Write*) heeft op het data-repo.
 
 Feedback uit de app komt als issue in het data-repo, met een label met de naam van het bord. Als beheerder zie je bij *Team en opslag* een link naar de feedback van alle borden in je organisatie, in één lijst.
 
@@ -70,7 +70,7 @@ GitHub toont bij het maken van een sleutel alleen organisaties waar je lid van b
 2. **Sleutels toegestaan?** Bij *Settings* → *Personal access tokens* → *Settings* moet *Allow access via fine-grained personal access tokens* aan staan.
 3. **In het ledenteam, en heeft dat team Write op het data-repo?** De checklist bij *Team en opslag* zegt het; anders bij *Teams* → het ledenteam → *Repositories*.
 4. **Sleutel te vroeg gemaakt?** Maakte het lid de sleutel voordat 1 tot 3 klopten, dan staat het data-repo er niet in. Pas de sleutel op GitHub aan (*Repository access*) of maak een nieuwe.
-5. **Goedgekeurd?** Keur de sleutel goed bij *Settings* → *Personal access tokens* → *Pending requests*.
+5. **Goedgekeurd?** Alleen als je organisatie sleutels eerst goedkeurt: keur de sleutel goed bij *Settings* → *Personal access tokens* → *Pending requests*.
 
 # Iemand vertrekt
 
