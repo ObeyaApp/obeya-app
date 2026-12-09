@@ -4,6 +4,14 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.90.0 — 2026-12-09
+
+### Nieuw
+- **Kleuren naar keuze** — bij *Instellingen → Kleuren* kies je voor jezelf een van vier kleurenschema's of een eigen kleur. Is een kleur te licht om tekst in te lezen, dan maakt de app hem iets donkerder. De statuskleuren, de muurvellen en de presentatie blijven voor iedereen gelijk.
+
+### Opgelost
+- **Toetsenbord in vensters** — met Tab blijf je binnen een open venster, ook na de laatste knop.
+
 ## 0.89.0 — 2026-12-09
 
 ### Gewijzigd

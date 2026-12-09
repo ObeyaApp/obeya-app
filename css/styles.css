@@ -53,6 +53,8 @@
   --obeya-brand: #234559;
   --obeya-brand-hover: #16303f;
   --obeya-focus: #2b6ca3;
+  --obeya-on-brand: #ffffff;       /* tekst op de merkkleur */
+  --obeya-topbar-muted: #b8c4d0;   /* rustige tekst in de topbalk */
 
   /* status: tekst / vlak (symbool en woord staan altijd bij de kleur) */
   --obeya-status-green: #2f7a4d;   --obeya-status-green-bg: #e4f3e9;
@@ -121,7 +123,7 @@
 
 /* Als app op een iPhone schuift de pagina onder de klok door; deze strook in
    de kleur van de kop houdt die plek rustig. Elders is hij 0 hoog. */
-body::before { content: ""; position: fixed; inset: 0 0 auto; z-index: 1000; height: var(--safe-top); background: #14263a; pointer-events: none; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; z-index: 1000; height: var(--safe-top); background: var(--obeya-topbar); pointer-events: none; }
 
 html, body {
   margin: 0;
@@ -460,7 +462,7 @@ button {
 .btn--primary {
   background: var(--obeya-brand);
   border-color: var(--obeya-brand);
-  color: #fff;
+  color: var(--obeya-on-brand);
 }
 
 .btn--primary:hover { background: var(--obeya-brand-hover); border-color: var(--obeya-brand-hover); }
@@ -599,8 +601,8 @@ html.presentation-mode .btn { min-height: 44px; }
   font-weight: 800;
   letter-spacing: 0.03em;
   color: var(--canal-deep);
-  background: #dfe9ee;
-  border: 1px solid #c3d6de;
+  background: var(--obeya-selected-bg);
+  border: 1px solid color-mix(in srgb, var(--obeya-brand) 30%, var(--obeya-selected-bg));
   padding: 2px 6px;
   border-radius: 5px;
 }
@@ -982,7 +984,7 @@ table.matrix th { font-size: var(--obeya-font-size-xs); font-weight: 600; color:
   line-height: 60px;
   font-size: var(--obeya-font-size-sm);
   font-weight: 700;
-  background: rgba(35, 69, 89, var(--mcell-alpha, 0));
+  background: color-mix(in srgb, var(--obeya-brand) calc(var(--mcell-alpha, 0) * 100%), transparent);
   color: var(--canal-deep);
 }
 
@@ -1525,7 +1527,7 @@ table.matrix th { font-size: var(--obeya-font-size-xs); font-weight: 600; color:
 /* ---------- accessibility ---------- */
 
 :focus-visible {
-  outline: 2px solid var(--canal);
+  outline: 2px solid var(--obeya-focus);
   outline-offset: 2px;
 }
 
@@ -1830,16 +1832,16 @@ body.presentation-mode .cv-lane { width: 320px; }
 /* ---------- Hoofdbalk (ontwerp UX-designer, 12 okt 2026) ----------
    Donkere balk met teamnaam en versie, rechts de status van het team,
    Afdrukken en Instellingen; daaronder de visie met de peildatum. */
-.app-topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; margin: calc(-1 * var(--app-pad-t)) calc(-1 * var(--app-pad-r)) 0 calc(-1 * var(--app-pad-l)); background: #14263a; color: #fff; }
+.app-topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; margin: calc(-1 * var(--app-pad-t)) calc(-1 * var(--app-pad-r)) 0 calc(-1 * var(--app-pad-l)); background: var(--obeya-topbar); color: #fff; }
 .app-topbar__brand { display: flex; flex-direction: column; min-width: 0; }
-.app-topbar__version { font-size: var(--obeya-font-size-xs); font-weight: 500; color: #b8c4d0; line-height: 1.1; letter-spacing: .02em; }
+.app-topbar__version { font-size: var(--obeya-font-size-xs); font-weight: 500; color: var(--obeya-topbar-muted); line-height: 1.1; letter-spacing: .02em; }
 /* Label "Nieuw" na een update (idee 107): opvallend, maar klein naast het versienummer. */
 .app-topbar__new { margin-left: 4px; padding: 1px 7px; border: 0; border-radius: 999px; background: #ffe9b8; color: #6b4300; font: inherit; font-size: var(--obeya-font-size-xs); font-weight: 700; cursor: pointer; }
 .app-topbar__new:hover { background: #ffdc8f; }
 .app-topbar__new:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .app-topbar .app-header__title { color: #fff; font-size: var(--obeya-font-size-lg); font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app-topbar__actions { display: flex; align-items: center; gap: 8px; flex: none; }
-.app-topbar :focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 4px #14263a; }
+.app-topbar :focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 4px var(--obeya-topbar); }
 .topbar-btn { font: inherit; font-size: var(--obeya-font-size-sm); font-weight: 600; min-height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .35); background: transparent; color: #fff; cursor: pointer; white-space: nowrap; }
 .topbar-btn:hover { background: rgba(255, 255, 255, .12); }
 .topbar-btn:disabled { opacity: .5; cursor: default; }
@@ -1853,7 +1855,7 @@ body.presentation-mode .cv-lane { width: 320px; }
 .team-status__menu > summary::-webkit-details-marker { display: none; }
 .team-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 16px; font-size: var(--obeya-font-size-sm); font-weight: 600; cursor: pointer; background: rgba(255, 255, 255, .12); color: #fff; border: 1px solid rgba(255, 255, 255, .35); white-space: nowrap; }
 .team-chip__sym { font-size: var(--obeya-font-size-sm); }
-.team-chip__repo { font-weight: 500; color: #b8c4d0; }
+.team-chip__repo { font-weight: 500; color: var(--obeya-topbar-muted); }
 .team-chip__who { font-weight: 700; padding-right: 6px; border-right: 1px solid currentColor; }
 
 /* Rollen (Instellingen → Rollen, en per persoon in Eigenaren). */
@@ -2229,7 +2231,7 @@ body.presentation-mode .docs-card__title { font-size: var(--obeya-font-size-xl);
 .color-picker__swatch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .color-picker__dot { display: block; width: 40px; height: 40px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); }
 .color-picker__swatch input:checked + .color-picker__dot { box-shadow: 0 0 0 3px var(--ink); }
-.color-picker__swatch input:focus-visible + .color-picker__dot { outline: 2px solid var(--canal); outline-offset: 3px; }
+.color-picker__swatch input:focus-visible + .color-picker__dot { outline: 2px solid var(--obeya-focus); outline-offset: 3px; }
 .color-picker__custom { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; font-size: var(--obeya-font-size-sm); }
 .color-picker__custom input[type="color"] { width: 44px; height: 40px; padding: 0; border: 1px solid var(--obeya-field-border); border-radius: var(--radius-sm); background: none; }
 .principle-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin: 0 0 16px; }
@@ -2393,7 +2395,7 @@ body.presentation-mode .modal:has(.review__progress) .field-hint { font-size: va
 .canvas--chain .is-drag-ghost { opacity: .35; outline: 2px dashed var(--canal); outline-offset: 2px; }
 .is-dragging { opacity: .95; transform: rotate(2deg) !important; box-shadow: 0 10px 24px rgba(20, 30, 35, .25) !important; }
 .canvas-stage.is-dnd-active .canvas-links { opacity: .15; }
-.canvas-stage.is-dnd-active [data-sort="work"], .canvas-stage.is-dnd-active [data-sort="actions"] { outline: 1px dashed rgba(35, 69, 89, .35); outline-offset: 4px; border-radius: 6px; }
+.canvas-stage.is-dnd-active [data-sort="work"], .canvas-stage.is-dnd-active [data-sort="actions"] { outline: 1px dashed color-mix(in srgb, var(--obeya-brand) 35%, transparent); outline-offset: 4px; border-radius: 6px; }
 .kt-cell--actions[data-sort="actions"]:empty { min-height: 24px; }
 .kt-row--empty { pointer-events: none; }
 
@@ -2452,7 +2454,7 @@ body.presentation-mode .modal:has(.review__progress) .field-hint { font-size: va
 .inbox__head { margin-bottom: 4px; }
 .inbox__head h3 { font-size: var(--obeya-font-size-lg); }
 .inbox__head h3:focus { outline: none; }
-.inbox__head h3:focus-visible { outline: 2px solid var(--canal); outline-offset: 2px; }
+.inbox__head h3:focus-visible { outline: 2px solid var(--obeya-focus); outline-offset: 2px; }
 .inbox__sub { font-weight: 400; color: var(--ink-soft); font-size: var(--obeya-font-size-sm); margin-left: 4px; }
 .inbox__tools { display: flex; gap: 8px; }
 .inbox__status:empty { display: none; }
@@ -2466,7 +2468,7 @@ body.presentation-mode .modal:has(.review__progress) .field-hint { font-size: va
 /* De hele regel is klikbaar; de link naar GitHub ligt erboven. */
 .inbox-item__open::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-sm); }
 .inbox-item__open:focus-visible { outline: none; }
-.inbox-item__open:focus-visible::after { outline: 2px solid var(--canal); outline-offset: -2px; }
+.inbox-item__open:focus-visible::after { outline: 2px solid var(--obeya-focus); outline-offset: -2px; }
 .inbox-item__title { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; max-width: 60%; }
 .inbox-item__why { color: var(--ink-soft); font-size: var(--obeya-font-size-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .inbox-item__meta { flex: none; display: flex; align-items: baseline; gap: 10px; font-size: var(--obeya-font-size-sm); color: var(--ink-soft); }
@@ -2553,7 +2555,7 @@ body.presentation-mode .modal:has(.review__progress) .field-hint { font-size: va
 .gap-group { margin: 6px 0; }
 .gap-group > summary { cursor: pointer; font-weight: 600; padding: 10px 12px; min-height: 44px; box-sizing: border-box; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--panel-soft); }
 .gap-group > summary:hover { border-color: var(--ink-soft); }
-.gap-group > summary:focus-visible { outline: 2px solid var(--canal); outline-offset: 2px; }
+.gap-group > summary:focus-visible { outline: 2px solid var(--obeya-focus); outline-offset: 2px; }
 .gap-group[open] > summary { border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
 .gap-group > .timeline-list { margin: 0 0 0 12px; }
 .agenda-owner { margin-left: auto; font-size: var(--obeya-font-size-sm); font-weight: 600; color: var(--ink-soft); }
@@ -2688,7 +2690,7 @@ body.presentation-mode .cv-add, body.presentation-mode .kt-add, body.presentatio
 .teamplan__type { font-size: var(--obeya-font-size-sm); color: var(--ink-soft); }
 .teamplan__name { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--ink); text-align: left; cursor: pointer; min-height: 24px; }
 .teamplan__name:hover { text-decoration: underline; color: var(--canal); }
-.teamplan__name:focus-visible { outline: 2px solid var(--canal); outline-offset: 2px; border-radius: 2px; }
+.teamplan__name:focus-visible { outline: 2px solid var(--obeya-focus); outline-offset: 2px; border-radius: 2px; }
 .teamplan__done, .teamplan__extra { margin: 2px 0 0; font-size: var(--obeya-font-size-sm); color: var(--ink-soft); }
 .teamplan__meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 10px; }
 .teamplan__owner { font-size: var(--obeya-font-size-sm); font-weight: 500; color: var(--ink); }
@@ -2745,15 +2747,15 @@ body.presentation-mode .topbar-btn--feedback { display: none; }
 .filter-menu { position: relative; }
 .filter-menu__btn { font: inherit; font-size: var(--obeya-font-size-sm); min-height: 32px; padding: 4px 12px; border: 1px solid var(--column-border); border-radius: 999px; background: var(--panel); color: var(--ink); cursor: pointer; white-space: nowrap; }
 .filter-menu__btn:hover { border-color: var(--canal); }
-.filter-menu__btn:focus-visible { outline: 2px solid var(--canal); outline-offset: 2px; }
-.filter-menu__btn--on { background: #e8eef7; border-color: var(--canal); }
+.filter-menu__btn:focus-visible { outline: 2px solid var(--obeya-focus); outline-offset: 2px; }
+.filter-menu__btn--on { background: var(--obeya-selected-bg); border-color: var(--canal); }
 .filter-menu__btn strong { font-weight: 700; }
 .filter-menu__panel { position: absolute; z-index: 40; top: calc(100% + 4px); left: 0; min-width: 220px; max-width: min(320px, calc(100vw - 32px)); max-height: 60vh; overflow-y: auto; padding: 8px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-modal); }
 .filter-menu__panel[hidden] { display: none; }
 .filter-menu__option { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 2px 4px; border-radius: var(--radius-sm); cursor: pointer; font-size: var(--obeya-font-size-sm); }
 .filter-menu__option:hover { background: var(--panel-soft); }
 .filter-menu__option input { width: auto; margin: 0; }
-.filter-menu__option input:focus { outline: 2px solid var(--canal); outline-offset: 2px; }
+.filter-menu__option input:focus { outline: 2px solid var(--obeya-focus); outline-offset: 2px; }
 .filter-menu__done { display: none; }
 .filter-menu__quick { display: flex; gap: 12px; padding: 0 4px 6px; margin-bottom: 4px; border-bottom: 1px solid var(--line-soft); }
 .link-btn { background: none; border: 0; padding: 4px 0; font: inherit; font-size: var(--obeya-font-size-sm); color: var(--canal); text-decoration: underline; cursor: pointer; }
@@ -2772,7 +2774,7 @@ body.presentation-mode .topbar-btn--feedback { display: none; }
 /* ---------- visie (knop en venster, 0.65.0) ---------- */
 
 .app-topbar__meta { display: flex; align-items: baseline; gap: 10px; }
-.app-topbar__date { font-size: var(--obeya-font-size-xs); color: #b8c4d0; line-height: 1.1; }
+.app-topbar__date { font-size: var(--obeya-font-size-xs); color: var(--obeya-topbar-muted); line-height: 1.1; }
 .app-topbar__date strong { color: #fff; font-weight: 600; }
 .topbar-btn--labeled { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-color: transparent; }
 .topbar-btn--labeled span { font-size: var(--obeya-font-size-sm); font-weight: 600; }
@@ -2795,7 +2797,7 @@ body.presentation-mode .app-topbar__meta { display: flex; }
 .modal--kind-action { --kind: #5b4a8a; --kind-bg: var(--type-action, #e6e0f3); }
 .modal--detail[class*="modal--kind-"] { border-left: 6px solid var(--kind); }
 .modal__kind { display: inline-block; margin: 0 0 4px; padding: 2px 10px; border-radius: 999px; background: var(--kind-bg); color: var(--kind); font-size: var(--obeya-font-size-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-.value-chip--on { background: #e8eef7; border-color: var(--canal); }
+.value-chip--on { background: var(--obeya-selected-bg); border-color: var(--canal); }
 
 /* ---------- detailscherm: Bewerken bovenin, menu ⋯ (idee 101, stap 5) ---------- */
 
@@ -2818,7 +2820,7 @@ body.presentation-mode .app-topbar__meta { display: flex; }
 .props { flex: 1 0 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin: 4px 0; }
 .props .value-chip { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 4px 8px; margin: 0; border: 0; border-bottom: 1px solid var(--line-soft); border-radius: 0; background: none; text-align: left; font-size: var(--obeya-font-size-sm); }
 .props .value-chip:hover { background: var(--panel); }
-.props button.value-chip:focus-visible { outline: 2px solid var(--canal); outline-offset: -2px; }
+.props button.value-chip:focus-visible { outline: 2px solid var(--obeya-focus); outline-offset: -2px; }
 .props .value-chip[aria-expanded="true"] { background: var(--panel); }
 .props .value-chip__label { color: var(--ink-soft); font-size: var(--obeya-font-size-sm); }
 .props .value-chip > strong, .props .value-chip > span:not(.value-chip__label):not(.value-chip__caret):not(.status-dot) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -3408,3 +3410,27 @@ a.btn { text-decoration: none; }
 .input-with-button input { font: inherit; font-size: var(--obeya-font-size-sm); }
 .panel > :last-child, .disclosure--panel[open] > :last-child { margin-bottom: 0; }
 :is(input:not([type=checkbox], [type=radio], [type=range], [type=hidden], [type=file], [type=color]), select, textarea):hover:not(:disabled, [readonly], :focus) { border-color: var(--obeya-ink-muted); }
+
+/* ---------- Kleuren (idee 106): een palet of een eigen kleur per browser ----------
+   Kaartjes met een staal (topbalk, merkkleur, selectie) en het keuzerondje
+   rechtsboven; de gekozen kaart in de selectiekleur met een merkrand. */
+.kleur-keuze { min-width: 0; margin: var(--obeya-space-4) 0 var(--obeya-space-5); padding: 0; border: 0; }
+.kleur-keuze legend { margin-bottom: var(--obeya-space-2); padding: 0; font-size: var(--obeya-font-size-md); font-weight: var(--obeya-weight-strong); color: var(--obeya-ink); }
+.kleur-keuze__opties { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: var(--obeya-space-3); }
+.kleur-optie { position: relative; display: grid; gap: var(--obeya-space-2); padding: var(--obeya-space-3); border: 1px solid var(--obeya-n-200); border-radius: var(--obeya-radius-md); background: var(--obeya-n-0); cursor: pointer; }
+.kleur-optie:hover { border-color: var(--obeya-field-border); }
+.kleur-optie:has(input:checked) { border-color: var(--obeya-brand); box-shadow: inset 0 0 0 1px var(--obeya-brand); background: var(--obeya-selected-bg); }
+.kleur-optie:has(input:focus-visible) { outline: 2px solid var(--obeya-focus); outline-offset: 2px; }
+.kleur-optie input:focus-visible { outline: none; }
+.kleur-optie input { position: absolute; top: var(--obeya-space-3); right: var(--obeya-space-3); width: 18px; height: 18px; margin: 0; }
+.kleur-optie__staal { display: grid; grid-template-rows: 12px 20px 10px; width: calc(100% - 28px); overflow: hidden; border: 1px solid var(--obeya-n-200); border-radius: var(--obeya-radius-sm); }
+.kleur-optie__staal > :nth-child(1) { background: var(--staal-top); }
+.kleur-optie__staal > :nth-child(2) { background: var(--staal-brand); }
+.kleur-optie__staal > :nth-child(3) { background: var(--staal-sel); }
+.kleur-optie__naam { font-size: var(--obeya-font-size-sm); font-weight: var(--obeya-weight-strong); line-height: 1.25rem; color: var(--obeya-ink); }
+.kleur-eigen__invoer { display: flex; align-items: stretch; gap: var(--obeya-space-2); }
+.kleur-eigen__invoer input[type="color"] { flex: none; width: 44px; height: auto; min-height: 36px; padding: 2px; border: 1px solid var(--obeya-field-border); border-radius: var(--obeya-radius-md); background: var(--obeya-n-0); cursor: pointer; }
+.field .kleur-eigen__invoer input[type="text"] { width: 8rem; font-variant-numeric: tabular-nums; }
+.kleur-eigen__staat { color: var(--obeya-ink); }
+.kleur-eigen__staat:empty { display: none; }
+.kleur-optie:last-child { margin-top: var(--obeya-space-2); } /* Eigen kleur: een eigen groep */

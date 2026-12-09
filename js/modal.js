@@ -2103,6 +2103,7 @@ const ObeyaModal = (function () {
     { id: 'roleGroups', label: 'Groepen', scope: 'board' },
     { id: 'statusLabels', label: 'Statuslabels', scope: 'board' },
     { id: 'display', label: 'Weergave van de muur', scope: 'board' },
+    { id: 'colors', label: 'Kleuren', scope: 'browser' },
     { id: 'team', label: 'Team en opslag', scope: 'browser' },
     { id: 'data', label: 'Data', scope: 'browser' },
   ];
@@ -2131,6 +2132,40 @@ const ObeyaModal = (function () {
           <span class="muted">PNG, JPG, GIF of WebP; wordt verkleind tot 64 × 64.</span>
         </div>
       </fieldset>`;
+  }
+
+  // Kleuren (idee 106): een palet of een eigen kleur, alleen voor deze browser.
+  // `keuze` is ObeyaKleurenschema.huidig(), via app.js meegegeven.
+  function colorSettings(keuze) {
+    const k = keuze || ObeyaKleuren.kies({});
+    const staal = (c) => `<span class="kleur-optie__staal" aria-hidden="true" style="--staal-top:${H.escapeHtml(c.topbar)};--staal-brand:${H.escapeHtml(c.brand)};--staal-sel:${H.escapeHtml(c.selectie)}"><span></span><span></span><span></span></span>`;
+    const optie = (id, naam, kleuren, extra) => `
+          <label class="kleur-optie" for="f-kleur-${id}">
+            <input type="radio" id="f-kleur-${id}" name="kleur-palet" value="${id}" data-kleur-palet${k.palet === id ? ' checked' : ''}>
+            ${staal(kleuren)}
+            <span class="kleur-optie__naam">${H.escapeHtml(naam)}${extra || ''}</span>
+          </label>`;
+    const eigen = k.eigen || ObeyaKleuren.EIGEN_STANDAARD;
+    const afgeleid = ObeyaKleuren.afleiden(eigen);
+    const opties = Object.keys(ObeyaKleuren.PALETTEN).map((id) => optie(id, ObeyaKleuren.PALETTEN[id].naam, ObeyaKleuren.PALETTEN[id].kleuren, id === ObeyaKleuren.STANDAARD ? ' <span class="muted">(standaard)</span>' : '')).join('')
+      + optie('eigen', 'Eigen kleur', afgeleid.kleuren);
+    return `
+      <p class="field-hint">Zo ziet de app er voor jou uit. De statuskleuren, de kleuren van de thema's, de muurvellen en de presentatie blijven hetzelfde voor iedereen.</p>
+      <fieldset class="kleur-keuze">
+        <legend>Kleurenschema</legend>
+        <div class="kleur-keuze__opties">${opties}
+        </div>
+      </fieldset>
+      ${k.palet === 'eigen' ? `
+      <div class="field kleur-eigen">
+        <label for="f-kleur-code">Jouw kleur</label>
+        <div class="kleur-eigen__invoer">
+          <input type="color" id="f-kleur-kiezer" value="${H.escapeHtml(eigen)}" aria-label="Kleur kiezen" data-kleur-eigen>
+          <input type="text" id="f-kleur-code" value="${H.escapeHtml(eigen)}" maxlength="7" autocomplete="off" spellcheck="false" aria-describedby="kleur-eigen-hint kleur-eigen-staat" data-kleur-eigen>
+        </div>
+        <p class="field-hint" id="kleur-eigen-hint">Kies met het vlakje, of typ een kleurcode zoals #2f6f73.</p>
+        <p class="field-hint kleur-eigen__staat" id="kleur-eigen-staat" role="status">${H.escapeHtml(ObeyaKleuren.uitleg(k))}</p>
+      </div>` : ''}`;
   }
 
   // Importeren en terugzetten vervangen het hele bord, ook de instellingen;
@@ -2175,6 +2210,7 @@ const ObeyaModal = (function () {
       roleGroups: () => viewRoleGroupsConfig(dataset),
       statusLabels: () => viewStatusLabelsConfig(dataset, true),
       display: () => viewDisplaySettings(dataset, true),
+      colors: () => colorSettings(meer.kleuren),
       team: () => meFieldset(dataset, me, gate) + viewGitConfig(gitTestResult, true, (context || {}).prefill, access, !!(context || {}).editAddress, { fullName: meer.repoFullName, ownerType: meer.repoOwnerType, teamAccess: meer.teamAccess, autoPull: meer.autoPull, dataset, me, gate }),
       data: () => settingsDataSection(access),
     }[actief.id]();

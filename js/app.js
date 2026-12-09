@@ -263,7 +263,7 @@
                 toggleAll: ObeyaHistoryView.allToggle(ObeyaState.getShowAllChanges(), 'timeline'),
               } : { mode: 'notes' } })}</main>
       ${ObeyaInstall.render(ObeyaState.isPresentationMode())}
-      ${ObeyaModal.render(dataset, selection, ObeyaState.getEditingNoteId(), ObeyaState.getGitTestResult(), ObeyaState.getPendingMerge(), ObeyaState.getReview(), { me: ObeyaState.getMe(), gate: ObeyaState.getConfirmGate(), access: ObeyaState.boardSettingsAccess(), githubTeams: ObeyaState.getGithubTeams(), repoFullName: ObeyaState.getRepoFullName(), repoOwnerType: ObeyaState.getRepoOwnerType(), teamAccess: ObeyaState.getTeamAccess(), autoPull: ObeyaState.getAutoPull(), rejecting: ObeyaState.getRejectingChange(), problems: ObeyaState.getRevertProblems(), showAll: ObeyaState.getShowAllChanges(), feedback: ObeyaState.getFeedback() })}
+      ${ObeyaModal.render(dataset, selection, ObeyaState.getEditingNoteId(), ObeyaState.getGitTestResult(), ObeyaState.getPendingMerge(), ObeyaState.getReview(), { me: ObeyaState.getMe(), gate: ObeyaState.getConfirmGate(), access: ObeyaState.boardSettingsAccess(), githubTeams: ObeyaState.getGithubTeams(), repoFullName: ObeyaState.getRepoFullName(), repoOwnerType: ObeyaState.getRepoOwnerType(), teamAccess: ObeyaState.getTeamAccess(), autoPull: ObeyaState.getAutoPull(), kleuren: ObeyaKleurenschema.huidig(), rejecting: ObeyaState.getRejectingChange(), problems: ObeyaState.getRevertProblems(), showAll: ObeyaState.getShowAllChanges(), feedback: ObeyaState.getFeedback() })}
     `;
 
     openDetails.forEach((id) => { const d = document.getElementById(id); if (d) d.open = true; });
@@ -2151,15 +2151,14 @@
       openSettings(tabs[j].dataset.section);
       return;
     }
-    // In een open blad van de telefoon blijft Tab binnen het blad.
-    if (e.key === 'Tab' && ObeyaState.getOpenSheet()) {
-      const blad = root.querySelector(ObeyaState.getOpenSheet() === 'menu' ? '#menu-sheet' : '#filter-sheet');
-      const items = blad ? Array.from(blad.querySelectorAll('button, input, select, a[href], [tabindex]:not([tabindex="-1"])')).filter((el) => !el.disabled && el.getClientRects().length) : [];
-      if (items.length) {
-        const eerste = items[0];
-        const laatste = items[items.length - 1];
-        if (!blad.contains(document.activeElement)) { e.preventDefault(); eerste.focus(); } else if (e.shiftKey && document.activeElement === eerste) { e.preventDefault(); laatste.focus(); } else if (!e.shiftKey && document.activeElement === laatste) { e.preventDefault(); eerste.focus(); }
-      }
+    // In een open blad van de telefoon of een open venster blijft Tab binnen
+    // het blad of venster (review ux-designer bij idee 106).
+    if (e.key === 'Tab') {
+      const vensters = root.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      const bak = ObeyaState.getOpenSheet()
+        ? root.querySelector(ObeyaState.getOpenSheet() === 'menu' ? '#menu-sheet' : '#filter-sheet')
+        : vensters[vensters.length - 1];
+      if (bak) houdTabBinnen(e, bak);
     }
     if (e.key === 'Escape') {
       // Het menu ⋯ in het detailscherm sluit eerst, met de focus op ⋯.
@@ -2245,7 +2244,69 @@
     target.click();
   });
 
+  // Wat binnen een venster of blad met Tab bereikbaar is. Van een groep
+  // keuzerondjes telt alleen het gekozen rondje (of het eerste als er geen
+  // gekozen is), net als in de browser zelf.
+  function tabStops(bak) {
+    const rondjes = Array.from(bak.querySelectorAll('input[type="radio"]'));
+    return Array.from(bak.querySelectorAll('button, input, select, textarea, a[href], summary, [tabindex]'))
+      .filter((el) => el.tabIndex >= 0 && !el.matches(':disabled') && el.getClientRects().length)
+      .filter((el) => {
+        if (el.type !== 'radio' || !el.name) return true;
+        const groep = rondjes.filter((r) => r.name === el.name);
+        return el === (groep.find((r) => r.checked) || groep[0]);
+      });
+  }
+
+  function houdTabBinnen(e, bak) {
+    const items = tabStops(bak);
+    if (!items.length) return;
+    const eerste = items[0];
+    const laatste = items[items.length - 1];
+    const nu = document.activeElement;
+    // Een rondje in een groep telt als het rondje dat met Tab bereikbaar is.
+    const plek = nu && nu.type === 'radio' && nu.name ? items.find((el) => el.type === 'radio' && el.name === nu.name) : nu;
+    if (!bak.contains(nu)) { e.preventDefault(); (e.shiftKey ? laatste : eerste).focus(); }
+    else if (e.shiftKey && plek === eerste) { e.preventDefault(); laatste.focus(); }
+    else if (!e.shiftKey && plek === laatste) { e.preventDefault(); eerste.focus(); }
+  }
+
+  // Kleuren (idee 106): het vlakje en het tekstveld van de eigen kleur passen
+  // de kleur meteen toe, zonder het venster opnieuw op te bouwen, zodat de
+  // kleurkiezer van de browser open kan blijven terwijl je schuift.
+  // Alleen als de tekst verandert, zodat een schermlezer bij het schuiven niet
+  // steeds dezelfde zin voorleest.
+  function zeg(regel, tekst) {
+    if (regel && regel.textContent !== tekst) regel.textContent = tekst;
+  }
+
+  function eigenKleur(veld, definitief) {
+    const tekst = document.getElementById('f-kleur-code');
+    const kiezer = document.getElementById('f-kleur-kiezer');
+    const staat = document.getElementById('kleur-eigen-staat');
+    const hex = ObeyaKleuren.normaal(veld.value);
+    if (!hex) {
+      if (definitief && tekst) {
+        tekst.setAttribute('aria-invalid', 'true');
+        zeg(staat, 'Dit is geen kleurcode. Gebruik de vorm #2f6f73.');
+      }
+      return;
+    }
+    const k = ObeyaKleurenschema.bewaar({ palet: 'eigen', eigen: hex });
+    if (tekst) { tekst.removeAttribute('aria-invalid'); if (veld !== tekst) tekst.value = hex; }
+    if (kiezer && veld !== kiezer) kiezer.value = hex;
+    zeg(staat, ObeyaKleuren.uitleg(k));
+    const staal = document.querySelector('label[for="f-kleur-eigen"] .kleur-optie__staal');
+    if (staal) {
+      staal.style.setProperty('--staal-top', k.kleuren.topbar);
+      staal.style.setProperty('--staal-brand', k.kleuren.brand);
+      staal.style.setProperty('--staal-sel', k.kleuren.selectie);
+    }
+  }
+
   root.addEventListener('change', (e) => {
+    if (e.target.matches('[data-kleur-palet]')) { ObeyaKleurenschema.bewaar({ palet: e.target.value }); render(); return; }
+    if (e.target.matches('[data-kleur-eigen]')) { eigenKleur(e.target, true); return; }
     if (e.target.name === 'feedback-kind' || e.target.id === 'f-feedback-itemname') {
       const sel = ObeyaState.getSelection();
       if (sel && sel.type === 'feedback') {
@@ -2504,6 +2565,7 @@
   });
 
   root.addEventListener('input', (e) => {
+    if (e.target.id === 'f-kleur-kiezer') { eigenKleur(e.target, false); return; }
     if (e.target.id === 'combo-owner-search') { filterEigenaren(e.target); return; }
     if (e.target.id === 'f-feedback-text') feedbackTyping(e.target);
     if (e.target.id === 'filter-search') {

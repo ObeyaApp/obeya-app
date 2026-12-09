@@ -53,6 +53,9 @@ Ook onder **Weergave**: **Rustige status op Bord en Samenhang**, standaard uit. 
 
 # Alleen voor deze browser
 
+::: nieuw 2026-12-09
+- **Kleuren:** hoe de app er voor jou uitziet. Kies een van de vier kleurenschema's (*Gracht*, *Delfts blauw*, *Heide* of *Grafiet*) of een **eigen kleur**: met het kleurvlakje of als kleurcode, zoals #2f6f73. De topbalk, de knoppen en wat je selecteert kleuren meteen mee. Is je kleur te licht om tekst in te lezen, dan maakt de app hem iets donkerder en zegt dat erbij. Lijkt hij op het rood, oranje of groen van een status, dan waarschuwt de app, want dat kan verwarren. De statuskleuren, de kleuren van de thema's, de muurvellen en de presentatie blijven voor iedereen hetzelfde. Je keuze geldt alleen in deze browser en gaat niet mee met het bord.
+:::
 - **Team en opslag:** de verbinding met het data-repo; zie [samenwerken](pagina:samenwerken). Bovenaan kies je **Jij bent**: wie er in deze browser werkt. Het wijzigingslog legt wijzigingen op die naam vast, en je naam staat in de teamchip rechtsboven. Kies je niets, dan herkent de app je aan je GitHub-login als die bij een persoon is ingevuld.
 - **Data:** importeren, exporteren en terug naar de voorbeelddata.
 
