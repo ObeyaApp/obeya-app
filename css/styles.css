@@ -857,7 +857,7 @@ details.advanced {
 }
 
 .obeya-table tbody tr { cursor: pointer; }
-.obeya-table tbody tr:hover { background: #fafbfa; }
+.obeya-table tbody tr:hover { background: var(--obeya-n-50); }
 .obeya-table tbody tr:last-child td { border-bottom: none; }
 .obeya-table__title { font-weight: 600; max-width: 320px; }
 
@@ -989,16 +989,16 @@ table.matrix th { font-size: var(--obeya-font-size-xs); font-weight: 600; color:
 }
 
 .mcell--zero { background: var(--line-soft) !important; color: var(--ink-faint); }
-.mcell--diag { background: var(--canal-deep) !important; color: #fff; }
+.mcell--diag { background: var(--canal-deep) !important; color: var(--obeya-on-brand); }
 /* Op een donker vak een licht cijfer (contrast). */
-.mcell--dark { color: #fff; }
+.mcell--dark { color: var(--obeya-on-brand); }
 
 /* ---------- modal ---------- */
 
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 25, 30, 0.45);
+  background: var(--obeya-overlay);
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -1340,8 +1340,8 @@ table.matrix th { font-size: var(--obeya-font-size-xs); font-weight: 600; color:
 /* Eén kaart Koppelingen: subkoppen per soort, het formulier op een licht
    vlak zodat het bij de knop "+ Koppelen" hoort. */
 .relation-group + .relation-group { margin-top: 16px; }
-.relation-group__head { margin: 0 0 6px; font-size: var(--obeya-font-size-sm); font-weight: 600; color: #4a4a4a; }
-.relations .relation-form { margin-top: 12px; padding: 12px; gap: 8px; background: #f6f7f9; border-radius: 8px; }
+.relation-group__head { margin: 0 0 6px; font-size: var(--obeya-font-size-sm); font-weight: 600; color: var(--obeya-ink-muted); }
+.relations .relation-form { margin-top: 12px; padding: 12px; gap: 8px; background: var(--obeya-n-50); border-radius: 8px; }
 .relation-form__kind { grid-column: 1 / -1; border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
 .relation-form__kind legend { font-weight: 600; font-size: var(--obeya-font-size-sm); padding: 0; margin-bottom: 4px; }
 .relation-form__kind label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: var(--obeya-font-size-sm); }
@@ -1464,7 +1464,7 @@ table.matrix th { font-size: var(--obeya-font-size-xs); font-weight: 600; color:
 .theme-opt:has(input:checked) {
   border-color: var(--canal);
   color: var(--canal-deep);
-  background: #eaf1f4;
+  background: var(--obeya-selected-bg);
 }
 
 .modal-actions {
@@ -1556,7 +1556,7 @@ body.presentation-mode #import-file {
 body.presentation-mode .toggle-presentation,
 body.presentation-mode [data-action="toggle-presentation"] {
   background: var(--canal-deep);
-  color: #fff;
+  color: var(--obeya-on-brand);
   border-color: var(--canal-deep);
 }
 
@@ -1633,7 +1633,7 @@ body.presentation-mode .tabs { font-size: var(--obeya-font-size-md); }
 .has-focus .cv-link { opacity: .12; }
 .has-focus .cv-link.is-chain { opacity: 1; stroke: var(--canal); stroke-width: 2.6; }
 
-.cv-vision { position: relative; z-index: 1; background: var(--canal); color: #fff; border-radius: var(--radius); padding: 12px 18px; max-width: 900px; margin-bottom: 18px; }
+.cv-vision { position: relative; z-index: 1; background: var(--canal); color: var(--obeya-on-brand); border-radius: var(--radius); padding: 12px 18px; max-width: 900px; margin-bottom: 18px; }
 .cv-vision__label { font-size: var(--obeya-font-size-xs); text-transform: uppercase; letter-spacing: .08em; opacity: .8; }
 .cv-vision p { margin: 2px 0 0; font-size: var(--obeya-font-size-md); line-height: 1.45; }
 body.presentation-mode .cv-vision p { font-size: var(--obeya-font-size-lg); }
@@ -1701,7 +1701,7 @@ body.presentation-mode .cv-vision p { font-size: var(--obeya-font-size-lg); }
 
 .has-focus .is-dimmed { opacity: .32; }
 .has-focus .cv-card.is-chain, .has-focus .cv-theme__head.is-chain { box-shadow: 0 0 0 2px var(--canal), var(--shadow); }
-.has-focus .cv-mr.is-chain, .has-focus .cv-action.is-chain { background: #dceaf2; }
+.has-focus .cv-mr.is-chain, .has-focus .cv-action.is-chain { background: color-mix(in srgb, var(--obeya-focus) 16%, var(--panel)); }
 
 body.presentation-mode .canvas-viewport { max-height: calc(100vh - 150px); }
 body.presentation-mode .cv-card { font-size: var(--obeya-font-size-sm); }
@@ -1909,7 +1909,7 @@ body.presentation-mode .cv-lane { width: 320px; }
 .confirm-item { background: none; border: none; padding: 0; font: inherit; color: var(--canal); text-decoration: underline; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
 .confirm-item--gone { color: var(--ink-soft); text-decoration: line-through; cursor: default; }
 .confirm-row__buttons, .confirm-reject__actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.confirm-row__buttons .btn[aria-disabled="true"] { background: #e4e9eb; color: #5a6b73; border-color: #c9d2d6; cursor: not-allowed; }
+.confirm-row__buttons .btn[aria-disabled="true"] { background: var(--obeya-n-100); color: var(--obeya-ink-muted); border-color: var(--obeya-n-300); cursor: not-allowed; }
 .pending-badge--rejected { border-style: dashed; }
 .confirm-block__sub { margin: 16px 0 6px; font-size: var(--obeya-font-size-sm); }
 .confirm-row__reason { margin: 0; font-size: var(--obeya-font-size-sm); }
@@ -1936,7 +1936,7 @@ body.presentation-mode .cv-lane { width: 320px; }
 .history-row__head { margin: 0; }
 .history-row__lines { margin: 4px 0 0; padding-left: 18px; font-size: var(--obeya-font-size-sm); display: grid; gap: 2px; }
 .history-since { list-style: none; display: flex; align-items: center; gap: 10px; margin: 10px 0; font-size: var(--obeya-font-size-sm); font-weight: 600; color: var(--ink-soft); }
-.history-since::before, .history-since::after { content: ''; flex: 1; border-top: 1px solid #c9d2d6; }
+.history-since::before, .history-since::after { content: ''; flex: 1; border-top: 1px solid var(--obeya-n-300); }
 .timeline-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 8px; }
 .timeline-head .history-all { margin: 0; }
 .meeting-done { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 14px; }
@@ -2001,7 +2001,7 @@ body.presentation-mode .app-topbar .app-header__title { font-size: var(--obeya-f
 .settings__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
 .settings__head h3 { margin: 0; font-size: var(--obeya-font-size-lg); line-height: 28px; }
 .settings__scope { font-size: var(--obeya-font-size-xs); font-weight: 600; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-soft); white-space: nowrap; }
-.settings__scope--browser { border-style: dashed; color: #4a5560; border-color: #8a969c; }
+.settings__scope--browser { border-style: dashed; color: var(--obeya-ink-muted); border-color: var(--obeya-field-border); }
 .settings__notice { margin: 0 0 12px; min-height: 1.2em; font-size: var(--obeya-font-size-sm); color: var(--green); font-weight: 600; }
 .settings__notice:empty { margin: 0; min-height: 0; }
 .favicon-choices { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
@@ -2079,10 +2079,10 @@ body.presentation-mode .app-topbar .app-header__title { font-size: var(--obeya-f
 .canvas--chain .kt-band {
   margin: 0 -12px; padding: 18px 12px; border-radius: 10px;
   background:
-    linear-gradient(90deg, transparent 213px, rgba(20, 30, 35, .08) 213px, rgba(20, 30, 35, .08) 214px, transparent 214px,
-      transparent 521px, rgba(20, 30, 35, .08) 521px, rgba(20, 30, 35, .08) 522px, transparent 522px,
-      transparent 809px, rgba(20, 30, 35, .08) 809px, rgba(20, 30, 35, .08) 810px, transparent 810px,
-      transparent 1107px, rgba(20, 30, 35, .08) 1107px, rgba(20, 30, 35, .08) 1108px, transparent 1108px),
+    linear-gradient(90deg, transparent 213px, color-mix(in srgb, var(--obeya-ink) 8%, transparent) 213px, color-mix(in srgb, var(--obeya-ink) 8%, transparent) 214px, transparent 214px,
+      transparent 521px, color-mix(in srgb, var(--obeya-ink) 8%, transparent) 521px, color-mix(in srgb, var(--obeya-ink) 8%, transparent) 522px, transparent 522px,
+      transparent 809px, color-mix(in srgb, var(--obeya-ink) 8%, transparent) 809px, color-mix(in srgb, var(--obeya-ink) 8%, transparent) 810px, transparent 810px,
+      transparent 1107px, color-mix(in srgb, var(--obeya-ink) 8%, transparent) 1107px, color-mix(in srgb, var(--obeya-ink) 8%, transparent) 1108px, transparent 1108px),
     color-mix(in srgb, var(--theme-color, #8a969c) 7%, transparent);
   border-top: 4px solid var(--theme-color, var(--line));
 }
@@ -2093,7 +2093,7 @@ body.presentation-mode .app-topbar .app-header__title { font-size: var(--obeya-f
   margin-left: auto; flex: none; width: 24px; height: 24px; border-radius: 4px;
   border: 1px solid rgba(20, 30, 35, .15); background: rgba(255, 255, 255, .6); cursor: pointer; font-size: var(--obeya-font-size-xs); line-height: 1;
 }
-.cv-expand[aria-expanded="true"] { background: var(--canal); color: #fff; border-color: var(--canal); }
+.cv-expand[aria-expanded="true"] { background: var(--canal); color: var(--obeya-on-brand); border-color: var(--canal); }
 .cv-detail { margin: 2px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 8px; font-size: var(--obeya-font-size-xs); }
 .cv-detail dt { color: var(--ink-soft); font-weight: 600; }
 .cv-detail dd { margin: 0; overflow-wrap: anywhere; }
@@ -2229,7 +2229,7 @@ body.presentation-mode .docs-card__title { font-size: var(--obeya-font-size-xl);
 .color-picker__list { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .color-picker__swatch { position: relative; cursor: pointer; }
 .color-picker__swatch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.color-picker__dot { display: block; width: 40px; height: 40px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); }
+.color-picker__dot { display: block; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--line); }
 .color-picker__swatch input:checked + .color-picker__dot { box-shadow: 0 0 0 3px var(--ink); }
 .color-picker__swatch input:focus-visible + .color-picker__dot { outline: 2px solid var(--obeya-focus); outline-offset: 3px; }
 .color-picker__custom { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; font-size: var(--obeya-font-size-sm); }
@@ -2404,7 +2404,7 @@ body.presentation-mode .modal:has(.review__progress) .field-hint { font-size: va
   border: 1px solid rgba(20, 30, 35, .25); background: rgba(255, 255, 255, .75); color: var(--canal);
   cursor: crosshair; font-size: var(--obeya-font-size-sm); line-height: 1; touch-action: none;
 }
-.cv-connect:hover, .cv-connect:focus-visible { background: var(--canal); color: #fff; }
+.cv-connect:hover, .cv-connect:focus-visible { background: var(--canal); color: var(--obeya-on-brand); }
 .cv-link--draft { stroke: var(--canal); stroke-width: 2.5; stroke-dasharray: 6 4; opacity: 1; }
 .cv-mrcard.is-drop-target { box-shadow: 0 0 0 4px var(--green), 0 4px 10px rgba(20, 30, 35, .18) !important; }
 .canvas-stage.is-connecting .cv-mrcard { outline: 2px dashed var(--green); outline-offset: 3px; }
@@ -2423,7 +2423,7 @@ body.presentation-mode .modal:has(.review__progress) .field-hint { font-size: va
 .og-children { display: flex; gap: 18px; align-items: flex-start; margin-top: 46px; }
 .og-item { width: 230px; display: grid; gap: 6px; justify-items: stretch; position: relative; z-index: 1; }
 .og-item--vision { width: 360px; }
-.og-vision { background: var(--canal); color: #fff; padding: 10px 14px; border: 0; }
+.og-vision { background: var(--canal); color: var(--obeya-on-brand); padding: 10px 14px; border: 0; }
 .og-vision__label { font-size: var(--obeya-font-size-xs); text-transform: uppercase; letter-spacing: .08em; opacity: .85; }
 .og-vision p { margin: 2px 0 0; font-size: var(--obeya-font-size-sm); line-height: 1.4; }
 .og-theme { border-radius: var(--radius-sm); box-shadow: var(--shadow); }
@@ -2431,7 +2431,7 @@ body.presentation-mode .modal:has(.review__progress) .field-hint { font-size: va
   justify-self: center; font: inherit; font-size: var(--obeya-font-size-xs); padding: 2px 10px; border-radius: 999px; cursor: pointer;
   border: 1px solid var(--line); background: var(--panel); color: var(--ink-soft);
 }
-.og-toggle[aria-expanded="true"] { background: var(--canal); color: #fff; border-color: var(--canal); }
+.og-toggle[aria-expanded="true"] { background: var(--canal); color: var(--obeya-on-brand); border-color: var(--canal); }
 
 /* ---------- Keten als mindmap ----------
    De visie in het midden, per thema een tak in de themakleur die dunner
@@ -2596,7 +2596,7 @@ body.presentation-mode .agenda-owner, body.presentation-mode .gap-group > summar
 .status-sym { display: inline-flex; align-items: center; justify-content: center; width: 1.1em; height: 1.1em; font-weight: 700; line-height: 1; }
 .status-pill--sym .status-sym { margin-right: 2px; }
 /* Klaar: het vinkje wit in een gevuld groen vakje. */
-.status-done .status-sym { border-radius: 3px; background: var(--green); color: #fff; font-size: .85em; width: 1.3em; height: 1.3em; }
+.status-done .status-sym { border-radius: 3px; background: var(--green); color: var(--obeya-n-0); font-size: .85em; width: 1.3em; height: 1.3em; }
 .status-pill--quiet { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; padding: 0; background: transparent; font-size: var(--obeya-font-size-md); line-height: 1; }
 body.presentation-mode .status-pill--quiet { font-size: var(--obeya-font-size-lg); }
 /* In Samenhang staat het stille symbool op dezelfde regel als de naam. */
@@ -2622,13 +2622,13 @@ body.presentation-mode .status-legend .status-pill--quiet { font-size: var(--obe
    "Te bevestigen" is de enige gekleurde kaart; omzetten krijgt geen kaart.
    De rand is decoratief (de tekst draagt de inhoud), dus geen 3:1 nodig. */
 .modal--detail { background: var(--panel-soft); }
-.modal--detail .modal-section { margin: 0 0 16px; padding: 14px 16px 16px; border: 1px solid #c5cfcc; border-radius: var(--radius); background: var(--panel); }
+.modal--detail .modal-section { margin: 0 0 16px; padding: 14px 16px 16px; border: 1px solid var(--obeya-n-300); border-radius: var(--radius); background: var(--panel); }
 .modal--detail .modal-section__head { flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .modal--detail .modal-section__head h3 { flex: 1 1 220px; font-size: var(--obeya-font-size-sm); color: var(--ink); }
 .modal--detail .modal-section.convert-row { padding: 0; border: 0; background: none; }
 .modal--detail .chain { padding: 0; border: 0; }
 .modal--detail .chain-list { gap: 16px; }
-.modal--detail .chain--loose { margin-top: 16px; padding-top: 12px; border-top: 1px dashed #c5cfcc; border-radius: 0; }
+.modal--detail .chain--loose { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--obeya-n-300); border-radius: 0; }
 .modal--detail .confirm-detail { margin: 0 0 16px; border: 1px solid var(--amber); border-left: 4px solid var(--amber); border-radius: var(--radius); background: var(--amber-bg); }
 @media (max-width: 600px) {
   .modal--detail .modal-section { padding: 12px; }
@@ -2641,6 +2641,9 @@ body.presentation-mode .status-legend .status-pill--quiet { font-size: var(--obe
 .modal--detail .type-badge--measurableResult { background: var(--type-measurableResult, var(--line-soft)); }
 .modal--detail .type-badge--project { background: var(--type-project, var(--line-soft)); }
 .modal--detail .type-badge--action { background: var(--type-action, var(--line-soft)); }
+/* Op een gekleurd vlak de gewone tekstkleur: grijs haalde op het lichtblauw
+   van Actie geen 4,5:1, en in de donkere modus op geen enkele soort. */
+.modal--detail :is(.type-badge--objective, .type-badge--measurableResult, .type-badge--project, .type-badge--action) { color: var(--obeya-ink); }
 
 /* Toevoegen op de plek zelf in de keten (30 november 2026): een rustige
    knop met stippelrand aan het eind van een rij; in de kamermodus en op
@@ -2648,7 +2651,7 @@ body.presentation-mode .status-legend .status-pill--quiet { font-size: var(--obe
 .cv-add {
   font: inherit; font-size: var(--obeya-font-size-xs); font-weight: 600;
   color: var(--ink); background: transparent;
-  border: 1px dashed #6f807b; border-radius: 8px;
+  border: 1px dashed var(--obeya-field-border); border-radius: 8px;
   padding: 6px 10px; min-height: 32px; cursor: pointer;
 }
 .cv-add:hover, .cv-add:focus-visible { background: var(--panel); border-style: solid; }
@@ -2722,7 +2725,7 @@ body.presentation-mode .topbar-btn--feedback { display: none; }
 .feedback-form .error-text:empty { display: none; }
 .feedback-similar { min-height: 24px; margin: 4px 0 12px; }
 .feedback-similar__none { margin: 0; font-size: var(--obeya-font-size-sm); color: var(--ink-soft); }
-.feedback-match { background: var(--amber-bg); border: 1px solid #ecd3a0; border-left: 4px solid var(--amber-accent); border-radius: var(--radius); padding: 10px 12px; }
+.feedback-match { background: var(--amber-bg); border: 1px solid color-mix(in srgb, var(--amber) 35%, var(--panel)); border-left: 4px solid var(--amber-accent); border-radius: var(--radius); padding: 10px 12px; }
 .feedback-match__head { margin: 0; font-size: var(--obeya-font-size-md); font-weight: 700; color: var(--ink); }
 .feedback-match__hint { margin: 2px 0 8px; font-size: var(--obeya-font-size-sm); color: var(--ink); }
 .feedback-match__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -2954,7 +2957,7 @@ body.presentation-mode .agenda-owner, body.presentation-mode .gap-group > summar
 .switch__track { position: relative; flex: none; width: 36px; height: 20px; border-radius: 10px; border: 1.5px solid var(--obeya-ink-muted); background: var(--obeya-n-0); transition: background .15s; }
 .switch__thumb { position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: var(--obeya-ink-muted); transition: left .15s; }
 .switch[aria-checked="true"] .switch__track, .switch input:checked + .switch__track { background: var(--obeya-brand); border-color: var(--obeya-brand); }
-.switch[aria-checked="true"] .switch__thumb, .switch input:checked + .switch__track .switch__thumb { left: 18px; background: #fff; }
+.switch[aria-checked="true"] .switch__thumb, .switch input:checked + .switch__track .switch__thumb { left: 18px; background: var(--obeya-on-brand); }
 .switch:focus-visible, .switch input:focus-visible + .switch__track { outline: 2px solid var(--obeya-focus); outline-offset: 2px; }
 .switch--form input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .field__label { display: block; margin-bottom: var(--obeya-space-2); font-size: var(--obeya-font-size-xs); font-weight: var(--obeya-weight-strong); color: var(--obeya-ink-muted); text-transform: uppercase; letter-spacing: .04em; }
@@ -2986,7 +2989,7 @@ html.presentation-mode .prop__field, html.presentation-mode .prop select { min-h
 .field label.switch { display: inline-flex; flex-wrap: wrap; text-transform: none; letter-spacing: normal;
   font-size: var(--obeya-font-size-sm); font-weight: var(--obeya-weight-regular); color: var(--obeya-ink); margin-bottom: 0; }
 .switch input:checked ~ .switch__track { background: var(--obeya-brand); border-color: var(--obeya-brand); }
-.switch input:checked ~ .switch__track .switch__thumb { left: 18px; background: #fff; }
+.switch input:checked ~ .switch__track .switch__thumb { left: 18px; background: var(--obeya-on-brand); }
 .switch input:focus-visible ~ .switch__track { outline: 2px solid var(--obeya-focus); outline-offset: 2px; }
 .switch .field-hint { order: 3; flex-basis: 100%; margin: 4px 0 0; color: var(--obeya-ink-muted); }
 .combo__option[data-owner-value=""] { color: var(--obeya-ink-muted); font-style: italic; }
@@ -3002,7 +3005,7 @@ html.presentation-mode .prop__field, html.presentation-mode .prop select { min-h
 .chart { margin: var(--obeya-space-4) 0 var(--obeya-space-5); }
 .chart__title { margin: 0 0 var(--obeya-space-2); font-size: var(--obeya-font-size-md); font-weight: var(--obeya-weight-strong); color: var(--obeya-ink); }
 .chart__bar { display: block; width: 100%; height: 16px; border-radius: var(--obeya-radius-sm); overflow: hidden; background: var(--obeya-n-100); }
-.chart__seg { stroke: #fff; stroke-width: 2px; }
+.chart__seg { stroke: var(--panel); stroke-width: 2px; }
 .chart__seg--done { fill: var(--obeya-chart-green); }
 .chart__seg--green { fill: var(--obeya-chart-green); }
 .chart__seg--blue { fill: var(--obeya-chart-blue); }
@@ -3010,7 +3013,7 @@ html.presentation-mode .prop__field, html.presentation-mode .prop select { min-h
 .chart__seg--red { fill: var(--obeya-chart-red); }
 .chart__seg--grey { fill: var(--obeya-chart-grey); }
 .chart__hatch-bg { fill: var(--obeya-chart-green); }
-.chart__hatch-line { stroke: #fff; stroke-width: 2px; opacity: .55; }
+.chart__hatch-line { stroke: var(--panel); stroke-width: 2px; opacity: .55; }
 .chart__legend { display: flex; flex-wrap: wrap; gap: var(--obeya-space-1) var(--obeya-space-4); list-style: none; margin: var(--obeya-space-2) 0 0; padding: 0; }
 .chart__key { display: inline-flex; align-items: center; gap: var(--obeya-space-1); padding: 2px 0; border: 0; background: none; font: inherit; font-size: var(--obeya-font-size-sm); color: var(--obeya-ink); font-variant-numeric: tabular-nums; }
 button.chart__key { cursor: pointer; min-height: 32px; border-radius: var(--obeya-radius-sm); padding: 0 var(--obeya-space-1); }
@@ -3018,7 +3021,7 @@ button.chart__key:hover { background: var(--obeya-n-100); }
 button.chart__key:focus-visible { outline: 2px solid var(--obeya-focus); outline-offset: 2px; }
 .chart__swatch { width: 12px; height: 12px; border-radius: 3px; flex: none; }
 .chart__swatch--done, .chart__swatch--green { background: var(--obeya-chart-green); }
-.chart__swatch--green { background: repeating-linear-gradient(45deg, var(--obeya-chart-green) 0 3px, #9cc4ad 3px 5px); }
+.chart__swatch--green { background: repeating-linear-gradient(45deg, var(--obeya-chart-green) 0 3px, color-mix(in srgb, var(--obeya-chart-green) 45%, var(--panel)) 3px 5px); }
 .chart__swatch--blue { background: var(--obeya-chart-blue); }
 .chart__swatch--amber { background: var(--obeya-chart-amber); }
 .chart__swatch--red { background: var(--obeya-chart-red); }
@@ -3059,7 +3062,7 @@ html.presentation-mode .chart__bar { height: 24px; }
 .chart__big strong { font-size: var(--obeya-font-size-2xl); line-height: 1; }
 .chart__big .chart__date { margin-right: var(--obeya-space-3); }
 .chart__hatch-line { stroke-width: 3px; opacity: .8; }
-.chart__swatch--green { background: repeating-linear-gradient(45deg, var(--obeya-chart-green) 0 3px, #cfe5d7 3px 6px); }
+.chart__swatch--green { background: repeating-linear-gradient(45deg, var(--obeya-chart-green) 0 3px, color-mix(in srgb, var(--obeya-chart-green) 22%, var(--panel)) 3px 6px); }
 @media (max-width: 640px) { .app-topbar .app-header__title { white-space: normal; overflow: visible; font-size: var(--obeya-font-size-md); line-height: 1.2; } .app-topbar__brand { flex: 1 1 auto; } }
 
 /* ---------- Teamplan als speerpunten (idee 108) ---------- */
@@ -3434,3 +3437,104 @@ a.btn { text-decoration: none; }
 .kleur-eigen__staat { color: var(--obeya-ink); }
 .kleur-eigen__staat:empty { display: none; }
 .kleur-optie:last-child { margin-top: var(--obeya-space-2); } /* Eigen kleur: een eigen groep */
+
+/* ---------- Donkere modus (idee 106, fase 2) ----------
+   Aan met data-thema="donker" op <html> (js/kleurenschema.js: Donker, of
+   Zoals je systeem met een donker systeem). Alleen op het scherm: printen en
+   de muurvellen blijven licht. De merkkleuren per palet zet het script op
+   <html>; hier de vlakken, de tekst, de lijnen en de status. Waarden uit het
+   ontwerp van de ui-designer (deel B); tests/kleuren.test.js toetst het contrast. */
+@media screen {
+  :root[data-thema="donker"] {
+    --obeya-n-0: #1b2225;
+    --obeya-n-50: #161c1f;
+    --obeya-n-100: #242b2f;
+    --obeya-n-200: #32393d;
+    --obeya-n-300: #444c50;
+    --obeya-field-border: #7d888e;
+    --obeya-ink: #e3e9ec;
+    --obeya-ink-muted: #a8b3b9;
+    --obeya-status-green: #7cd49a;   --obeya-status-green-bg: #173823;
+    --obeya-status-amber: #ebb25f;   --obeya-status-amber-bg: #402c0c;
+    --obeya-status-red: #fea291;     --obeya-status-red-bg: #48251f;
+    --obeya-status-grey: #a8b3b9;    --obeya-status-grey-bg: #2b3134;
+    --obeya-status-blue: #8fc1f0;    --obeya-status-blue-bg: #18324b;
+    --obeya-chart-green: #7cd49a;
+    --obeya-chart-amber: #ebb25f;
+    --obeya-chart-red: #fea291;
+    --obeya-chart-grey: #7d888e;
+    --obeya-chart-blue: #8fc1f0;
+    --obeya-shadow-1: 0 1px 2px rgba(0, 0, 0, .4), 0 1px 3px rgba(0, 0, 0, .5);
+    --obeya-shadow-3: 0 12px 32px rgba(0, 0, 0, .6);
+    --obeya-overlay: rgba(0, 0, 0, .6);
+    --bg: #11171a;
+    --panel-soft: #20272a;
+    --column-bg: #151e1b;
+    --column-border: #29332f;
+    --line: #32393d;
+    --line-soft: #252d30;
+    --amber-bg: #402c0c;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .35);
+    --shadow-modal: 0 24px 60px rgba(0, 0, 0, .6);
+  }
+
+  /* De geeltjes op de muur blijven papier: een licht eiland met de lichte
+     tokens, zodat tekst, statuslabels en links erop leesbaar blijven. */
+  :root[data-thema="donker"] .canvas--chain .cv-sticky {
+    --obeya-n-0: #ffffff; --obeya-n-50: #f6f8f8; --obeya-n-100: #eef1f1; --obeya-n-200: #dfe4e4; --obeya-n-300: #c5cdce;
+    --obeya-field-border: #717e85; --obeya-ink: #1c2b33; --obeya-ink-muted: #5b6b73;
+    --obeya-brand: var(--obeya-brand-papier, #234559); --obeya-brand-hover: var(--obeya-brand-papier-hover, #16303f); --obeya-on-brand: #ffffff;
+    --obeya-status-green: #2f7a4d; --obeya-status-green-bg: #e4f3e9; --obeya-status-amber: #8a5a0f; --obeya-status-amber-bg: #fbf1dc;
+    --obeya-status-red: #a23f30; --obeya-status-red-bg: #fbe8e4; --obeya-status-grey: #5b6b73; --obeya-status-grey-bg: #eceff0;
+    --obeya-status-blue: #2b6ca3; --obeya-status-blue-bg: #e2eef7;
+    --panel: #ffffff; --panel-soft: #eef1f0; --line: #dbe2e0; --line-soft: #e9edec;
+    --ink: #1c2b33; --ink-soft: #5b6b73; --ink-faint: #5b6b73;
+    --canal: var(--obeya-brand-papier, #234559); --canal-deep: var(--obeya-brand-papier-hover, #16303f);
+    --green: #2f7a4d; --green-bg: #e4f3e9; --amber: #8a5a0f; --amber-bg: #faf0dc; --red: #a23f30; --red-bg: #fbe8e4;
+    --grey: #5b6b73; --grey-bg: #eceff0; --blue: #2b6ca3; --blue-bg: #e2eef7;
+    color: #1c2b33;
+    color-scheme: light;
+  }
+
+  /* Velden en kaders: het vlak van de app, niet het grijs van de browser. */
+  :root[data-thema="donker"] :where(input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file]), select, textarea) { background-color: var(--obeya-n-0); color: var(--obeya-ink); }
+
+  /* Diepte (review ui-designer): de kolommen minder verzadigd en de kaarten
+     een stap lichter, zodat ze boven de kolom liggen in plaats van erin te
+     zakken; een venster krijgt een rand, zodat het loskomt van het bord. */
+  :root[data-thema="donker"] .theme-col:not(.theme-col--add) {
+    background: color-mix(in srgb, var(--theme-accent, var(--column-bg)) 10%, var(--bg));
+    border-color: color-mix(in srgb, var(--theme-accent, var(--column-border)) 35%, var(--bg));
+  }
+  :root[data-thema="donker"] .theme-col .card { background: var(--obeya-n-100); }
+  :root[data-thema="donker"] .modal { box-shadow: 0 0 0 1px var(--obeya-n-200), var(--shadow-modal); }
+  :where(:root[data-thema="donker"] fieldset) { border: 1px solid var(--obeya-n-300); }
+
+  /* Soortlabels en notitiesoorten: lichte tekst op een donkere tint. De
+     kleuren per soort van het bord zijn lichte papierkleuren; hier alleen
+     als tint. */
+  :root[data-thema="donker"] .modal--kind-theme { --kind: #9ec4dc; --kind-bg: #1f3442; }
+  :root[data-thema="donker"] .modal--kind-objective { --kind: #8fd4a8; --kind-bg: #1d3426; }
+  :root[data-thema="donker"] .modal--kind-measurableResult { --kind: #ebb25f; --kind-bg: #3a2c12; }
+  :root[data-thema="donker"] .modal--kind-project { --kind: #8fc1f0; --kind-bg: #1a3047; }
+  :root[data-thema="donker"] .modal--kind-action { --kind: #c3b3ee; --kind-bg: #2d2842; }
+  :root[data-thema="donker"] .modal--detail .type-badge--objective { background: color-mix(in srgb, var(--type-objective, var(--line-soft)) 28%, var(--panel)); }
+  :root[data-thema="donker"] .modal--detail .type-badge--measurableResult { background: color-mix(in srgb, var(--type-measurableResult, var(--line-soft)) 28%, var(--panel)); }
+  :root[data-thema="donker"] .modal--detail .type-badge--project { background: color-mix(in srgb, var(--type-project, var(--line-soft)) 28%, var(--panel)); }
+  :root[data-thema="donker"] .modal--detail .type-badge--action { background: color-mix(in srgb, var(--type-action, var(--line-soft)) 28%, var(--panel)); }
+  :root[data-thema="donker"] .modal--detail .item-list__row--accent { border-left-color: var(--accent); }
+  :root[data-thema="donker"] :is(.note-type--monitoring, .note-type--question, .note-type--update) { background: var(--obeya-n-100); }
+  :root[data-thema="donker"] .note-type--learning { background: #2d2842; color: #c3b3ee; }
+}
+
+/* Licht of donker (idee 106): een segmentknop van drie keuzerondjes. */
+.kleur-modus { min-width: 0; margin: var(--obeya-space-4) 0 0; padding: 0; border: 0; }
+.kleur-modus legend { margin-bottom: var(--obeya-space-2); padding: 0; font-size: var(--obeya-font-size-md); font-weight: var(--obeya-weight-strong); color: var(--obeya-ink); }
+.kleur-modus__opties { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--obeya-field-border); border-radius: var(--obeya-radius-md); overflow: hidden; }
+.kleur-modus__optie { position: relative; display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--obeya-space-4); font-size: var(--obeya-font-size-sm); font-weight: var(--obeya-weight-strong); color: var(--obeya-ink); background: var(--obeya-n-0); cursor: pointer; }
+.kleur-modus__optie + .kleur-modus__optie { border-left: 1px solid var(--obeya-field-border); }
+.kleur-modus__optie:hover { background: var(--obeya-n-100); }
+.kleur-modus__optie:has(input:checked) { background: var(--obeya-selected-bg); color: var(--obeya-brand); box-shadow: inset 0 -3px 0 var(--obeya-brand); }
+.kleur-modus__optie input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.kleur-modus__optie:has(input:focus-visible) { outline: 2px solid var(--obeya-focus); outline-offset: -4px; }
+@media (pointer: coarse) { .kleur-modus__optie { min-height: var(--obeya-touch, 44px); } }

@@ -4,6 +4,11 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.91.0 — 2026-12-09
+
+### Nieuw
+- **Donkere modus** — bij *Instellingen → Kleuren* kies je *Licht*, *Donker* of *Zoals je systeem*; dan volgt de app je computer of telefoon. Je kleurenschema krijgt in het donker een lichtere versie, zodat tekst leesbaar blijft. Printen, de muurvellen en de geeltjes op de muur blijven licht.
+
 ## 0.90.0 — 2026-12-09
 
 ### Nieuw

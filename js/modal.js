@@ -2146,11 +2146,21 @@ const ObeyaModal = (function () {
             <span class="kleur-optie__naam">${H.escapeHtml(naam)}${extra || ''}</span>
           </label>`;
     const eigen = k.eigen || ObeyaKleuren.EIGEN_STANDAARD;
-    const afgeleid = ObeyaKleuren.afleiden(eigen);
-    const opties = Object.keys(ObeyaKleuren.PALETTEN).map((id) => optie(id, ObeyaKleuren.PALETTEN[id].naam, ObeyaKleuren.PALETTEN[id].kleuren, id === ObeyaKleuren.STANDAARD ? ' <span class="muted">(standaard)</span>' : '')).join('')
+    const afgeleid = (k.donker ? ObeyaKleuren.afleidenDonker : ObeyaKleuren.afleiden)(eigen);
+    const opties = Object.keys(ObeyaKleuren.PALETTEN).map((id) => optie(id, ObeyaKleuren.PALETTEN[id].naam, ObeyaKleuren.PALETTEN[id][k.donker ? 'donker' : 'kleuren'], id === ObeyaKleuren.STANDAARD ? ' <span class="muted">(standaard)</span>' : '')).join('')
       + optie('eigen', 'Eigen kleur', afgeleid.kleuren);
+    const modi = { systeem: 'Zoals je systeem', licht: 'Licht', donker: 'Donker' };
+    const modus = `
+      <fieldset class="kleur-modus">
+        <legend>Licht of donker</legend>
+        <div class="kleur-modus__opties">${ObeyaKleuren.MODI.map((m) => `
+          <label class="kleur-modus__optie" for="f-modus-${m}"><input type="radio" id="f-modus-${m}" name="kleur-modus" value="${m}" data-kleur-modus${k.modus === m ? ' checked' : ''}> ${modi[m]}</label>`).join('')}
+        </div>
+        <p class="field-hint" id="kleur-modus-hint">${k.modus === 'systeem' ? `De app volgt je computer of telefoon, die nu op ${k.donker ? 'donker' : 'licht'} staat. ` : ''}Printen en de muurvellen blijven altijd licht.</p>
+      </fieldset>`;
     return `
       <p class="field-hint">Zo ziet de app er voor jou uit. De statuskleuren, de kleuren van de thema's, de muurvellen en de presentatie blijven hetzelfde voor iedereen.</p>
+      ${modus}
       <fieldset class="kleur-keuze">
         <legend>Kleurenschema</legend>
         <div class="kleur-keuze__opties">${opties}

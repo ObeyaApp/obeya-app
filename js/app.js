@@ -2280,6 +2280,27 @@
     if (regel && regel.textContent !== tekst) regel.textContent = tekst;
   }
 
+  // Een kleurkeuze verandert het hele scherm; de meldingsregel van het venster
+  // zegt wat er nu geldt, zodat ook wie een schermlezer gebruikt het merkt.
+  function kleurMelding(k) {
+    const naam = k.palet === 'eigen' ? 'Eigen kleur' : ObeyaKleuren.PALETTEN[k.palet].naam;
+    const stand = k.modus === 'systeem' ? `zoals je systeem, nu ${k.donker ? 'donker' : 'licht'}` : (k.donker ? 'donker' : 'licht');
+    return `${naam}, ${stand}.`;
+  }
+
+  function kleurGekozen(k) {
+    render();
+    const noticeEl = root.querySelector('.settings__notice');
+    if (noticeEl) noticeEl.textContent = kleurMelding(k);
+  }
+
+  // Zet het systeem om terwijl de app openstaat (js/kleurenschema.js), dan
+  // klopt de hint in Instellingen → Kleuren niet meer: opnieuw opbouwen en melden.
+  document.addEventListener('obeya-kleuren-systeem', () => {
+    const sel = ObeyaState.getSelection();
+    if (sel && sel.type === 'settings' && sel.context && sel.context.section === 'colors') kleurGekozen(ObeyaKleurenschema.huidig());
+  });
+
   function eigenKleur(veld, definitief) {
     const tekst = document.getElementById('f-kleur-code');
     const kiezer = document.getElementById('f-kleur-kiezer');
@@ -2305,7 +2326,8 @@
   }
 
   root.addEventListener('change', (e) => {
-    if (e.target.matches('[data-kleur-palet]')) { ObeyaKleurenschema.bewaar({ palet: e.target.value }); render(); return; }
+    if (e.target.matches('[data-kleur-palet]')) { kleurGekozen(ObeyaKleurenschema.bewaar({ palet: e.target.value })); return; }
+    if (e.target.matches('[data-kleur-modus]')) { kleurGekozen(ObeyaKleurenschema.bewaar({ modus: e.target.value })); return; }
     if (e.target.matches('[data-kleur-eigen]')) { eigenKleur(e.target, true); return; }
     if (e.target.name === 'feedback-kind' || e.target.id === 'f-feedback-itemname') {
       const sel = ObeyaState.getSelection();

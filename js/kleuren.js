@@ -1,20 +1,41 @@
-// js/kleuren.js — kleurenschema's per persoon (idee 106): de vaste paletten en
-// een eigen kleur. Een eigen kleur wordt in OKLCH afgeleid tot de kleuren die
-// de app nodig heeft, en waar nodig donkerder gemaakt tot tekst erin leesbaar
-// is (4,5:1). Puur: geen DOM, geen opslag; js/kleurenschema.js past het toe.
+// js/kleuren.js — kleurenschema's per persoon (idee 106): de vaste paletten, een
+// eigen kleur, en licht of donker. Een eigen kleur wordt in OKLCH afgeleid tot
+// de kleuren die de app nodig heeft, en waar nodig donkerder (of in de donkere
+// modus lichter) gemaakt tot tekst erin leesbaar is (4,5:1). Puur: geen DOM,
+// geen opslag; js/kleurenschema.js past het toe.
 const ObeyaKleuren = (function () {
   'use strict';
 
-  // Waar de merkkleur als tekst op staat: wit, de achtergrond en een vlak.
+  // Waar de merkkleur als tekst op staat: wit, de achtergrond en een vlak; in
+  // de donkere modus de donkere tegenhangers (css/styles.css, blok donker).
   const ONDERGRONDEN = ['#ffffff', '#f1f4f3', '#eef1f1'];
+  const DONKERE_ONDERGRONDEN = ['#11171a', '#1b2225', '#242b2f'];
+  const MODI = ['systeem', 'licht', 'donker'];
 
   // Per palet de kleuren die het scherm draagt. Gracht is de standaard en is
   // gelijk aan :root in css/styles.css (tests/kleuren.test.js bewaakt dat).
+  // In de donkere modus is de merkkleur licht en de tekst erop donker.
   const PALETTEN = {
-    gracht: { naam: 'Gracht', kleuren: { brand: '#234559', hover: '#16303f', onBrand: '#ffffff', focus: '#2b6ca3', selectie: '#e8eef7', topbar: '#14263a', topbarMuted: '#b8c4d0' } },
-    delfts: { naam: 'Delfts blauw', kleuren: { brand: '#2a519c', hover: '#153a83', onBrand: '#ffffff', focus: '#3e66b3', selectie: '#e7effc', topbar: '#16243c', topbarMuted: '#bbc5d5' } },
-    heide: { naam: 'Heide', kleuren: { brand: '#573c7f', hover: '#412667', onBrand: '#ffffff', focus: '#73599e', selectie: '#f0ecfa', topbar: '#281e39', topbarMuted: '#c6c1d2' } },
-    grafiet: { naam: 'Grafiet', kleuren: { brand: '#30363b', hover: '#1d2227', onBrand: '#ffffff', focus: '#2d6da5', selectie: '#eceff1', topbar: '#1f2529', topbarMuted: '#bec5cb' } },
+    gracht: {
+      naam: 'Gracht',
+      kleuren: { brand: '#234559', hover: '#16303f', onBrand: '#ffffff', focus: '#2b6ca3', selectie: '#e8eef7', topbar: '#14263a', topbarMuted: '#b8c4d0' },
+      donker: { brand: '#9ec4dc', hover: '#b1d7f0', onBrand: '#021826', focus: '#7eb9dd', selectie: '#19394c', topbar: '#102430', topbarMuted: '#a8b3b9' },
+    },
+    delfts: {
+      naam: 'Delfts blauw',
+      kleuren: { brand: '#2a519c', hover: '#153a83', onBrand: '#ffffff', focus: '#3e66b3', selectie: '#e7effc', topbar: '#16243c', topbarMuted: '#bbc5d5' },
+      donker: { brand: '#9bbeff', hover: '#b9d2ff', onBrand: '#0c1628', focus: '#87b1fd', selectie: '#27354f', topbar: '#182233', topbarMuted: '#a8b3b9' },
+    },
+    heide: {
+      naam: 'Heide',
+      kleuren: { brand: '#573c7f', hover: '#412667', onBrand: '#ffffff', focus: '#73599e', selectie: '#f0ecfa', topbar: '#281e39', topbarMuted: '#c6c1d2' },
+      donker: { brand: '#c7aff5', hover: '#d9c6fe', onBrand: '#191125', focus: '#bca1ed', selectie: '#392f4b', topbar: '#241e30', topbarMuted: '#a8b3b9' },
+    },
+    grafiet: {
+      naam: 'Grafiet',
+      kleuren: { brand: '#30363b', hover: '#1d2227', onBrand: '#ffffff', focus: '#2d6da5', selectie: '#eceff1', topbar: '#1f2529', topbarMuted: '#bec5cb' },
+      donker: { brand: '#b7bfc5', hover: '#cbd2d8', onBrand: '#11171b', focus: '#7db7ee', selectie: '#30363b', topbar: '#1d2227', topbarMuted: '#a8b3b9' },
+    },
   };
   const STANDAARD = 'gracht';
   // De eigen kleur waarmee je begint, tot je zelf een kiest: groenblauw, ver
@@ -162,17 +183,59 @@ const ObeyaKleuren = (function () {
     };
   }
 
-  // De keuze zoals hij bewaard wordt: { palet, eigen }. Alles wat niet klopt
-  // valt terug op de standaard, zodat een kapotte waarde nooit de app breekt.
-  function kies(keuze) {
+  // Dezelfde eigen kleur voor de donkere modus: licht genoeg om als tekst op
+  // de donkere vlakken te staan, met donkere tekst erop.
+  function afleidenDonker(invoer) {
+    const hex = normaal(invoer);
+    if (!hex) return null;
+    const lch = naarOklch(hex);
+    const c = Math.min(lch.C, 0.10);
+    const selectie = oklch(0.30, Math.min(lch.C, 0.05), lch.H);
+    const leesbaar = (x) => DONKERE_ONDERGRONDEN.every((o) => contrast(x, o) >= 4.5) && contrast(x, selectie) >= 4.5;
+    let L = 0.80;
+    let brand = oklch(L, c, lch.H);
+    while (!leesbaar(brand) && L < 0.97) {
+      L += 0.01;
+      brand = oklch(L, c, lch.H);
+    }
+    const b = naarOklch(brand);
+    const topbar = oklch(0.22, Math.min(lch.C, 0.04), lch.H);
+    let ml = 0.78;
+    let topbarMuted = oklch(ml, Math.min(lch.C, 0.02), lch.H);
+    while (contrast(topbarMuted, topbar) < 4.5 && ml < 0.98) {
+      ml += 0.02;
+      topbarMuted = oklch(ml, Math.min(lch.C, 0.02), lch.H);
+    }
+    return {
+      kleuren: {
+        brand,
+        hover: oklch(Math.min(0.97, b.L + 0.06), b.C, b.H),
+        onBrand: oklch(0.18, Math.min(lch.C, 0.04), lch.H),
+        focus: lch.C < 0.02 ? PALETTEN[STANDAARD].donker.focus : oklch(0.75, Math.min(0.12, Math.max(0.06, lch.C)), lch.H),
+        selectie,
+        topbar,
+        topbarMuted,
+      },
+      aangepast: true,
+      lijktOp: lijktOpStatus(lch),
+    };
+  }
+
+  // De keuze zoals hij bewaard wordt: { palet, eigen, modus }; `donker` zegt of
+  // de donkere modus nu geldt (bij Systeem beslist het systeem, in
+  // js/kleurenschema.js). Alles wat niet klopt valt terug op de standaard,
+  // zodat een kapotte waarde nooit de app breekt.
+  function kies(keuze, donker) {
     const k = keuze && typeof keuze === 'object' ? keuze : {};
+    const modus = MODI.includes(k.modus) ? k.modus : MODI[0];
+    const d = !!donker;
     if (k.palet === 'eigen') {
       const eigen = k.eigen === undefined || k.eigen === null ? EIGEN_STANDAARD : k.eigen;
-      const a = afleiden(eigen);
-      if (a) return { palet: 'eigen', eigen: normaal(eigen), kleuren: a.kleuren, aangepast: a.aangepast, lijktOp: a.lijktOp };
+      const a = d ? afleidenDonker(eigen) : afleiden(eigen);
+      if (a) return { palet: 'eigen', eigen: normaal(eigen), modus, donker: d, kleuren: a.kleuren, aangepast: a.aangepast, lijktOp: a.lijktOp };
     }
     const id = Object.prototype.hasOwnProperty.call(PALETTEN, k.palet) ? k.palet : STANDAARD;
-    return { palet: id, eigen: normaal(k.eigen), kleuren: PALETTEN[id].kleuren, aangepast: false, lijktOp: null };
+    return { palet: id, eigen: normaal(k.eigen), modus, donker: d, kleuren: d ? PALETTEN[id].donker : PALETTEN[id].kleuren, aangepast: false, lijktOp: null };
   }
 
   // Wat de app bij een eigen kleur zegt: of hij donkerder is gemaakt, en of
@@ -180,10 +243,12 @@ const ObeyaKleuren = (function () {
   function uitleg(k) {
     if (!k || k.palet !== 'eigen') return '';
     const zinnen = [];
-    if (k.aangepast) zinnen.push(`Iets donkerder gemaakt (${k.kleuren.brand}), zodat tekst in deze kleur goed leesbaar blijft.`);
+    if (k.aangepast) zinnen.push(k.donker
+      ? `In de donkere modus een lichtere versie (${k.kleuren.brand}), zodat tekst in deze kleur goed leesbaar blijft.`
+      : `Iets donkerder gemaakt (${k.kleuren.brand}), zodat tekst in deze kleur goed leesbaar blijft.`);
     if (k.lijktOp) zinnen.push(`Deze kleur lijkt op het ${k.lijktOp} van ${STATUS_NAAM[k.lijktOp]}. Kies liever een andere tint, zodat niemand hem met een status verwart.`);
     return zinnen.join(' ');
   }
 
-  return { PALETTEN, STANDAARD, EIGEN_STANDAARD, TOKENS, afleiden, kies, uitleg, contrast, normaal, naarOklch, oklch };
+  return { PALETTEN, STANDAARD, EIGEN_STANDAARD, MODI, TOKENS, afleiden, afleidenDonker, kies, uitleg, contrast, normaal, naarOklch, oklch };
 })();
