@@ -98,12 +98,12 @@ const ObeyaFeedbackView = (function () {
         </div>
         <p class="error-text" id="f-feedback-error" role="alert">${esc(ctx.error || '')}</p>
         ${ctx.configured ? `<div class="feedback-similar" id="feedback-similar" aria-live="polite">${fb.loading ? '<p class="muted">Bestaande feedback ophalen…</p>' : similarList(fb.items, ctx.text, c.view)}</div>` : ''}
-        <details class="feedback-context" id="feedback-context">
+        <details class="feedback-context disclosure" id="feedback-context">
           <summary>Wat de app meestuurt: ${esc(contextSamenvatting(c))}</summary>
           <ul>${regels.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
           ${c.item && c.item.name ? `<label class="field-checkbox"><input type="checkbox" id="f-feedback-itemname" ${ctx.withItemName ? 'checked' : ''}> Ook de naam van het laatst geopende item meesturen</label>` : ''}
         </details>
-        ${ctx.configured ? `<details class="feedback-all" id="feedback-all">
+        ${ctx.configured ? `<details class="feedback-all disclosure" id="feedback-all">
           <summary>Alle feedback (${fb.items.length})</summary>
           ${fb.error ? `<p class="muted">Ophalen lukte niet: ${esc(H.gitErrorMessage(fb.error))} Versturen kan wel.</p>` : allList(fb.items)}
           ${ctx.allUrl ? `<p class="feedback-item__meta"><a href="${esc(ctx.allUrl)}" target="_blank" rel="noopener">Alles op GitHub</a></p>` : ''}

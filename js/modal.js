@@ -595,7 +595,7 @@ const ObeyaModal = (function () {
         </div>
         ${acties.length ? `<p class="muted">${telling}.</p>` : '<p class="muted">Geen losse acties. Een actie hoort meestal bij een project.</p>'}
         ${aandacht.length ? `<ul class="item-list">${aandacht.map(actionRow).join('')}</ul>` : ''}
-        ${rest.length ? `<details class="loose-actions"><summary>${rest.length} ${aandacht.length ? 'andere ' : ''}${rest.length === 1 ? 'actie' : 'acties'} tonen</summary><ul class="item-list">${rest.map(actionRow).join('')}</ul></details>` : ''}
+        ${rest.length ? `<details class="loose-actions disclosure"><summary>${rest.length} ${aandacht.length ? 'andere ' : ''}${rest.length === 1 ? 'actie' : 'acties'} tonen</summary><ul class="item-list">${rest.map(actionRow).join('')}</ul></details>` : ''}
       </section>`;
   }
 
@@ -644,7 +644,7 @@ const ObeyaModal = (function () {
     const open = items.filter((i) => !projectIsCalm(dataset, i.p));
     const rustig = items.filter((i) => projectIsCalm(dataset, i.p));
     const rij = (i) => chainProject(dataset, objective, i.p, i.elders, tags);
-    return `${open.length ? `<ul class="item-list chain__projects">${open.map(rij).join('')}</ul>` : ''}${rustig.length ? `<details class="chain__calm"><summary>${rustig.length} op koers of klaar</summary><ul class="item-list chain__projects">${rustig.map(rij).join('')}</ul></details>` : ''}`;
+    return `${open.length ? `<ul class="item-list chain__projects">${open.map(rij).join('')}</ul>` : ''}${rustig.length ? `<details class="chain__calm disclosure"><summary>${rustig.length} op koers of klaar</summary><ul class="item-list chain__projects">${rustig.map(rij).join('')}</ul></details>` : ''}`;
   }
 
   function chainSection(dataset, objective) {
@@ -1412,9 +1412,9 @@ const ObeyaModal = (function () {
   // eronder zegt altijd welke regel nu geldt (advies UX-designer).
   function confirmTeamBlock(dataset, gate, teamsState, verbonden) {
     const huidig = ObeyaData.getGithubTeam(dataset);
-    const kop = '<p class="confirm-team__title"><strong>Wie mag bevestigen</strong></p>';
+    const kop = '<p class="panel__title confirm-team__title">Wie mag bevestigen</p>';
     if (!verbonden) {
-      return `<div class="confirm-team">${kop}<p class="field-hint">Niet verbonden met GitHub: de vinkjes <strong>mag bevestigen</strong> hieronder bepalen het.${huidig ? ` Verbonden met het bord geldt het GitHub-team <strong>${H.escapeHtml(huidig)}</strong>.` : ''}</p></div>`;
+      return `<div class="confirm-team panel">${kop}<p class="field-hint">Niet verbonden met GitHub: de vinkjes <strong>mag bevestigen</strong> hieronder bepalen het.${huidig ? ` Verbonden met het bord geldt het GitHub-team <strong>${H.escapeHtml(huidig)}</strong>.` : ''}</p></div>`;
     }
     const t = teamsState || {};
     const teams = Array.isArray(t.teams) ? t.teams : [];
@@ -1434,7 +1434,7 @@ const ObeyaModal = (function () {
     const geldt = huidig && gate ? ObeyaHistoryView.gateText(dataset, gate)
       : 'Geen GitHub-team gekozen: de vinkjes <strong>mag bevestigen</strong> hieronder bepalen het. Dat is een afspraak, geen beveiliging.';
     return `
-      <div class="confirm-team">
+      <div class="confirm-team panel">
         ${kop}
         <div class="field">
           <label for="f-github-team">GitHub-team van dit bord</label>
@@ -1572,14 +1572,14 @@ const ObeyaModal = (function () {
     const bord = o.dataset ? ObeyaData.getBoardSettings(o.dataset).name : '';
     const m = o.beheerder && o.ownerType === 'Organization'
       ? ObeyaInvite.mail({ owner: o.ownerName, repo: o.repo, link: o.link, boardName: bord, sender: o.me ? o.me.name : '', logo: ObeyaInvite.kopUrl(o.link) }) : null;
-    return `<div class="git-team-link">
-        <p class="git-team-link__title"><strong>Teamleden uitnodigen</strong></p>
+    return `<div class="git-team-link panel">
+        <p class="panel__title git-team-link__title">Teamleden uitnodigen</p>
         <p class="field-hint" id="team-link-hint">Teamleden openen deze link: het adres van het bord staat dan al ingevuld, en ze plakken alleen hun eigen sleutel.${o.hernoemd ? ` Het bord heet op GitHub nu <strong>${H.escapeHtml(o.canon[1])} / ${H.escapeHtml(o.canon[2])}</strong>; de link gebruikt die naam.` : ''}</p>
         <div class="input-with-button">
           <input id="f-team-link" type="text" readonly value="${H.escapeHtml(o.link)}" aria-label="Link voor je team" aria-describedby="team-link-hint">
           <button class="btn btn--small" type="button" data-action="copy-team-link">Kopiëren</button>
         </div>
-        ${m ? `<details class="invite-mail" id="invite-mail">
+        ${m ? `<details class="invite-mail disclosure" id="invite-mail">
           <summary>E-mail voor een nieuw teamlid</summary>
           <p class="field-hint" id="invite-mail-hint">Met de link en de instellingen voor de sleutel al ingevuld. Kopieer de tekst en plak hem in een nieuwe e-mail: het logo bovenaan en de links komen mee, en het onderwerp <strong>${H.escapeHtml(m.subject)}</strong> staat er dan al in.</p>
           <img class="invite-mail__kop" src="img/mail-kop.png" width="600" height="120" alt="Bovenaan de e-mail: het Obeya-logo met de tekst Obeya, het digitale bord van je team">
@@ -1656,7 +1656,7 @@ const ObeyaModal = (function () {
     const eigenaren = ObeyaData.getOwnerOptions(ds);
     const metLogin = eigenaren.filter((n) => ObeyaData.getPerson(ds, n).github).length;
     const allemaal = eigenaren.length > 0 && metLogin === eigenaren.length;
-    return `<details class="admin-checklist" id="admin-checklist">
+    return `<details class="admin-checklist panel disclosure disclosure--panel" id="admin-checklist">
         <summary>Checklist voor de beheerder</summary>
         <ol class="checklist">
           ${stap('klaar', `verbonden met <strong>${H.escapeHtml(o.owner)} / ${H.escapeHtml(o.repo)}</strong>, en jij bent beheerder van het data-repo.`)}
@@ -1741,7 +1741,7 @@ const ObeyaModal = (function () {
           </label>
           <p class="field-hint">Zonder dit vinkje geldt het token alleen zolang deze browser openstaat en vult je wachtwoordbeheerder het daarna opnieuw in — veiliger op een gedeeld of publiek bereikbaar adres. Fine-grained token, rechten beperkt tot precies dit repo, met "Contents: Read and write". <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Token aanmaken op GitHub ↗</a></p>
         </div>
-        ${vast ? '' : `        <details class="advanced" ${standaard ? '' : 'open'}>
+        ${vast ? '' : `        <details class="advanced disclosure" ${standaard ? '' : 'open'}>
           <summary>Geavanceerd — branch en bestandspad</summary>
           <p class="field-hint">Deze staan voor vrijwel elk team vast; aanpassen hoeft alleen als jullie data ergens anders staat.</p>
           <div class="field-row">
@@ -2141,15 +2141,15 @@ const ObeyaModal = (function () {
     return `
       ${slot ? `<p class="settings__locked" id="data-lock-note">${H.icon('lock', { size: 16 })} Importeren en terugzetten vervangen het hele bord, ook de instellingen. Dat kan alleen de beheerder of een bevestiger.</p>` : ''}
       <div class="settings-data">
-        <div class="settings-data__item">
+        <div class="settings-data__item panel">
           <div><strong>Exporteren</strong><p class="muted">Het hele bord als JSON-bestand, om te bewaren of door te geven.</p></div>
           <button class="btn btn--small" data-action="export">Exporteren</button>
         </div>
-        <div class="settings-data__item">
+        <div class="settings-data__item panel">
           <div><strong>Importeren</strong><p class="muted">Een eerder geëxporteerd bord inlezen. Het huidige bord wordt pas vervangen als het bestand klopt, en ongedaan maken kan.</p></div>
           <button class="btn btn--small" data-action="import"${uit}>Importeren…</button>
         </div>
-        <div class="settings-data__item settings-data__item--danger">
+        <div class="settings-data__item settings-data__item--danger panel">
           <div><strong>Terug naar voorbeelddata</strong><p class="muted">Vervangt het bord in deze browser door de voorbeelddata. Je krijgt eerst een vraag om te bevestigen.</p></div>
           <button class="btn btn--ghost btn--small settings-data__danger" data-action="reset-data"${uit}>Terug naar voorbeelddata</button>
         </div>

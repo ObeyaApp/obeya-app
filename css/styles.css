@@ -43,7 +43,9 @@
   --obeya-n-100: #eef1f1;   /* vlak, hover */
   --obeya-n-200: #dfe4e4;   /* lijn */
   --obeya-n-300: #c5cdce;   /* veldrand (decoratief) */
-  --obeya-field-border: #7d8a90; /* veldrand die als bediening telt: ≥ 3:1 */
+  --obeya-field-border: #717e85; /* veldrand die als bediening telt: ≥ 3:1 op wit, pagina, vlak, selectie en kolom */
+  /* pijltje van een uitklapblok (als masker, zodat het de tekstkleur volgt) */
+  --obeya-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   /* tekst en merk */
   --obeya-ink: #1c2b33;
@@ -330,7 +332,7 @@ button {
   font: inherit;
   font-size: var(--obeya-font-size-sm);
   padding: 7px 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--obeya-field-border);
   border-radius: 100px;
   background: var(--panel);
   color: var(--ink);
@@ -567,8 +569,8 @@ html.presentation-mode .btn { min-height: 44px; }
   font: inherit;
   font-size: var(--obeya-font-size-sm);
   padding: 6px 8px;
-  border-radius: 6px;
-  border: 1px solid var(--line);
+  border-radius: var(--obeya-radius-md);
+  border: 1px solid var(--obeya-field-border);
   background: var(--panel);
   color: var(--ink);
 }
@@ -809,12 +811,6 @@ details.advanced {
   margin: 4px 0 12px;
   border-top: 1px solid var(--line-soft);
   padding-top: 10px;
-}
-
-details.advanced > summary {
-  cursor: pointer;
-  font-size: var(--obeya-font-size-sm);
-  color: var(--ink-soft);
 }
 
 .field-checkbox {
@@ -1116,8 +1112,8 @@ table.matrix th { font-size: var(--obeya-font-size-xs); font-weight: 600; color:
   font: inherit;
   font-size: var(--obeya-font-size-sm);
   padding: 6px 8px;
-  border-radius: 6px;
-  border: 1px solid var(--line);
+  border-radius: var(--obeya-radius-md);
+  border: 1px solid var(--obeya-field-border);
   text-transform: none;
   letter-spacing: normal;
   font-weight: 400;
@@ -1309,8 +1305,8 @@ table.matrix th { font-size: var(--obeya-font-size-xs); font-weight: 600; color:
   font: inherit;
   font-size: var(--obeya-font-size-xs);
   padding: 7px 8px;
-  border-radius: 6px;
-  border: 1px solid var(--line);
+  border-radius: var(--obeya-radius-md);
+  border: 1px solid var(--obeya-field-border);
 }
 
 /* Koppelformulier onder "Draagt bij aan" / "Hangt samen met" op een
@@ -1327,8 +1323,8 @@ table.matrix th { font-size: var(--obeya-font-size-xs); font-weight: 600; color:
   font: inherit;
   font-size: var(--obeya-font-size-xs);
   padding: 7px 8px;
-  border-radius: 6px;
-  border: 1px solid var(--line);
+  border-radius: var(--obeya-radius-md);
+  border: 1px solid var(--obeya-field-border);
   /* Een select/input in een grid-cel is standaard niet smaller dan zijn
      inhoud (min-width: auto) — bij een lange projectnaam in de optielijst
      duwde dat de hele koppelformulier-rij breder dan de modal. */
@@ -1362,8 +1358,8 @@ table.matrix th { font-size: var(--obeya-font-size-xs); font-weight: 600; color:
   font: inherit;
   font-size: var(--obeya-font-size-xs);
   padding: 7px 8px;
-  border-radius: 6px;
-  border: 1px solid var(--line);
+  border-radius: var(--obeya-radius-md);
+  border: 1px solid var(--obeya-field-border);
 }
 
 /* ---------- forms ---------- */
@@ -1415,8 +1411,8 @@ table.matrix th { font-size: var(--obeya-font-size-xs); font-weight: 600; color:
 .field input[type="text"], .field input[type="date"], .field input[type="number"], .field textarea, .field select {
   width: 100%;
   padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
+  border: 1px solid var(--obeya-field-border);
+  border-radius: var(--obeya-radius-md);
   font: inherit;
   font-size: var(--obeya-font-size-sm);
   color: var(--ink);
@@ -1595,7 +1591,7 @@ body.presentation-mode .tabs { font-size: var(--obeya-font-size-md); }
 .canvas { display: grid; gap: 10px; }
 .canvas-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; font-size: var(--obeya-font-size-sm); }
 .canvas-controls__group { display: inline-flex; align-items: center; gap: 6px; }
-.canvas-controls__group select { font: inherit; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--line); }
+.canvas-controls__group select { font: inherit; padding: 4px 6px; border-radius: var(--obeya-radius-md); border: 1px solid var(--obeya-field-border); }
 .canvas-controls__zoom { display: inline-flex; align-items: center; gap: 4px; }
 .canvas-controls__pct { min-width: 3.2em; text-align: center; font-variant-numeric: tabular-nums; }
 .canvas-controls__focus { display: inline-flex; align-items: center; gap: 6px; }
@@ -1922,7 +1918,7 @@ body.presentation-mode .cv-lane { width: 320px; }
 @media (pointer: coarse) { .confirm-row__buttons .btn, .confirm-reject__actions .btn { min-height: 44px; } }
 .confirm-reject { display: grid; gap: 6px; max-width: 520px; }
 .confirm-reject label { font-size: var(--obeya-font-size-sm); font-weight: 600; }
-.confirm-reject textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.confirm-reject textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--obeya-field-border); border-radius: var(--obeya-radius-md); }
 .confirm-detail { margin: 8px 0; padding: 10px 12px; border: 1px solid var(--line); border-left: 4px solid var(--canal); border-radius: var(--radius-sm); background: var(--panel); }
 
 /* Geschiedenis (stap 5 van het wijzigingslog): per item onderaan het
@@ -2013,7 +2009,7 @@ body.presentation-mode .app-topbar .app-header__title { font-size: var(--obeya-f
 .favicon-choice__empty { display: inline-grid; place-items: center; width: 32px; height: 32px; border: 1px dashed var(--line); border-radius: 4px; color: var(--ink-faint); }
 .favicon-upload { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: var(--obeya-font-size-sm); }
 .settings-data { display: grid; gap: 12px; }
-.settings-data__item { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.settings-data__item { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .settings-data__item p { margin: 2px 0 0; font-size: var(--obeya-font-size-sm); }
 .settings-data__danger { color: var(--red); border-color: var(--red); }
 .settings-data__item .btn { white-space: nowrap; flex: none; }
@@ -2129,7 +2125,7 @@ body.presentation-mode .app-topbar .app-header__title { font-size: var(--obeya-f
 .doc__head { margin-bottom: 20px; display: grid; gap: 8px; }
 .doc__head h1 { font-family: var(--obeya-font); font-size: var(--obeya-font-size-2xl); line-height: 1.2; margin: 0; color: var(--canal-deep); text-wrap: balance; }
 .doc__meta { margin: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: var(--obeya-font-size-sm); }
-.doc__body { font-size: var(--obeya-font-size-md); line-height: 1.6; }
+.doc__body { font-size: var(--obeya-font-size-md); line-height: 1.6; overflow-wrap: break-word; }
 /* Tekst houdt een leesbare regellengte; een afbeelding en een tabel krijgen
    de volle breedte van het stuk. */
 .doc__body > :not(.doc-figure):not(.doc-table) { max-width: 70ch; }
@@ -2169,7 +2165,7 @@ body.presentation-mode .app-topbar .app-header__title { font-size: var(--obeya-f
    vervallen zijn neutraal (geen statuskleur), met het label als tekst. */
 .doc-block--nieuw, .doc-block--gewijzigd { border-left-color: var(--canal); }
 .doc-block--vervallen { border-left-color: var(--ink-faint); }
-.help-view { max-width: 1180px; margin: 0 auto; display: grid; gap: 12px; }
+.help-view { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .help-view .crumbs { font-size: var(--obeya-font-size-sm); }
 .help-view .crumbs__link { font-size: inherit; }
 .help-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 20px; align-items: start; }
@@ -2186,7 +2182,7 @@ body.presentation-mode .app-topbar .app-header__title { font-size: var(--obeya-f
 .topbar-btn--active { background: rgba(255, 255, 255, .18); }
 /* Smal: eerst de pagina, de onderdelen eronder. */
 @media (max-width: 760px) {
-  .help-layout { grid-template-columns: 1fr; }
+  .help-layout { grid-template-columns: minmax(0, 1fr); }
   .help-nav { position: static; order: 2; }
   .help-nav__link { min-height: 44px; }
 }
@@ -2235,7 +2231,7 @@ body.presentation-mode .docs-card__title { font-size: var(--obeya-font-size-xl);
 .color-picker__swatch input:checked + .color-picker__dot { box-shadow: 0 0 0 3px var(--ink); }
 .color-picker__swatch input:focus-visible + .color-picker__dot { outline: 2px solid var(--canal); outline-offset: 3px; }
 .color-picker__custom { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; font-size: var(--obeya-font-size-sm); }
-.color-picker__custom input[type="color"] { width: 44px; height: 40px; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-sm); background: none; }
+.color-picker__custom input[type="color"] { width: 44px; height: 40px; padding: 0; border: 1px solid var(--obeya-field-border); border-radius: var(--radius-sm); background: none; }
 .principle-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin: 0 0 16px; }
 .principle-summary__label { font-size: var(--obeya-font-size-sm); }
 .principle-summary__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -2249,7 +2245,7 @@ body.presentation-mode .docs-card__title { font-size: var(--obeya-font-size-xl);
 /* Een label, geen knop: zonder rand, zodat het niet lijkt op een knop als "Op de agenda zetten". */
 .principle-badge { font-size: var(--obeya-font-size-xs); padding: 1px 8px; background: var(--panel-soft); border-radius: 999px; color: var(--ink-soft); white-space: nowrap; max-width: 14em; overflow: hidden; text-overflow: ellipsis; }
 .principles-form .principle-row { display: grid; grid-template-columns: minmax(9em, 1fr) 2fr auto; gap: 6px; margin-bottom: 6px; }
-.principles-form .principle-row input { font: inherit; font-size: var(--obeya-font-size-sm); padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.principles-form .principle-row input { font: inherit; font-size: var(--obeya-font-size-sm); padding: 6px 8px; border: 1px solid var(--obeya-field-border); border-radius: var(--obeya-radius-md); }
 .principles-form .principle-row { grid-template-columns: minmax(12em, 1.2fr) 2fr 7.5em; }
 .principles-form__add { margin-top: 2px; }
 @media (max-width: 860px) { .principles-form .principle-row { grid-template-columns: 1fr; } }
@@ -2292,7 +2288,7 @@ body.presentation-mode .modal:has(.review__progress) .field-hint { font-size: va
 .bulk-preview { margin: 0 0 12px; font-weight: 600; color: var(--ink-soft); }
 .display-form__views { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 6px; }
 .display-form__color { display: inline-flex; align-items: center; gap: 6px; font-size: var(--obeya-font-size-sm); }
-.display-form__color input { width: 36px; height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 4px; background: none; }
+.display-form__color input { width: 36px; height: 28px; padding: 0; border: 1px solid var(--obeya-field-border); border-radius: 4px; background: none; }
 
 
 /* De muur met geeltjes (12 okt 2026, visueel ontwerp van de UX-designer):
@@ -2477,7 +2473,7 @@ body.presentation-mode .modal:has(.review__progress) .field-hint { font-size: va
 .inbox-item__meta a { position: relative; z-index: 1; color: var(--ink-soft); padding: 8px 2px; }
 .inbox-item__lang { color: var(--amber); font-weight: 700; }
 .inbox-item .btn { flex: none; position: relative; z-index: 1; }
-.inbox__more > summary { cursor: pointer; font-size: var(--obeya-font-size-sm); color: var(--ink-soft); padding: 10px 0; border-top: 1px solid var(--line-soft); }
+.inbox__more { border-top: 1px solid var(--line-soft); }
 .inbox__parked { margin: 6px 0 0; font-size: var(--obeya-font-size-sm); }
 .inbox-kinds { margin-bottom: 14px; flex-wrap: wrap; }
 .inbox-form p.muted { font-size: var(--obeya-font-size-sm); }
@@ -2526,9 +2522,7 @@ body.presentation-mode .modal:has(.review__progress) .field-hint { font-size: va
 .convert-row--stacked select { max-width: none; flex: 1 1 220px; min-width: 0; min-height: 32px; }
 
 /* Losse acties in het doelscherm (idee 77): de rest achter een uitklapknop. */
-.loose-actions > summary { cursor: pointer; padding: 6px 0; font-size: var(--obeya-font-size-sm); color: var(--canal); }
 .loose-actions[open] > summary { margin-bottom: 6px; }
-@media (pointer: coarse) { .loose-actions > summary { padding: 12px 0; } }
 
 /* Het doelscherm als keten (idee 77): elk resultaat met wat eraan bijdraagt. */
 .modal-section__buttons { display: inline-flex; gap: 6px; flex-wrap: wrap; }
@@ -2541,9 +2535,7 @@ body.presentation-mode .modal:has(.review__progress) .field-hint { font-size: va
 .chain__actions { margin: 4px 0 0 20px; }
 .chain__item { list-style: none; }
 .chain__empty { margin: 6px 0 2px 20px; font-size: var(--obeya-font-size-sm); }
-.chain__calm > summary { cursor: pointer; padding: 6px 0; font-size: var(--obeya-font-size-sm); color: var(--canal); }
 .chain__calm > .chain__projects { margin-left: 0; }
-@media (pointer: coarse) { .chain__calm > summary { padding: 12px 0; } }
 @media (max-width: 600px) { .chain__projects, .chain__calm, .chain__actions, .chain__empty { margin-left: 8px; } }
 /* Alleen het resultaat is een gevuld vlak; projecten en acties hangen er
    als boom onder, op wit met een lijn links (advies UX-designer). */
@@ -2737,17 +2729,15 @@ body.presentation-mode .topbar-btn--feedback { display: none; }
 .feedback-similar__list { margin: 0; padding-left: 20px; font-size: var(--obeya-font-size-sm); }
 .feedback-similar__list li { margin-bottom: 2px; }
 .feedback-context { margin: 12px 0 8px; padding-top: 8px; border-top: 1px solid var(--line-soft); font-size: var(--obeya-font-size-sm); }
-.feedback-context summary { cursor: pointer; color: var(--ink-soft); min-height: 32px; }
 .feedback-context ul { margin: 6px 0; padding-left: 20px; }
 .feedback-all { margin: 0 0 12px; font-size: var(--obeya-font-size-sm); }
-.feedback-all > summary { cursor: pointer; font-size: var(--obeya-font-size-sm); color: var(--ink-soft); min-height: 32px; }
 .feedback-all .feedback-similar__list { max-height: 40vh; overflow-y: auto; padding-left: 0; list-style: none; }
 .feedback-similar__list { list-style: none; padding-left: 0; }
 .feedback-item { border-top: 1px solid var(--line-soft); padding: 4px 0; }
 .feedback-item > summary { cursor: pointer; min-height: 28px; }
 .feedback-item__text { margin: 4px 0; white-space: pre-wrap; }
 .feedback-item__meta { margin: 0 0 4px; font-size: var(--obeya-font-size-sm); color: var(--ink-soft); }
-@media (pointer: coarse) { .feedback-form__kind label, .feedback-context summary { min-height: 44px; } }
+@media (pointer: coarse) { .feedback-form__kind label { min-height: 44px; } }
 
 /* ---------- filters als keuzelijsten (idee 99) ---------- */
 
@@ -2936,7 +2926,7 @@ body.presentation-mode .agenda-owner, body.presentation-mode .gap-group > summar
 .props { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--obeya-space-4) var(--obeya-space-3); margin: var(--obeya-space-2) 0 var(--obeya-space-4); flex: 1 0 100%; }
 .prop { position: relative; display: flex; flex-direction: column; gap: var(--obeya-space-1); min-width: 0; }
 .prop__label { font-size: var(--obeya-font-size-xs); font-weight: var(--obeya-weight-strong); color: var(--obeya-ink-muted); text-transform: uppercase; letter-spacing: .04em; }
-.prop__field, .prop .field-select, .prop .status-select { display: flex; align-items: center; justify-content: space-between; gap: var(--obeya-space-2); width: 100%; min-height: 36px; padding: 0 var(--obeya-space-3); border: 1px solid var(--obeya-field-border); border-radius: var(--obeya-radius-sm); background: var(--obeya-n-0); color: var(--obeya-ink); font: inherit; font-size: var(--obeya-font-size-sm); text-align: left; cursor: pointer; }
+.prop__field, .prop .field-select, .prop .status-select { display: flex; align-items: center; justify-content: space-between; gap: var(--obeya-space-2); width: 100%; min-height: 36px; padding: 0 var(--obeya-space-3); border: 1px solid var(--obeya-field-border); border-radius: var(--obeya-radius-md); background: var(--obeya-n-0); color: var(--obeya-ink); font: inherit; font-size: var(--obeya-font-size-sm); text-align: left; cursor: pointer; }
 .prop__field:hover, .prop .field-select:hover, .prop .status-select:hover { border-color: var(--obeya-ink-muted); }
 .prop__field:focus-visible, .prop select:focus-visible { outline: 2px solid var(--obeya-focus); outline-offset: 2px; }
 .prop__value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2950,7 +2940,7 @@ body.presentation-mode .agenda-owner, body.presentation-mode .gap-group > summar
 .prop--empty { visibility: hidden; }
 /* Open lijst onder het veld (eigenaar, betrokken). */
 .prop__pop { position: absolute; z-index: 60; top: 100%; left: 0; margin-top: 4px; min-width: max(100%, 240px); max-width: 320px; padding: var(--obeya-space-2); background: var(--obeya-n-0); border: 1px solid var(--obeya-n-200); border-radius: var(--obeya-radius-md); box-shadow: var(--obeya-shadow-3); }
-.combo__search { width: 100%; min-height: 36px; padding: 0 var(--obeya-space-3); border: 1px solid var(--obeya-field-border); border-radius: var(--obeya-radius-sm); font: inherit; font-size: var(--obeya-font-size-sm); margin-bottom: var(--obeya-space-2); }
+.combo__search { width: 100%; min-height: 36px; padding: 0 var(--obeya-space-3); border: 1px solid var(--obeya-field-border); border-radius: var(--obeya-radius-md); font: inherit; font-size: var(--obeya-font-size-sm); margin-bottom: var(--obeya-space-2); }
 .combo__list { list-style: none; margin: 0; padding: 0; max-height: 280px; overflow-y: auto; }
 .combo__option { min-height: 36px; display: flex; align-items: center; padding: 0 var(--obeya-space-3); border-radius: var(--obeya-radius-sm); cursor: pointer; font-size: var(--obeya-font-size-sm); }
 .combo__option:hover, .combo__option--active { background: var(--obeya-n-100); }
@@ -3033,7 +3023,6 @@ button.chart__key:focus-visible { outline: 2px solid var(--obeya-focus); outline
 .chart__swatch--grey { background: var(--obeya-chart-grey); }
 .chart__sym { color: var(--obeya-ink-muted); }
 .chart__table { margin-top: var(--obeya-space-2); font-size: var(--obeya-font-size-sm); }
-.chart__table > summary { cursor: pointer; color: var(--obeya-ink-muted); min-height: 28px; }
 .chart__table table { border-collapse: collapse; margin-top: var(--obeya-space-2); font-variant-numeric: tabular-nums; }
 .chart__table th, .chart__table td { text-align: left; padding: var(--obeya-space-1) var(--obeya-space-4) var(--obeya-space-1) 0; border-bottom: 1px solid var(--obeya-n-200); }
 .chart--stand { padding: var(--obeya-space-4); border: 1px solid var(--obeya-n-200); border-radius: var(--obeya-radius-md); background: var(--obeya-n-0); }
@@ -3348,21 +3337,11 @@ button .icon, summary .icon, a .icon { pointer-events: none; }
 .cv-fold { margin-left: auto; flex: none; color: var(--obeya-ink-muted); }
 
 /* ---------- link voor je team (idee 113) ---------- */
-.git-team-link { margin: 0 0 var(--obeya-space-5); padding: var(--obeya-space-4); border: 1px solid var(--obeya-n-200); border-radius: var(--obeya-radius-md); background: var(--obeya-n-0); }
-.git-team-link__title { margin: 0 0 var(--obeya-space-1); }
-.git-team-link__title strong { font-weight: var(--obeya-weight-strong); }
-.git-team-link__title + .field-hint { margin: 0 0 var(--obeya-space-3); }
 .git-team-link input[readonly] { font-family: inherit; font-size: var(--obeya-font-size-sm); }
 /* Teamleden uitnodigen en de checklist voor de beheerder (Team en opslag,
    idee 119). De e-mail en de checklist klappen in, zodat het formulier voor
    de verbinding in beeld blijft. Status in de checklist: pictogram én woord. */
 .invite-mail { margin-top: var(--obeya-space-4); padding-top: var(--obeya-space-1); border-top: 1px solid var(--line-soft); }
-.admin-checklist { margin: 0 0 var(--obeya-space-6); padding: var(--obeya-space-1) var(--obeya-space-4); border: 1px solid var(--obeya-n-200); border-radius: var(--obeya-radius-md); background: var(--obeya-n-0); }
-.git-team-link:has(+ .admin-checklist) { margin-bottom: var(--obeya-space-3); }
-.invite-mail > summary, .admin-checklist > summary { cursor: pointer; display: list-item; min-height: 44px; box-sizing: border-box; padding: 11px 0; font-weight: 600; }
-.invite-mail > summary:focus-visible, .admin-checklist > summary:focus-visible { outline: 2px solid var(--canal); outline-offset: 2px; }
-/* Onderdeel van het kader: lichter dan de titel van het kader. */
-.invite-mail > summary { font-size: var(--obeya-font-size-sm); }
 .invite-mail > .field-hint { margin-top: 0; }
 .invite-mail__kop { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 0 var(--obeya-space-2); border-radius: var(--obeya-radius-md); }
 .invite-mail__label { display: block; margin: var(--obeya-space-2) 0 4px; font-size: var(--obeya-font-size-sm); font-weight: 600; }
@@ -3378,17 +3357,54 @@ a.btn { text-decoration: none; }
 .checklist__item--klaar .checklist__icon { color: var(--green); }
 .checklist__item--let .checklist__icon { color: var(--amber); }
 .checklist__item--doen .checklist__icon, .checklist__item--zelf .checklist__icon { color: var(--ink-soft); }
-.checklist__state { font-weight: 600; }
+.checklist__state { font-weight: var(--obeya-weight-strong); }
+/* Alleen het statuswoord vet; namen in de regel gewoon (ontwerp ui-designer). */
+.checklist strong { font-weight: inherit; }
 /* Hoort bij de metaregel van de pagina, geen blok zoals Nieuw. */
-.doc__body > .help-vars { margin: calc(-1 * var(--obeya-space-3)) 0 var(--obeya-space-5); padding: 0; border: 0; background: none; font-size: var(--obeya-font-size-sm); color: var(--obeya-ink-muted); }
+.doc__body > .help-vars { margin: calc(-1 * var(--obeya-space-3)) 0 var(--obeya-space-5); padding: 0; border: 0; background: none; font-size: var(--obeya-font-size-sm); line-height: var(--obeya-line-height); color: var(--obeya-ink-muted); }
+/* Een lange reponaam breekt als geheel af, niet op het streepje. */
+.help-vars strong { overflow-wrap: anywhere; }
 /* Wie mag bevestigen (Instellingen → Rollen, idee 113): het GitHub-team van
    het bord. De statusregel houdt ruimte vrij, zodat de rollen eronder niet
    verspringen als het antwoord binnenkomt (advies UX-designer). */
-.confirm-team { margin: 0 0 var(--obeya-space-5); padding: var(--obeya-space-3) var(--obeya-space-4); border: 1px solid var(--obeya-n-200); border-radius: var(--obeya-radius-md); background: var(--obeya-n-0); }
-.confirm-team__title { margin: 0 0 var(--obeya-space-1); }
 .confirm-team .field { margin-bottom: 0; }
-.confirm-team select { min-height: 44px; max-width: 100%; }
-.confirm-team__state { min-height: 2.8em; }
+.confirm-team select { min-height: 36px; max-width: 100%; }
+@media (pointer: coarse) { .confirm-team select { min-height: var(--obeya-touch, 44px); } }
+.confirm-team__state { min-height: 1.4em; }
 /* Het adres van het bord, vast in beeld (Team en opslag). */
 .git-address__label { margin: 0 0 4px; font-size: var(--obeya-font-size-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-soft); }
 .git-address__value { margin: 0 0 var(--obeya-space-2); }
+
+/* ---------- vaste componenten: paneel en uitklapblok (docs/componenten.md) ----------
+   Ontwerp ui-designer, 8 december 2026. Paneel: één kaartstijl voor blokken in
+   Instellingen. Uitklapblok: één stijl voor alles wat inklapt, met het pijltje
+   achteraan; als paneel is de summary de titel. */
+.panel { margin: 0 0 var(--obeya-space-3); padding: var(--obeya-space-4); border: 1px solid var(--obeya-n-200); border-radius: var(--obeya-radius-md); background: var(--obeya-n-0); }
+.panel:not(:has(+ .panel)) { margin-bottom: var(--obeya-space-6); }
+.panel__title { margin: 0; font-size: var(--obeya-font-size-md); font-weight: var(--obeya-weight-strong); line-height: 1.25rem; color: var(--obeya-ink); }
+.panel__title + .field-hint { margin: var(--obeya-space-2) 0 var(--obeya-space-3); }
+
+.disclosure > summary { display: flex; align-items: flex-start; gap: var(--obeya-space-1); width: fit-content; max-width: 100%; min-height: 36px; box-sizing: border-box; padding: var(--obeya-space-2) 0; list-style: none; cursor: pointer; font-size: var(--obeya-font-size-sm); font-weight: var(--obeya-weight-strong); line-height: 1.25rem; color: var(--obeya-brand); border-radius: var(--obeya-radius-sm); }
+.disclosure > summary::-webkit-details-marker { display: none; }
+.disclosure > summary::after { content: ""; flex: none; width: 1rem; height: 1rem; margin-top: .125rem; background: currentColor; -webkit-mask: var(--obeya-chevron) center / 100% no-repeat; mask: var(--obeya-chevron) center / 100% no-repeat; transition: transform .12s ease; }
+.disclosure[open] > summary { margin-bottom: var(--obeya-space-1); }
+.disclosure[open] > summary::after { transform: rotate(180deg); }
+.disclosure > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.disclosure > summary:focus-visible { outline: 2px solid var(--obeya-focus); outline-offset: 2px; }
+@media (pointer: coarse) { .disclosure > summary { min-height: var(--obeya-touch, 44px); align-items: center; } }
+@media (prefers-reduced-motion: reduce) { .disclosure > summary::after { transition: none; } }
+.disclosure--panel { padding-block: 0; }
+.disclosure--panel[open] { padding-bottom: var(--obeya-space-4); }
+.disclosure--panel > summary { width: auto; min-height: 52px; padding: var(--obeya-space-4) 0; font-size: var(--obeya-font-size-md); color: var(--obeya-ink); }
+.disclosure--panel[open] > summary { margin: 0; padding-bottom: var(--obeya-space-2); }
+.disclosure--panel > summary::after { width: 1.25rem; height: 1.25rem; margin: 0 0 0 auto; background: var(--obeya-ink-muted); }
+.disclosure--panel > summary:hover { text-decoration: none; }
+.disclosure--panel > summary:hover::after { background: var(--obeya-ink); }
+
+/* Velden: een iets donkerdere rand bij aanwijzen. */
+/* Ook de keuzelijst bij Omzetten, het link- en sleutelveld en het team bij
+   Rollen hebben de vaste veldvorm (review ui-designer). */
+.convert-row__controls select { min-height: 36px; max-width: 100%; padding: 0 var(--obeya-space-3); border: 1px solid var(--obeya-field-border); border-radius: var(--obeya-radius-md); background-color: var(--obeya-n-0); color: var(--obeya-ink); font: inherit; font-size: var(--obeya-font-size-sm); }
+.input-with-button input { font: inherit; font-size: var(--obeya-font-size-sm); }
+.panel > :last-child, .disclosure--panel[open] > :last-child { margin-bottom: 0; }
+:is(input:not([type=checkbox], [type=radio], [type=range], [type=hidden], [type=file], [type=color]), select, textarea):hover:not(:disabled, [readonly], :focus) { border-color: var(--obeya-ink-muted); }

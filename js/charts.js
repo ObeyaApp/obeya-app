@@ -67,7 +67,7 @@ const ObeyaCharts = (function () {
           ${stukken.replace('chart__seg--green"', `chart__seg--green" fill="url(#${id}-arcering)"`)}
         </svg>
         <ul class="chart__legend">${legenda}</ul>
-        <details class="chart__table"><summary>Als tabel</summary>
+        <details class="chart__table disclosure"><summary>Als tabel</summary>
           <table><thead><tr><th scope="col">Status</th><th scope="col">Aantal</th><th scope="col">Aandeel</th></tr></thead>
           <tbody>${counts.map((c) => `<tr><td>${SYMBOOL[c.key]} ${esc(labelVoor(c.key, dataset))}</td><td>${c.n}</td><td>${Math.round((c.n / totaal) * 100)}%</td></tr>`).join('')}</tbody></table>
         </details>
@@ -109,7 +109,7 @@ const ObeyaCharts = (function () {
     const punten = standReeks(dataset, mr);
     const doel = typeof mr.valueTarget === 'number' && mr.valueTarget > 0 ? mr.valueTarget : null;
     const kop = `<p class="chart__big"><strong>${getal(mr.valueCurrent)}</strong>${doel ? ` <span>van ${getal(doel)} · ${Math.round((mr.valueCurrent / doel) * 100)}%</span>` : ''}${mr.valueDate ? `<span class="chart__date">per ${esc(korteDatum(mr.valueDate))}</span>` : ''}</p>`;
-    const tabel = `<details class="chart__table"><summary>Als tabel (${punten.length} ${punten.length === 1 ? 'meting' : 'metingen'})</summary>
+    const tabel = `<details class="chart__table disclosure"><summary>Als tabel (${punten.length} ${punten.length === 1 ? 'meting' : 'metingen'})</summary>
       <table><thead><tr><th scope="col">Datum</th><th scope="col">Stand</th></tr></thead><tbody>${punten.map((p) => `<tr><td>${esc(p.datum)}</td><td>${getal(p.waarde)}${doel ? ` van ${getal(doel)}` : ''}</td></tr>`).join('')}</tbody></table></details>`;
     if (punten.length < 2) {
       return `<figure class="chart chart--stand">${kop}<p class="chart__note">Nog één meting; de lijn verschijnt na de volgende.</p>${tabel}</figure>`;

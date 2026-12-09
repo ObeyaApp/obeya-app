@@ -4,6 +4,15 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.89.0 — 2026-12-09
+
+### Gewijzigd
+- **Duidelijkere invoervelden** — velden hebben een donkerdere rand, zodat je beter ziet waar je kunt typen.
+- **Uitklapblokken en panelen in één stijl** — alles wat je openklapt (zoals *Als tabel*, *Losse acties* en *Geavanceerd*) ziet er hetzelfde uit, met een pijl die laat zien of het open is. De blokken in de instellingen zijn rustige panelen.
+
+### Opgelost
+- **Hulp op de telefoon** — een lange naam van de organisatie of het data-repo maakt de pagina niet meer breder dan het scherm.
+
 ## 0.88.0 — 2026-12-08
 
 ### Nieuw

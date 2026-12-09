@@ -104,7 +104,7 @@ const ObeyaInboxView = (function () {
         ${s.overLimit ? `<p class="callout inbox__over">Er wachten ${s.count} items, meer dan de ${ObeyaInbox.LIMIT} van een wachtkamer; het oudste wacht al ${dagen(s.oldestDays)}. Beslis eerst over de oudste.</p>` : ''}
         ${zichtbaar.length
           ? `<ul class="inbox__list">${zichtbaar.slice(0, ZICHTBAAR).map((i) => rij(i, !!landedFromInbox(i.number))).join('')}</ul>
-            ${zichtbaar.length > ZICHTBAAR ? `<details class="inbox__more"><summary>Nog ${zichtbaar.length - ZICHTBAAR} item${zichtbaar.length - ZICHTBAAR === 1 ? '' : 's'}</summary>
+            ${zichtbaar.length > ZICHTBAAR ? `<details class="inbox__more disclosure"><summary>Nog ${zichtbaar.length - ZICHTBAAR} item${zichtbaar.length - ZICHTBAAR === 1 ? '' : 's'}</summary>
               <ul class="inbox__list">${zichtbaar.slice(ZICHTBAAR).map((i) => rij(i, !!landedFromInbox(i.number))).join('')}</ul></details>` : ''}`
           : (inbox.loading || inbox.error ? '' : '<p class="muted">Niets wacht op een besluit. Nieuw werk komt hier binnen, oudste eerst.</p>')}
         ${s.parked ? `<p class="muted inbox__parked">${s.parked} geparkeerd; ${s.parked === 1 ? 'komt' : 'komen'} vanzelf terug op de gekozen datum.</p>` : ''}
