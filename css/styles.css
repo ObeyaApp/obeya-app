@@ -1424,6 +1424,11 @@ table.matrix th { font-size: var(--obeya-font-size-xs); font-weight: 600; color:
 .field textarea { min-height: 56px; }
 
 .field--checkbox { display: flex; align-items: flex-end; padding-bottom: 6px; }
+/* Een vinkje met uitleg: de uitleg onder het vinkje, ingesprongen tot de
+   tekst, in plaats van ernaast (10 december 2026). */
+.field--checkbox:has(> .field-hint) { flex-direction: column; align-items: flex-start; gap: 2px; }
+.field--checkbox > .field-hint { margin: 0 0 0 22px; }
+.display-form__views + .field--checkbox { margin-top: 12px; }
 .field--checkbox label {
   display: flex;
   align-items: center;

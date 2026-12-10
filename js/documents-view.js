@@ -77,7 +77,28 @@ const ObeyaDocsView = (function () {
       </article>`;
   }
 
+  // Wie de stukken niet mag zien (bijvoorbeeld via een gedeelde link): een
+  // korte uitleg in plaats van de lijst, geen foutpagina (review UX-designer).
+  const GEEN_TOEGANG = {
+    'not-allowed': 'Stukken zijn op dit bord alleen zichtbaar voor de bevestigers en de beheerder.',
+    checking: 'Even nagaan of je de stukken mag zien…',
+    unknown: 'Kon niet nagaan of je de stukken mag zien.',
+  };
+
+  function renderNoAccess(reason) {
+    const knop = reason === 'unknown'
+      ? '<button class="btn btn--ghost btn--small" data-action="recheck-access">Opnieuw nagaan</button>'
+      : (reason === 'not-allowed' ? '<button class="btn btn--ghost btn--small" data-view="board">Naar het Bord</button>' : '');
+    return `<section class="docs-view">
+      <div class="docs-head"><div><h2 class="docs-head__title">Stukken</h2></div></div>
+      <div class="docs-empty"><span class="status-dot status-grey" aria-hidden="true"></span><p role="status">${H.escapeHtml(GEEN_TOEGANG[reason])}</p></div>
+      ${knop ? `<p>${knop}</p>` : ''}
+    </section>`;
+  }
+
   function render(state, openPath) {
+    const reden = state.access && !state.access.may ? state.access.reason : null;
+    if (GEEN_TOEGANG[reden]) return renderNoAccess(reden);
     const images = {};
     (state.images || []).forEach((b) => { images[b.path] = b.dataUrl; });
     const docs = ObeyaDocs.sortDocs(state.docs.map((d) => ObeyaDocs.parse(d.text, d.path, { images })));

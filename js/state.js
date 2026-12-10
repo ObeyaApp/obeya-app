@@ -451,6 +451,7 @@ const ObeyaState = (function () {
     ObeyaGitBackend.setConfig(fields);
     resetConfirmTeam();
     resetBeheer();
+    stukkenVoorDitBord();
     gitTestResult = null;
     notify();
   }
@@ -460,6 +461,7 @@ const ObeyaState = (function () {
     ObeyaGitBackend.clearConfig();
     resetConfirmTeam();
     resetBeheer();
+    stukkenVoorDitBord();
     gitTestResult = null;
     notify();
   }
@@ -981,15 +983,26 @@ const ObeyaState = (function () {
     notify();
   }
 
-  function boardSettingsAccess() {
+  // Wat de app weet over deze persoon en dit bord: verbonden, beheerder,
+  // bevestiger, nog bezig met nagaan.
+  function accessFacts() {
     const gate = getConfirmGate();
     const me = getMe();
-    return ObeyaData.boardSettingsAccess({
+    return {
       connected: ObeyaGitBackend.isConfigured(),
       admin: beheer.admin,
       checking: beheer.checking || !!(gate && gate.checking),
       confirmer: !!dataset && ObeyaData.mayConfirm(dataset, me ? me.name : '', gate),
-    });
+    };
+  }
+
+  function boardSettingsAccess() {
+    return ObeyaData.boardSettingsAccess(accessFacts());
+  }
+
+  // Mag deze persoon de stukken zien? Zie ObeyaData.documentsAccess.
+  function documentsAccess() {
+    return dataset ? ObeyaData.documentsAccess(dataset, accessFacts()) : { may: false, reason: 'checking' };
   }
 
   async function refreshConfirmTeam() {
@@ -1778,16 +1791,26 @@ const ObeyaState = (function () {
   // Adviezen en verslagen uit de map stukken/ van het data-repo. Alleen
   // lezen; bewaard in deze browser zodat ze na herladen zichtbaar blijven.
   // Het is geen bord-data: niet in undo, export of samenvoegen.
+  //
+  // Per bord bewaard (repo erbij), zodat je na wisselen van bord nooit de
+  // stukken van het vorige ziet. Wie ze niet mag zien (documentsAccess),
+  // ziet ze niet en haalt ze niet op. Een eerdere kopie wordt bewust niet
+  // gewist: het is verbergen, geen beveiliging, en een tijdelijke fout bij
+  // GitHub mag een bevestiger zijn kopie niet kosten (review data-guardian,
+  // 10 december 2026).
 
   const DOCS_KEY = 'obeya-stukken';
-  let stukken = { docs: [], images: [], fetchedAt: null };
+  const GEEN_STUKKEN = { docs: [], images: [], fetchedAt: null };
+  let stukken = { ...GEEN_STUKKEN };
   let stukkenStatus = { busy: false, error: null };
   let openDocPath = null;
 
   function leesStukken() {
     try {
       const raw = JSON.parse(localStorage.getItem(DOCS_KEY) || 'null');
-      if (raw && Array.isArray(raw.docs)) {
+      // Zonder repo (van vóór 0.94.0) of van een ander bord: niet tonen;
+      // opnieuw ophalen lost het op.
+      if (raw && Array.isArray(raw.docs) && raw.repo && raw.repo === repoKey()) {
         return {
           docs: raw.docs.filter((d) => d && typeof d.path === 'string' && typeof d.text === 'string'),
           images: (Array.isArray(raw.images) ? raw.images : []).filter((b) => b && typeof b.path === 'string' && typeof b.dataUrl === 'string'),
@@ -1795,8 +1818,16 @@ const ObeyaState = (function () {
         };
       }
     } catch (err) { /* onleesbaar: opnieuw ophalen lost het op */ }
-    return { docs: [], images: [], fetchedAt: null };
+    return { ...GEEN_STUKKEN };
   }
+
+  // Na een ander bord of token: de stukken van dát bord, als die er zijn.
+  function stukkenVoorDitBord() {
+    stukken = leesStukken();
+    stukkenStatus = { busy: false, error: null };
+    openDocPath = null;
+  }
+
 
   // De afbeeldingen delen de opslag van de browser met het bord. Het bord
   // gaat voor: samen hooguit IMAGES_MAX tekens aan afbeeldingen bewaren, en
@@ -1807,7 +1838,8 @@ const ObeyaState = (function () {
 
   function bewaarStukken() {
     const totaal = stukken.images.reduce((n, b) => n + b.dataUrl.length, 0);
-    const pogingen = totaal <= IMAGES_MAX ? [stukken, { ...stukken, images: [] }] : [{ ...stukken, images: [] }];
+    const metRepo = { ...stukken, repo: repoKey() };
+    const pogingen = totaal <= IMAGES_MAX ? [metRepo, { ...metRepo, images: [] }] : [{ ...metRepo, images: [] }];
     for (const p of pogingen) {
       try { localStorage.setItem(DOCS_KEY, JSON.stringify(p)); return; } catch (err) { /* te vol: kleiner proberen */ }
     }
@@ -1815,7 +1847,10 @@ const ObeyaState = (function () {
   }
 
   function getDocuments() {
-    return { ...stukken, ...stukkenStatus, configured: ObeyaGitBackend.isConfigured() };
+    const access = documentsAccess();
+    const configured = ObeyaGitBackend.isConfigured();
+    if (!access.may) return { ...GEEN_STUKKEN, busy: false, error: null, configured, access };
+    return { ...stukken, ...stukkenStatus, configured, access };
   }
 
   async function fetchDocuments() {
@@ -1824,9 +1859,17 @@ const ObeyaState = (function () {
       notify();
       return { ok: false, error: 'not-configured' };
     }
+    if (!documentsAccess().may) return { ok: false, error: 'not-allowed' };
+    const voorRepo = repoKey();
     stukkenStatus = { busy: true, error: null };
     notify();
     const res = await ObeyaGitBackend.loadRemoteDocuments();
+    // Intussen een ander bord, of mag het intussen niet meer: niets bewaren.
+    if (repoKey() !== voorRepo || !documentsAccess().may) {
+      stukkenStatus = { busy: false, error: null };
+      notify();
+      return { ok: false, error: 'not-allowed' };
+    }
     if (!res.ok) {
       stukkenStatus = { busy: false, error: res.error || 'unknown' };
       notify();
@@ -2349,6 +2392,7 @@ const ObeyaState = (function () {
     getRepoOwnerType: () => beheer.ownerType || '',
     boardSwitchNeedsConfirm,
     boardSettingsAccess,
+    documentsAccess,
     getMe,
     setMe,
     confirmChange,

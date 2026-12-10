@@ -4,6 +4,16 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.94.0 — 2026-12-10
+
+### Nieuw
+- **Stukken terug, alleen voor bevestigers en beheerder** — het tabblad Stukken is er weer, standaard alleen voor wie mag bevestigen en de beheerder van het bord. Bij *Instellingen → Weergave* zet je het voor iedereen open of voor iedereen uit. Dit verbergt de stukken alleen in de app; wie toegang heeft tot het data-repo, kan ze op GitHub lezen.
+- **Hulp: wat hoort op welk niveau?** — in *De Obeya-methode* staat een beslishulp: een paar vragen op volgorde die zeggen of iets een uitgangspunt, randvoorwaarde, doel, meetbaar resultaat, project of actie is, of niet op het bord hoort.
+
+### Opgelost
+- **Stukken per bord** — na wisselen van bord zie je niet meer de stukken van het vorige bord.
+- **Uitleg onder een vinkje** — bij de instellingen staat de uitleg onder het vinkje in plaats van ernaast.
+
 ## 0.93.0 — 2026-12-09
 
 ### Gewijzigd

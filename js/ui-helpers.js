@@ -519,8 +519,9 @@ const ObeyaUI = (function () {
     ['timeline', 'Tijdlijn'],
     ['agenda', 'Agenda'],
     ['teamplan', 'Teamplan'],
-    // Stukken staat voorlopig uit (David, 3 december 2026); terugzetten = deze regel terug.
-    // ['documents', 'Stukken'],
+    // Stukken: alleen voor wie ze mag zien (ObeyaState.documentsAccess);
+    // standaard de bevestigers en de beheerder (10 december 2026).
+    ['documents', 'Stukken'],
   ];
 
   return {

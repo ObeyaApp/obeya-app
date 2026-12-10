@@ -234,7 +234,7 @@
       ${ObeyaToolbar.renderHeader(dataset, ObeyaState)}
       ${ObeyaToolbar.renderNotices(ObeyaState)}
       <div class="app-bar">
-        ${ObeyaToolbar.renderTabs(view, dataset)}
+        ${ObeyaToolbar.renderTabs(view, dataset, { documents: ObeyaState.documentsAccess().may })}
         ${ObeyaToolbar.renderToolbar(ObeyaState)}
       </div>
       ${ObeyaToolbar.renderFilterBar(dataset, filters, ObeyaState.hasActiveFilters(), ObeyaState.getChipFilterMode(),
@@ -265,6 +265,14 @@
       ${ObeyaInstall.render(ObeyaState.isPresentationMode())}
       ${ObeyaModal.render(dataset, selection, ObeyaState.getEditingNoteId(), ObeyaState.getGitTestResult(), ObeyaState.getPendingMerge(), ObeyaState.getReview(), { me: ObeyaState.getMe(), gate: ObeyaState.getConfirmGate(), access: ObeyaState.boardSettingsAccess(), githubTeams: ObeyaState.getGithubTeams(), repoFullName: ObeyaState.getRepoFullName(), repoOwnerType: ObeyaState.getRepoOwnerType(), teamAccess: ObeyaState.getTeamAccess(), autoPull: ObeyaState.getAutoPull(), kleuren: ObeyaKleurenschema.huidig(), rejecting: ObeyaState.getRejectingChange(), problems: ObeyaState.getRevertProblems(), showAll: ObeyaState.getShowAllChanges(), feedback: ObeyaState.getFeedback() })}
     `;
+
+    // Stukken: staat vast dat je ze mag zien (na het nagaan bij GitHub), en
+    // zijn ze nog niet opgehaald, dan nu. Na het tekenen, zodat ophalen niet
+    // midden in het tekenen opnieuw laat tekenen.
+    if (view === 'documents') {
+      const docs = ObeyaState.getDocuments();
+      if (docs.access.may && docs.configured && !docs.fetchedAt && !docs.busy && !docs.error) setTimeout(() => ObeyaState.fetchDocuments(), 0);
+    }
 
     openDetails.forEach((id) => { const d = document.getElementById(id); if (d) d.open = true; });
     // Achter een open blad is de rest van de pagina niet bereikbaar, ook niet
@@ -2699,6 +2707,7 @@
         chainLayout: val('f-display-layout'),
         hiddenViews: Array.from(displayForm.querySelectorAll('input[name="display-view"]:not(:checked)'), (i) => i.value),
         quietStatus: !!(document.getElementById('f-display-quiet') || {}).checked,
+        documentsAudience: (document.getElementById('f-display-docs-confirmers') || {}).checked === false ? 'everyone' : 'confirmers',
       };
       ObeyaState.mutate((ds) => ObeyaData.setDisplaySettings(ds, fields), 'weergave van de muur');
       // Het nieuwe standaardniveau en de nieuwe indeling meteen laten gelden.

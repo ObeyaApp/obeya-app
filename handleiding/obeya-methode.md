@@ -49,6 +49,34 @@ De keten is niet streng: een project kan ook bijdragen aan een resultaat van een
 
 Zo doe je dat in de app: [Samenhang](pagina:samenhang) laat de keten zien, met de gaten; [slepen en omzetten](pagina:slepen) zet iets op het goede niveau.
 
+# Wat hoort op welk niveau?
+
+::: nieuw 2026-12-10
+Twijfel je of iets een doel, een meetbaar resultaat of een project is? Stel deze vragen in deze volgorde. Het eerste "ja" bepaalt waar het hoort.
+
+| Vraag | Dan is het | Voorbeeld |
+|---|---|---|
+| Is het een manier van werken waar je elk nieuw werk aan toetst, en is het nooit af? | Een **uitgangspunt**: een principe, als label op doelen en projecten | We bouwen met open standaarden |
+| Loopt het altijd door, zoals beheer of een vast overleg? | **Niet op het bord**; alleen een notitie als het afwijkt | Het maandelijkse beheeroverleg |
+| Moet het geregeld zijn om je werk te laten slagen, maar ligt het vooral bij een ander? | Een **randvoorwaarde** bij het doel, geen eigen resultaat | Een andere afdeling levert de koppeling |
+| Is het een toestand die je wilt bereiken, waarbij je niet met één ja of nee kunt zeggen dat hij af is? | Een **doel**, in woorden, zonder getal en zonder "Klaar als" | Inwoners regelen zaken online in hun eigen omgeving |
+| Kun je wel zeggen wanneer het af is, met ja of nee of een getal, en in welk kwartaal? | Een **meetbaar resultaat**, met "Klaar als …" en een streefkwartaal | Klaar als de omgeving live is voor parkeervergunningen, Q2 |
+| Is het werk met meerdere stappen of mensen, dat aan zo'n resultaat bijdraagt? | Een **project** | Koppeling met het zaaksysteem |
+| Is het één taak voor één persoon? | Een **actie** | Testplan schrijven |
+
+Drie snelle toetsen:
+
+- **Lukt "Klaar als" niet?** Dan is het geen meetbaar resultaat, maar een doel (te groot), een uitgangspunt (nooit af) of doorlopend werk.
+- **Begint het met een werkwoord**, zoals opstellen, afstemmen of onderzoeken? Dan is het werk: een project of een actie. Een doel en een meetbaar resultaat beschrijven een toestand: wat er *is* als het gelukt is.
+- **Zegt het hetzelfde als het niveau erboven of eronder?** Dan is er één te veel, bijvoorbeeld een project met dezelfde naam als het resultaat erboven.
+
+Loop ook de meetbare resultaten die er al staan zo langs. Een resultaat dat na een paar overleggen nog geen "Klaar als" heeft, is meestal iets anders.
+
+Een thema kies je zelden: dat is een richting uit de visie, voor jaren.
+
+Zo doe je dat in de app: principes leg je vast bij [Instellingen](pagina:instellingen), onder Bord. Een randvoorwaarde heeft nog geen eigen veld: zet hem in de omschrijving van het doel, en zet er een notitie *Obstakel* bij als hij knelt. Iets op het verkeerde niveau zet je om met [slepen en omzetten](pagina:slepen).
+:::
+
 # Status: op koers, niet "bezig"
 
 Een status is een **oordeel** over koers, geen verslag van activiteit. Daarom zijn er twee soorten.
@@ -131,6 +159,7 @@ Zo doe je dat in de app: [afdrukken](pagina:afdrukken).
 
 - **Te groot beginnen.** Begin met een paar doelen en één meetbaar resultaat per doel, en breid uit als het overleg loopt.
 - **Te veel meetbare resultaten.** Wat niet in het overleg besproken wordt, hoeft niet op het bord.
+- **Alles een meetbaar resultaat noemen.** Een werkwijze, een randvoorwaarde of doorlopend werk wordt geen resultaat door het zo te noemen. Zie [Wat hoort op welk niveau?](pagina:obeya-methode#wat-hoort-op-welk-niveau)
 - **Alleen rapporteren.** Een overleg dat de stand voorleest zonder te besluiten, levert niets op.
 - **Alleen over kleur praten.** De vraag is waarom iets amber is en wat we eraan doen.
 - **Geen eigenaar of geen ritme.** Dan veroudert het bord binnen een paar weken.

@@ -102,9 +102,11 @@ const ObeyaToolbar = (function () {
 
   // Uitgezette tabbladen (Instellingen → Weergave, idee 83) staan niet in de
   // balk, behalve het tabblad waar je nu bent (bijvoorbeeld via een gedeeld adres).
-  function renderTabs(view, dataset) {
+  // Stukken alleen voor wie ze mag zien (opts.documents), ook als je er al bent.
+  function renderTabs(view, dataset, opts) {
     const verborgen = dataset ? ObeyaData.getDisplaySettings(dataset).hiddenViews : [];
-    const tabs = TABS.filter(([id]) => id === view || !verborgen.includes(id));
+    const stukken = !!(opts && opts.documents);
+    const tabs = TABS.filter(([id]) => (id !== 'documents' || stukken) && (id === view || !verborgen.includes(id)));
     return `<div class="tabs" role="tablist">
       ${tabs.map(([id, label]) => `<button class="tab ${view === id ? 'tab--active' : ''}" role="tab" aria-selected="${view === id}" data-view="${id}">${label}</button>`).join('')}
     </div>`;

@@ -6,8 +6,14 @@ weergave: documents
 ---
 **Waarom:** adviezen en voorbereidingen horen bij het gesprek aan het bord, niet in losse mails. Zie [Waarom een Obeya?](pagina:obeya-methode#waarom-een-obeya).
 
-::: gewijzigd 2026-12-03
+::: vervallen 2026-12-10
 Het tabblad Stukken staat voorlopig uit. Een link naar een stuk werkt nog wel.
+:::
+
+::: gewijzigd 2026-12-10
+Het tabblad Stukken is terug, maar standaard alleen voor de **bevestigers** en de **beheerder** van het bord. Anderen zien het tabblad niet; opent iemand een link naar een stuk, dan staat er dat de stukken alleen voor hen zijn. De app haalt de stukken voor hen ook niet op.
+
+Dit is alleen verbergen in de app, geen beveiliging: wie toegang heeft tot het data-repo op GitHub, kan de stukken daar nog steeds lezen. Bij [Instellingen](pagina:instellingen#voor-het-hele-bord), onder Weergave, zet je de stukken voor iedereen open, of het tabblad voor iedereen uit.
 :::
 
 # Wat je ziet

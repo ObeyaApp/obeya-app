@@ -924,7 +924,12 @@ const ObeyaData = (function () {
     // alleen een symbool bij wat op koers, bezig of klaar is; het woord alleen
     // bij een afwijking. Standaard uit: het team besluit of het aan gaat.
     quietStatus: false,
+    // Wie het tabblad Stukken ziet (10 december 2026): standaard alleen de
+    // bevestigers en de beheerder, of iedereen. Alleen in de app: wie het
+    // data-repo kan lezen, kan de stukken op GitHub altijd lezen.
+    documentsAudience: 'confirmers', // 'confirmers' | 'everyone'
   };
+  const DOCUMENTS_AUDIENCES = ['confirmers', 'everyone'];
   const DETAIL_LEVELS = ['head', 'standard', 'detail'];
   // Tabbladen die het team tijdelijk kan uitzetten (idee 83). Het Bord kan niet uit.
   const HIDEABLE_VIEWS = ['canvas', 'list', 'matrix', 'execution', 'timeline', 'agenda', 'teamplan', 'documents'];
@@ -950,6 +955,7 @@ const ObeyaData = (function () {
         : (CHAIN_LAYOUTS.includes(eigen.chainLayout) ? eigen.chainLayout : DISPLAY_DEFAULTS.chainLayout),
       hiddenViews: cleanHiddenViews(eigen.hiddenViews) || [],
       quietStatus: typeof eigen.quietStatus === 'boolean' ? eigen.quietStatus : DISPLAY_DEFAULTS.quietStatus,
+      documentsAudience: DOCUMENTS_AUDIENCES.includes(eigen.documentsAudience) ? eigen.documentsAudience : DISPLAY_DEFAULTS.documentsAudience,
     };
   }
 
@@ -970,6 +976,7 @@ const ObeyaData = (function () {
       chainLayout: CHAIN_LAYOUTS.includes(f.chainLayout) ? f.chainLayout : huidig.chainLayout,
       hiddenViews: cleanHiddenViews(f.hiddenViews) || huidig.hiddenViews,
       quietStatus: typeof f.quietStatus === 'boolean' ? f.quietStatus : huidig.quietStatus,
+      documentsAudience: DOCUMENTS_AUDIENCES.includes(f.documentsAudience) ? f.documentsAudience : huidig.documentsAudience,
     };
     return config.display;
   }
@@ -1202,6 +1209,17 @@ const ObeyaData = (function () {
     if (o.checking) return { may: false, reason: 'checking' };
     if (o.admin === null || o.admin === undefined) return { may: false, reason: 'unknown' };
     return { may: false, reason: 'not-allowed' };
+  }
+
+  // Mag deze persoon de stukken zien (10 december 2026)? Zonder verbinding
+  // zijn er geen stukken. Voor iedereen, of (standaard) volgens dezelfde regel
+  // als de bordinstellingen: de beheerder en de bevestigers. Zolang dat niet
+  // vaststaat ('checking', 'unknown') niet tonen.
+  function documentsAccess(dataset, s) {
+    const o = s || {};
+    if (!o.connected) return { may: false, reason: 'not-connected' };
+    if (getDisplaySettings(dataset).documentsAudience === 'everyone') return { may: true, reason: 'everyone' };
+    return boardSettingsAccess(o);
   }
 
   // Mag deze persoon bevestigen? Zonder gate gelden de rollen in de app. Met
@@ -2987,6 +3005,7 @@ const ObeyaData = (function () {
     confirmingRoles,
     mayConfirm,
     boardSettingsAccess,
+    documentsAccess,
     getGithubTeam,
     setGithubTeam,
     confirmersFromLogins,

@@ -2018,6 +2018,8 @@ const ObeyaModal = (function () {
           <div class="display-form__views">
             ${H.TABS.map(([id, label]) => `<label class="field-checkbox"><input type="checkbox" name="display-view" value="${id}" aria-describedby="f-display-views-hint" ${id === 'board' || !d.hiddenViews.includes(id) ? 'checked' : ''}${id === 'board' ? ' disabled' : ''}> ${H.escapeHtml(label)}</label>`).join('')}
           </div>
+          <div class="field field--checkbox"><label><input type="checkbox" id="f-display-docs-confirmers" aria-describedby="f-display-docs-hint" ${d.documentsAudience === 'confirmers' ? 'checked' : ''}> Stukken alleen tonen aan bevestigers en de beheerder</label>
+            <p class="field-hint" id="f-display-docs-hint">Alleen in deze app. Wie toegang heeft tot het data-repo op GitHub, kan de stukken daar nog steeds lezen.</p></div>
         </fieldset>
         <div class="modal-actions">
           <button class="btn btn--ghost" type="button" data-action="reset-display">Standaardwaarden</button>

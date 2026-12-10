@@ -47,6 +47,10 @@ Die kleur zie je ook in het detailscherm terug: een gekleurde streep links langs
 Onder **Weergave** zet je ook **tabbladen** tijdelijk uit, voor het hele team, bijvoorbeeld een tabblad dat het team (nog) niet gebruikt. Er gaat niets verloren: zet het vinkje terug en het tabblad is er weer. Het Bord staat altijd aan. Opent iemand een uitgezet tabblad via een gedeeld adres, dan staat het zolang in de balk.
 :::
 
+::: nieuw 2026-12-10
+Daaronder staat **Stukken alleen tonen aan bevestigers en de beheerder**, standaard aan. Haal je het vinkje weg, dan ziet iedereen die verbonden is de [Stukken](pagina:stukken). Het is alleen verbergen in de app: wie toegang heeft tot het data-repo op GitHub, kan de stukken daar nog steeds lezen.
+:::
+
 ::: nieuw 2026-11-27
 Ook onder **Weergave**: **Rustige status op Bord en Samenhang**, standaard uit. Staat het aan, dan krijgt elke status op de kaarten een eigen symbool: ✓ Op koers, ▶ Bezig, een wit vinkje in een groen vakje voor Klaar, ▲ Aandacht nodig, ✖ Buiten koers, ? Niet beoordeeld. Bij Op koers, Bezig en Klaar staat dan alleen het symbool; bij een afwijking blijft het woord erbij. Zo vallen de afwijkingen meer op. Boven het bord staat een **Legenda**, in de kamermodus altijd open. Lijsten, het detailscherm en de muurvellen blijven zoals ze zijn, en een schermlezer leest het woord altijd voor. Of het aan gaat, besluit het team.
 :::
