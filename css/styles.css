@@ -2253,9 +2253,53 @@ body.presentation-mode .docs-card__title { font-size: var(--obeya-font-size-xl);
 .principle-badge { font-size: var(--obeya-font-size-xs); padding: 1px 8px; background: var(--panel-soft); border-radius: 999px; color: var(--ink-soft); white-space: nowrap; max-width: 14em; overflow: hidden; text-overflow: ellipsis; }
 .principles-form .principle-row { display: grid; grid-template-columns: minmax(9em, 1fr) 2fr auto; gap: 6px; margin-bottom: 6px; }
 .principles-form .principle-row input { font: inherit; font-size: var(--obeya-font-size-sm); padding: 6px 8px; border: 1px solid var(--obeya-field-border); border-radius: var(--obeya-radius-md); }
-.principles-form .principle-row { grid-template-columns: minmax(12em, 1.2fr) 2fr 7.5em; }
 .principles-form__add { margin-top: 2px; }
-@media (max-width: 860px) { .principles-form .principle-row { grid-template-columns: 1fr; } }
+/* Herhaalde regels (principes, kaders, randvoorwaarden; idee 126, advies
+   UI-designer): 8px binnen een regel, 24px tussen regels, geen lijntjes; de
+   ruimte groepeert. Weghalen is een icoonknop met een prullenbak. */
+.principles-form .principle-row { grid-template-columns: minmax(12em, 1.2fr) 2fr auto; align-items: center; }
+.principle-row > .icon-btn { justify-self: start; }
+/* De lege plek naast een nieuwe regel even breed als de prullenbak, zodat
+   de velden onder elkaar uitlijnen. */
+.principle-row > span[aria-hidden="true"]:last-child { min-width: 32px; }
+@media (pointer: coarse) { .principle-row > span[aria-hidden="true"]:last-child { min-width: 44px; } }
+@media (max-width: 860px) {
+  .principles-form.principles-form .principle-row { grid-template-columns: 1fr auto; margin-bottom: var(--obeya-space-4); }
+  .principles-form .principle-row:not(.framework-row) > input:nth-of-type(2) { grid-column: 1 / -1; grid-row: 2; }
+}
+/* Kaders: op de eerste lijn naam, link en weghalen, de uitleg eronder. */
+.frameworks-form > .field-hint { margin-bottom: var(--obeya-space-3); }
+.principles-form.frameworks-form .framework-row { grid-template-columns: minmax(10em, 1fr) minmax(12em, 1.6fr) auto; grid-template-areas: "name url remove" "desc desc ."; row-gap: var(--obeya-space-2); margin-bottom: var(--obeya-space-5); }
+.framework-row :is([data-framework-field="name"], [id^="f-framework-name-"]) { grid-area: name; }
+.framework-row :is([data-framework-field="url"], [id^="f-framework-url-"]) { grid-area: url; }
+.framework-row :is([data-framework-field="description"], [id^="f-framework-desc-"]) { grid-area: desc; }
+.framework-row > :last-child { grid-area: remove; }
+.frameworks-form .principles-form__add { margin-top: 0; }
+@media (max-width: 860px) { .principles-form.frameworks-form .framework-row { grid-template-columns: 1fr auto; grid-template-areas: "name remove" "url url" "desc desc"; } }
+/* Randvoorwaarden in het formulier van een doel: de tekst breed met
+   weghalen ernaast, daaronder "Ligt bij" en de link, met zichtbaar label. */
+.condition-row { display: grid; grid-template-columns: minmax(8em, 1fr) minmax(10em, 1.4fr) auto; grid-template-areas: "text text remove" "lh lu ." "holder url ."; row-gap: var(--obeya-space-1); column-gap: var(--obeya-space-2); align-items: center; margin-bottom: var(--obeya-space-5); }
+.condition-row:last-child { margin-bottom: var(--obeya-space-2); }
+.condition-row input { font: inherit; font-size: var(--obeya-font-size-sm); padding: var(--obeya-space-2) var(--obeya-space-3); border: 1px solid var(--obeya-field-border); border-radius: var(--obeya-radius-md); min-width: 0; }
+.condition-row [data-condition-field="text"] { grid-area: text; }
+.condition-row [data-condition-field="holder"] { grid-area: holder; }
+.condition-row [data-condition-field="url"] { grid-area: url; }
+.condition-row > button { grid-area: remove; }
+.condition-row__label { font-size: var(--obeya-font-size-xs); font-weight: var(--obeya-weight-strong); color: var(--obeya-ink-muted); margin-top: var(--obeya-space-2); }
+.condition-row__label--holder { grid-area: lh; }
+.condition-row__label--url { grid-area: lu; }
+@media (max-width: 860px) { .condition-row { grid-template-columns: 1fr auto; grid-template-areas: "text remove" "lh lh" "holder holder" "lu lu" "url url"; } }
+/* Randvoorwaarden in het detailscherm van een doel: de tekst op de eerste
+   regel, bij wie en de link op de tweede. */
+.conditions__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--obeya-space-3); }
+.conditions__item { font-size: var(--obeya-font-size-sm); line-height: 1.45; }
+.conditions__text { display: block; color: var(--obeya-ink); margin-bottom: var(--obeya-space-1); }
+.conditions__meta { font-size: var(--obeya-font-size-xs); color: var(--obeya-ink-muted); }
+.teamplan__frameworks { margin-top: var(--obeya-space-5); }
+/* Een link naar een website: opent in een nieuw venster, met een icoon. */
+.web-link { display: inline-flex; align-items: baseline; gap: var(--obeya-space-1); }
+.web-link .icon { flex: none; align-self: center; }
+html.presentation-mode .web-link .icon { width: 16px; height: 16px; }
 
 /* Beoordelingsronde (js/modal.js viewReviewRound): één item tegelijk, met de
    voortgang groot genoeg om van een afstand te lezen. */

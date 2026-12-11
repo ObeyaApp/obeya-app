@@ -38,3 +38,9 @@ Wat in het plan staat, kies je in het detailscherm van een meetbaar resultaat of
 
 Met **Presentatie (PDF)** en **PowerPoint** maak je van hetzelfde plan dia's; zie [Teamplan als presentatie](pagina:afdrukken#teamplan-als-presentatie). De presentatie is een momentopname van wat dit tabblad toont.
 :::
+
+::: nieuw 2026-12-10
+# Kaders
+
+Onderaan, onder de principes, staan de **kaders** van het bord: wetten, standaarden en afspraken waar het werk aan moet voldoen, met een link naar de documentatie. Ze hebben geen status; ze zijn naslag. Je legt ze vast bij [Instellingen](pagina:instellingen#voor-het-hele-bord), onder Bord. Zijn er geen kaders, dan staat het blok er niet.
+:::

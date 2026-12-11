@@ -140,3 +140,17 @@ Bovenin elk detailscherm staan de eigenschappen als velden, altijd op dezelfde p
 - **Teamplan** en **Agenda** zijn schakelaars: aan of uit in één klik.
 :::
 - **Principes** uit de visie zijn labels op doelen en projecten; zie [Instellingen](pagina:instellingen).
+
+::: nieuw 2026-12-10
+# Randvoorwaarden bij een doel
+
+Een randvoorwaarde is iets wat geregeld moet zijn om het doel te halen, maar wat vooral bij een ander ligt: een ander team, een leverancier, een besluit. Het is geen eigen meetbaar resultaat; zie [Wat hoort op welk niveau?](pagina:obeya-methode#wat-hoort-op-welk-niveau)
+
+- Open het doel, kies **Bewerken** en klap **Randvoorwaarden** open.
+- Vul per randvoorwaarde in wat er geregeld moet zijn, bij wie het ligt, en eventueel een link naar meer informatie. **+ Nog een randvoorwaarde** geeft een nieuwe regel; de prullenbak haalt er een weg. Pas **Opslaan** bewaart het. Een lege regel wordt niet bewaard.
+- De link moet een webadres zijn, zoals `https://www.voorbeeld.nl`. Een adres zonder `https://` vult de app zelf aan. Een link naar een bestand op je eigen computer of een netwerkschijf kan niet: die werkt bij een ander niet.
+
+In het detailscherm van het doel staan de randvoorwaarden onder de omschrijving, met **Meer informatie** als link; die opent in een nieuw venster. Knelt een randvoorwaarde, zet dan een notitie *Obstakel* bij het doel, en zet het doel op de agenda als het team erover moet praten.
+
+Zet je een doel om naar een meetbaar resultaat, dan gaan de randvoorwaarden mee naar het doel waar het resultaat onder komt.
+:::

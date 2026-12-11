@@ -23,6 +23,18 @@ const ObeyaUI = (function () {
     return ObeyaIcons.svg(naam, opts);
   }
 
+  // Een link naar een website (kaders en randvoorwaarden, idee 126): opent in
+  // een nieuw venster, en zegt dat ook, met een icoon en voor een schermlezer
+  // (advies UX-designer). Geen webadres: alleen de tekst. opts.context zegt
+  // een schermlezer waarover de link gaat, als het woord zelf dat niet doet
+  // ("Meer informatie over …").
+  function webLink(url, label, opts) {
+    const tekst = escapeHtml(label);
+    if (!ObeyaData.isWebUrl(url)) return tekst;
+    const over = opts && opts.context ? ` over ${escapeHtml(opts.context)}` : '';
+    return `<a class="web-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${tekst}<span class="sr-only">${over} (opent in nieuw venster)</span>${icon('external-link', { size: 14 })}</a>`;
+  }
+
   function escapeHtml(str) {
     return String(str == null ? '' : str).replace(/[&<>"']/g, (c) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -529,6 +541,7 @@ const ObeyaUI = (function () {
     yearSelect,
     TABS,
     icon,
+    webLink,
     setActiveDataset,
     setLastAuthor,
     involvedPicker,

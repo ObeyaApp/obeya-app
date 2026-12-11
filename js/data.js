@@ -475,6 +475,7 @@ const ObeyaData = (function () {
     let weggehaaldePrincipes = 0;
     forEachItem(dataset, (item) => { weggehaaldePrincipes += tidyPrinciples(item, dataset); });
 
+    warnings.push(...tidyFrameworksAndConditions(dataset));
     if (weggehaaldePrincipes) warnings.push(`${weggehaaldePrincipes} principe-label${weggehaaldePrincipes === 1 ? '' : 's'} wees naar een principe dat niet meer bestaat en is weggehaald.`);
     if (aangevuldeLijsten) warnings.push(`${aangevuldeLijsten} ontbrekende lijst${aangevuldeLijsten === 1 ? '' : 'en'} aangevuld (bijv. een doel zonder meetbare resultaten).`);
     if (omgezetteKoppelingen) warnings.push(`${omgezetteKoppelingen} project${omgezetteKoppelingen === 1 ? '' : 'en'} met een koppeling uit een oudere versie omgezet naar het huidige formaat.`);
@@ -1509,6 +1510,173 @@ const ObeyaData = (function () {
     return true;
   }
 
+  // --- Kaders en randvoorwaarden (idee 126, 10 december 2026) ---------------
+  // Kaders: bordbreed, waar het werk aan moet voldoen, met een link naar de
+  // (landelijke) documentatie: config.frameworks, [{ id, name, url,
+  // description }]. Een eigen lijst naast de principes (keuze David): een
+  // principe zegt hoe wij werken, een kader waar we aan moeten voldoen.
+  // Randvoorwaarden: per doel, wat geregeld moet zijn maar vooral bij een
+  // ander ligt: objective.conditions, [{ id, text, holder, url }]. Elke regel
+  // heeft een eigen id, zodat samenvoegen per regel werkt (merge.js; review
+  // data-guardian). Alleen links naar websites (http of https).
+  // Een link mag lang zijn: een link naar een document in SharePoint of een
+  // wiki is al snel meer dan 500 tekens (review data-guardian).
+  const URL_MAX = 2000;
+  const FRAMEWORK_LIMITS = { name: 80, url: URL_MAX, description: 300 };
+  const CONDITION_LIMITS = { text: 200, holder: 60, url: URL_MAX };
+
+  // Een link zoals de app hem bewaart: '' blijft '', een webadres zonder
+  // https:// krijgt het erbij (www.voorbeeld.nl), en al het andere (een ander
+  // schema zoals javascript: of mailto:, spaties, te lang) geeft null. Met
+  // http(s):// ervoor mag de naam ook zonder punt (https://intranet/wiki).
+  function normalizeUrl(value) {
+    const v = typeof value === 'string' ? value.trim() : '';
+    if (!v) return '';
+    if (/\s/.test(v) || v.length > URL_MAX) return null;
+    if (/^https?:\/\/[^/?#\s]+/i.test(v)) return v;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(v)) return null;
+    if (/^[^/?#\s:@]+\.[a-z]{2,}([/?#]|$)/i.test(v)) return `https://${v}`;
+    return null;
+  }
+
+  // Voor het tonen: alleen een bewaarde http(s)-link wordt een link.
+  function isWebUrl(value) {
+    return typeof value === 'string' && /^https?:\/\//i.test(value) && normalizeUrl(value) === value;
+  }
+
+  function getFrameworks(dataset) {
+    const lijst = dataset && dataset.config && dataset.config.frameworks;
+    return Array.isArray(lijst) ? lijst : [];
+  }
+
+  function frameworkFields(fields) {
+    const f = fields || {};
+    const tekst = (k) => (typeof f[k] === 'string' ? f[k].trim().slice(0, FRAMEWORK_LIMITS[k]) : '');
+    return { name: tekst('name'), url: normalizeUrl(f.url), description: tekst('description') };
+  }
+
+  // Geeft het nieuwe kader, of null (geen naam, of een link die geen webadres is).
+  function addFramework(dataset, fields) {
+    const { name, url, description } = frameworkFields(fields);
+    if (!name || url === null) return null;
+    if (!dataset.config) dataset.config = {};
+    if (!Array.isArray(dataset.config.frameworks)) dataset.config.frameworks = [];
+    const kader = { id: uid('framework'), name };
+    if (url) kader.url = url;
+    if (description) kader.description = description;
+    dataset.config.frameworks.push(kader);
+    return kader;
+  }
+
+  // Een lege naam laat de naam staan; een link die geen webadres is: null,
+  // en er verandert niets.
+  function updateFramework(dataset, id, fields) {
+    const kader = getFrameworks(dataset).find((k) => k.id === id);
+    if (!kader) return null;
+    const f = fields || {};
+    const { name, url, description } = frameworkFields(f);
+    if (typeof f.url === 'string' && url === null) return null;
+    if (name) kader.name = name;
+    if (typeof f.url === 'string') { if (url) kader.url = url; else delete kader.url; }
+    if (typeof f.description === 'string') { if (description) kader.description = description; else delete kader.description; }
+    return kader;
+  }
+
+  function removeFramework(dataset, id) {
+    const lijst = getFrameworks(dataset);
+    const index = lijst.findIndex((k) => k.id === id);
+    if (index < 0) return false;
+    lijst.splice(index, 1);
+    if (!lijst.length) delete dataset.config.frameworks;
+    return true;
+  }
+
+  function getConditions(objective) {
+    return objective && Array.isArray(objective.conditions) ? objective.conditions : [];
+  }
+
+  function conditionFields(fields) {
+    const f = fields || {};
+    const tekst = (k) => (typeof f[k] === 'string' ? f[k].trim().slice(0, CONDITION_LIMITS[k]) : '');
+    return { text: tekst('text'), holder: tekst('holder'), url: normalizeUrl(f.url) };
+  }
+
+  // Zet de randvoorwaarden van een doel zoals het formulier ze toont: een
+  // regel met een bekend id blijft die regel (met eventuele onbekende velden),
+  // een nieuwe krijgt een id, een regel zonder tekst valt weg, en wat niet
+  // meer in de lijst staat, is verwijderd. Is een link geen webadres, dan
+  // null en verandert er niets.
+  // opts.shown: de ids die het formulier liet zien. Een randvoorwaarde die er
+  // niet bij was (intussen binnengekomen), blijft dan staan; alleen wat in het
+  // formulier stond, kan weg (review data-guardian, net als bij de principes).
+  function setConditions(dataset, objectiveId, rows, opts) {
+    const doel = findObjective(dataset, objectiveId);
+    if (!doel) return null;
+    const oud = new Map(getConditions(doel).map((c) => [c.id, c]));
+    const nieuw = [];
+    for (const r of rows || []) {
+      const { text, holder, url } = conditionFields(r);
+      if (url === null) return null;
+      if (!text) continue;
+      const bestaand = r && r.id && oud.get(r.id);
+      const c = { ...(bestaand ? deepClone(bestaand) : {}), id: bestaand ? r.id : uid('condition'), text };
+      if (holder) c.holder = holder; else delete c.holder;
+      if (url) c.url = url; else delete c.url;
+      nieuw.push(c);
+    }
+    const getoond = opts && Array.isArray(opts.shown) ? new Set(opts.shown) : null;
+    if (getoond) {
+      const bewaard = new Set(nieuw.map((c) => c.id));
+      getConditions(doel).forEach((c) => { if (!getoond.has(c.id) && !bewaard.has(c.id)) nieuw.push(c); });
+    }
+    if (nieuw.length) doel.conditions = nieuw;
+    else delete doel.conditions;
+    return getConditions(doel);
+  }
+
+  // Bij inlezen: elke regel een id en tekst, links alleen als webadres. Geeft
+  // per weggehaalde link of regel een zin terug, met wat er stond, zodat het
+  // team het kan terugzetten (review data-guardian).
+  function tidyFrameworksAndConditions(dataset) {
+    const meldingen = [];
+    const kort = (v) => { const t = String(v).trim(); return t.length > 80 ? `${t.slice(0, 80)}…` : t; };
+    const link = (regel, waar) => {
+      if (!('url' in regel)) return;
+      const url = normalizeUrl(regel.url);
+      if (url) regel.url = url;
+      else {
+        if (url === null) meldingen.push(`De link "${kort(regel.url)}" bij ${waar} was geen webadres en is weggehaald.`);
+        delete regel.url;
+      }
+    };
+    // Wat er in een regel zonder naam of tekst stond, voor in de melding.
+    const inhoud = (regel, velden) => velden.map((k) => regel[k]).filter((v) => typeof v === 'string' && v.trim()).map(kort).join(', ');
+    const geldig = (regel, veld, velden, zin) => {
+      if (!regel || typeof regel !== 'object') return false;
+      if (typeof regel[veld] === 'string' && regel[veld].trim()) return true;
+      const rest = inhoud(regel, velden);
+      if (rest) meldingen.push(`${zin} is weggehaald: ${rest}.`);
+      return false;
+    };
+    if (dataset.config && 'frameworks' in dataset.config) {
+      const kaders = (Array.isArray(dataset.config.frameworks) ? dataset.config.frameworks : [])
+        .filter((k) => geldig(k, 'name', ['url', 'description'], 'Een kader zonder naam'));
+      kaders.forEach((k) => { if (!k.id || typeof k.id !== 'string') k.id = uid('framework'); link(k, `kader "${kort(k.name)}"`); });
+      if (kaders.length) dataset.config.frameworks = kaders;
+      else delete dataset.config.frameworks;
+    }
+    allObjectives(dataset).forEach((doel) => {
+      if (!('conditions' in doel)) return;
+      const bijDoel = `doel "${kort(doel.title || doel.id)}"`;
+      const regels = (Array.isArray(doel.conditions) ? doel.conditions : [])
+        .filter((c) => geldig(c, 'text', ['holder', 'url'], `Een randvoorwaarde zonder tekst bij ${bijDoel}`));
+      regels.forEach((c) => { if (!c.id || typeof c.id !== 'string') c.id = uid('condition'); link(c, `randvoorwaarde "${kort(c.text)}" bij ${bijDoel}`); });
+      if (regels.length) doel.conditions = regels;
+      else delete doel.conditions;
+    });
+    return meldingen;
+  }
+
   // Waaraan het werk bijdraagt: een doel aan zijn eigen principes en die van
   // zijn projecten, een project aan zijn eigen en die van zijn doel.
   function objectivePrinciples(objective) {
@@ -2506,7 +2674,7 @@ const ObeyaData = (function () {
   // Hetzelfde patroon als project ↔ actie: nieuw id, verwijzingen gaan mee,
   // tekst gaat nooit verloren, en wat niet meegaat staat vooraf in woorden.
 
-  const ALLEEN_DOEL = ['id', 'title', 'description', 'status', 'themeId', 'themeIds', 'measurableResults', 'projects', 'actions', 'notes', 'principleIds'];
+  const ALLEEN_DOEL = ['id', 'title', 'description', 'status', 'themeId', 'themeIds', 'measurableResults', 'projects', 'actions', 'notes', 'principleIds', 'conditions'];
   const ALLEEN_RESULTAAT = ['id', 'name', 'doneCriterion', 'periodYear', 'periodQuarter', 'status', 'sourceStatus', 'inTeamPlan', 'monitoringText', 'objectiveId'];
 
   // Na omzetten of verplaatsen: geen relatie van iets naar zichzelf, geen
@@ -2538,6 +2706,7 @@ const ObeyaData = (function () {
       uit.push(`de uitgerekende status: het resultaat begint met het oordeel "${statusLabelFor('measurableResult', RESULTAAT_STATUS(nu), dataset)}"; pas het zo nodig aan`);
       if ((o.themeIds || []).length > 1) uit.push('dat het doel ook bij andere thema\'s hoort');
       if ((o.principleIds || []).length) uit.push('de principes');
+      if (getConditions(o).length) uit.push(`de randvoorwaarden: die gaan naar het doel waar het resultaat onder komt`);
     } else {
       const m = findMeasurableResult(dataset, id);
       if (!m) return uit;
@@ -2586,6 +2755,8 @@ const ObeyaData = (function () {
     (doel.notes || []).forEach((n) => { if (!n.relatedItemId || n.relatedItemId === doel.id) n.relatedItemId = mr.id; });
     naar.notes = (naar.notes || []).concat(doel.notes || []);
     doel.notes = [];
+    // Randvoorwaarden gaan naar het doel erboven: een resultaat heeft ze niet.
+    if (getConditions(doel).length) naar.conditions = getConditions(naar).concat(doel.conditions);
     thema.objectives = thema.objectives.filter((x) => x.id !== objectiveId);
     rewriteReferences(dataset, objectiveId, mr.id);
     relatiesOpruimen(dataset);
@@ -3049,6 +3220,16 @@ const ObeyaData = (function () {
     valueText,
     korteDatum,
     PRINCIPLE_LIMITS,
+    FRAMEWORK_LIMITS,
+    CONDITION_LIMITS,
+    normalizeUrl,
+    isWebUrl,
+    getFrameworks,
+    addFramework,
+    updateFramework,
+    removeFramework,
+    getConditions,
+    setConditions,
     FAVICONS,
     FAVICON_MAX,
     getFavicon,

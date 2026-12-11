@@ -20,6 +20,10 @@ Let op: dit slot zit alleen in de app. Wie schrijfrecht op het data-repo heeft, 
 ::: gewijzigd 2026-11-25
 Het **pictogram** is standaard een neutraal Obeya-pictogram. Een eigen afbeelding kies je bij *Instellingen → Bord*.
 :::
+
+::: nieuw 2026-12-10
+Onder de principes staan de **Kaders**: waar het werk aan moet voldoen, zoals wetten, standaarden en afspraken van de organisatie. Per kader vul je een naam in, een link naar de documentatie en eventueel waarom het geldt. **+ Nog een kader** geeft een nieuwe regel; de prullenbak haalt een kader weg. Dat geldt pas als je opslaat: **Annuleren** zet het terug, en wat je verder al had getypt blijft staan. Bij de principes werkt de prullenbak nu net zo. De link moet een webadres zijn, zoals `https://www.w3.org/TR/WCAG22/`. De kaders staan ook onderaan het [Teamplan](pagina:teamplan). Het verschil met een principe staat bij [Wat hoort op welk niveau?](pagina:obeya-methode#wat-hoort-op-welk-niveau)
+:::
 - **Eigenaren:** de lijst met mensen die eigenaar kunnen zijn, ingedeeld per rol. Met het potlood bewerk je per persoon de naam, de rollen en de GitHub-login. Wie meer rollen heeft, staat onder de eerste in de volgorde van de rollenlijst.
 
 ::: nieuw 2026-11-07

@@ -4,6 +4,14 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.95.0 — 2026-12-11
+
+### Nieuw
+- **Kaders** — leg bij *Instellingen → Bord* de wetten, standaarden en afspraken vast waar het werk aan moet voldoen, elk met een link naar de documentatie. Ze staan ook onderaan het Teamplan.
+- **Randvoorwaarden bij een doel** — wat geregeld moet zijn om het doel te halen, maar vooral bij een ander ligt, met bij wie het ligt en eventueel een link naar meer informatie.
+
+### Gewijzigd
+- **Weghalen in lijsten** — bij principes, kaders en randvoorwaarden haalt de prullenbak een regel weg; pas Opslaan bewaart het, en wat je verder al had getypt blijft staan.
 ## 0.94.0 — 2026-12-10
 
 ### Nieuw

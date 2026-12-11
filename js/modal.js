@@ -715,6 +715,8 @@ const ObeyaModal = (function () {
 
       <p class="modal__description">${objective.description ? H.nl2br(objective.description) : '<span class="muted">Geen beschrijving toegevoegd.</span>'}</p>
 
+      ${conditionsSection(objective)}
+
       ${chainSection(dataset, objective)}
 
       ${looseActionsSection(objective)}
@@ -730,6 +732,64 @@ const ObeyaModal = (function () {
           <button class="btn btn--primary" data-action="edit" data-type="objective" data-id="${objective.id}">Bewerken</button>
         </div>
       </div>`;
+  }
+
+  // Randvoorwaarden (idee 126): wat geregeld moet zijn om het doel te halen,
+  // maar vooral bij een ander ligt. In het detailscherm alleen als er een is.
+  function conditionsSection(objective) {
+    const lijst = ObeyaData.getConditions(objective);
+    if (!lijst.length) return '';
+    return `
+      <section class="modal-section conditions" aria-labelledby="conditions-title">
+        <div class="modal-section__head"><h3 id="conditions-title">Randvoorwaarden (${lijst.length})</h3></div>
+        <ul class="conditions__list">
+          ${lijst.map((c) => {
+            // De tekst op de eerste regel, bij wie en de link op de tweede
+            // (advies UI-designer); de link zegt voor een schermlezer waarover.
+            const meta = [
+              c.holder ? `Ligt bij ${H.escapeHtml(c.holder)}` : '',
+              ObeyaData.isWebUrl(c.url) ? H.webLink(c.url, 'Meer informatie', { context: c.text }) : '',
+            ].filter(Boolean).join(' · ');
+            return `<li class="conditions__item"><span class="conditions__text">${H.escapeHtml(c.text)}</span>${meta ? `<span class="conditions__meta">${meta}</span>` : ''}</li>`;
+          }).join('')}
+        </ul>
+      </section>`;
+  }
+
+  // Eén regel in het formulier: de tekst, bij wie het ligt, en een link.
+  // "Ligt bij" en de link met een zichtbaar label: ingevuld is een
+  // placeholder weg (review UX- en UI-designer). Elke regel eigen ids.
+  let conditionRowCount = 0;
+  function conditionRow(c) {
+    const r = c || {};
+    const max = ObeyaData.CONDITION_LIMITS;
+    const n = ++conditionRowCount;
+    const wat = H.escapeHtml(r.text ? `De randvoorwaarde "${r.text}"` : 'Deze randvoorwaarde');
+    return `<div class="condition-row" data-condition-row${r.id ? ` data-condition-id="${H.escapeHtml(r.id)}"` : ''}>
+        <input type="text" maxlength="${max.text}" data-condition-field="text" value="${H.escapeHtml(r.text || '')}" aria-label="Randvoorwaarde" placeholder="Bijv. De koppeling met het zaaksysteem is beschikbaar">
+        <label class="condition-row__label condition-row__label--holder" for="f-condition-${n}-holder">Ligt bij</label>
+        <input id="f-condition-${n}-holder" type="text" maxlength="${max.holder}" data-condition-field="holder" value="${H.escapeHtml(r.holder || '')}" placeholder="Bijv. team ICT">
+        <label class="condition-row__label condition-row__label--url" for="f-condition-${n}-url">Link naar meer informatie (optioneel)</label>
+        <input id="f-condition-${n}-url" type="url" maxlength="${max.url}" data-condition-field="url" value="${H.escapeHtml(r.url || '')}" placeholder="https://…">
+        <button class="icon-btn" type="button" data-action="remove-condition-row" title="Weghalen" aria-label="${wat} weghalen">${H.icon('trash-2', { size: 20 })}</button>
+      </div>`;
+  }
+
+  // Ingeklapt zolang er geen zijn: de meeste doelen hebben er geen (advies
+  // UX-designer). Weghalen en toevoegen gebeurt in het formulier; pas
+  // Opslaan bewaart het.
+  function conditionsPicker(objective) {
+    const lijst = ObeyaData.getConditions(objective);
+    return `
+      <details class="involved-picker conditions-picker" id="conditions-picker" data-shown-conditions="${H.escapeHtml(lijst.map((c) => c.id).join(' '))}"${lijst.length ? ' open' : ''}>
+        <summary class="involved-picker__summary">Randvoorwaarden <span class="muted">${lijst.length ? `(${lijst.length})` : '— geen'}</span></summary>
+        <p class="field-hint">Wat geregeld moet zijn om dit doel te halen, maar vooral bij een ander ligt: een ander team, een leverancier, een besluit. Met wie het ligt en eventueel een link naar meer informatie. Een randvoorwaarde blijft staan zolang hij geldt; knelt hij nu, zet dan ook een notitie Obstakel bij het doel.</p>
+        <div class="conditions-picker__rows">
+          ${lijst.map(conditionRow).join('')}
+          ${conditionRow(null)}
+        </div>
+        <button class="btn btn--ghost btn--small" type="button" data-action="add-condition-row">+ Nog een randvoorwaarde</button>
+      </details>`;
   }
 
   function editObjective(dataset, id, context) {
@@ -756,6 +816,7 @@ const ObeyaModal = (function () {
       </div>
       ${H.involvedPicker(dataset, objective)}
       ${H.principlePicker(dataset, objective)}
+      ${conditionsPicker(objective)}
       <div class="field">
         <label>Strategische thema’s (meerdere mogelijk)</label>
         <div class="theme-picker">
@@ -1932,6 +1993,7 @@ const ObeyaModal = (function () {
           <p class="field-hint" id="f-board-vision-hint">Waar het team naartoe werkt, in een of twee zinnen. Alles op het bord hoort hieraan bij te dragen. Laat leeg als er nog geen visie is.</p>
         </div>
         ${principlesFieldset(dataset)}
+        ${frameworksFieldset(dataset)}
         ${embedded ? faviconFieldset(dataset) : ''}
         <div class="modal-actions">
           <div class="modal-actions__right">
@@ -1963,7 +2025,7 @@ const ObeyaModal = (function () {
       <div class="principle-row">
         <input id="f-principle-name-${H.escapeHtml(p.id)}" type="text" maxlength="${max.name}" value="${H.escapeHtml(p.name || '')}" aria-label="Naam van het principe">
         <input id="f-principle-desc-${H.escapeHtml(p.id)}" type="text" maxlength="${max.description}" value="${H.escapeHtml(p.description || '')}" aria-label="Uitleg bij ${H.escapeHtml(p.name)}" placeholder="Wat betekent het voor ons werk? (optioneel)">
-        <button class="btn btn--ghost btn--small" type="button" data-action="remove-principle" data-principle-id="${H.escapeHtml(p.id)}" aria-label="${H.escapeHtml(p.name)} verwijderen">Verwijderen</button>
+        <button class="icon-btn" type="button" data-action="remove-principle" data-principle-id="${H.escapeHtml(p.id)}" title="Weghalen" aria-label="${H.escapeHtml(p.name)} weghalen">${H.icon('trash-2', { size: 20 })}</button>
       </div>`;
     return `
       <fieldset class="print-form__group principles-form">
@@ -1972,6 +2034,39 @@ const ObeyaModal = (function () {
         ${lijst.map(rij).join('')}
         ${principleRowNew()}
         <button class="btn btn--ghost btn--small principles-form__add" type="button" data-action="add-principle-row">+ Nog een principe</button>
+      </fieldset>`;
+  }
+
+  // Kaders (idee 126): waar het werk aan moet voldoen, met een link naar de
+  // (landelijke) documentatie. Hetzelfde patroon als de principes: bestaande
+  // regels hernoemen of verwijderen, nieuwe in lege regels, één keer opslaan.
+  function frameworkRowNew() {
+    const max = ObeyaData.FRAMEWORK_LIMITS;
+    return `<div class="principle-row framework-row" data-framework-new>
+        <input type="text" maxlength="${max.name}" data-framework-field="name" aria-label="Naam van een nieuw kader" placeholder="Bijv. WCAG 2.2">
+        <input type="url" maxlength="${max.url}" data-framework-field="url" aria-label="Link naar de documentatie van het nieuwe kader" placeholder="https://…">
+        <input type="text" maxlength="${max.description}" data-framework-field="description" aria-label="Uitleg bij het nieuwe kader" placeholder="Waarom geldt het? (optioneel)">
+        <span aria-hidden="true"></span>
+      </div>`;
+  }
+
+  function frameworksFieldset(dataset) {
+    const lijst = ObeyaData.getFrameworks(dataset);
+    const max = ObeyaData.FRAMEWORK_LIMITS;
+    const rij = (k) => `
+      <div class="principle-row framework-row">
+        <input id="f-framework-name-${H.escapeHtml(k.id)}" type="text" maxlength="${max.name}" value="${H.escapeHtml(k.name || '')}" aria-label="Naam van het kader">
+        <input id="f-framework-url-${H.escapeHtml(k.id)}" type="url" maxlength="${max.url}" value="${H.escapeHtml(k.url || '')}" aria-label="Link naar de documentatie van ${H.escapeHtml(k.name)}" placeholder="https://…">
+        <input id="f-framework-desc-${H.escapeHtml(k.id)}" type="text" maxlength="${max.description}" value="${H.escapeHtml(k.description || '')}" aria-label="Uitleg bij ${H.escapeHtml(k.name)}" placeholder="Waarom geldt het? (optioneel)">
+        <button class="icon-btn" type="button" data-action="remove-framework" data-framework-id="${H.escapeHtml(k.id)}" title="Weghalen" aria-label="${H.escapeHtml(k.name)} weghalen">${H.icon('trash-2', { size: 20 })}</button>
+      </div>`;
+    return `
+      <fieldset class="print-form__group principles-form frameworks-form">
+        <legend>Kaders</legend>
+        <p class="field-hint">Waar het werk aan moet voldoen, zoals wetten, standaarden en afspraken, met een link naar de documentatie. Een principe zegt hoe jullie werken; een kader waar jullie aan moeten voldoen. De kaders staan ook onderaan het Teamplan.</p>
+        ${lijst.map(rij).join('')}
+        ${frameworkRowNew()}
+        <button class="btn btn--ghost btn--small principles-form__add" type="button" data-action="add-framework-row">+ Nog een kader</button>
       </fieldset>`;
   }
 
@@ -2487,5 +2582,5 @@ const ObeyaModal = (function () {
       </section>`;
   }
 
-  return { render, bulkPreview, viewDisplaySettings, principleRowNew, elsewhereChip, formulationSignal, signalHtml, newItemContext };
+  return { render, bulkPreview, viewDisplaySettings, principleRowNew, frameworkRowNew, conditionRow, elsewhereChip, formulationSignal, signalHtml, newItemContext };
 })();

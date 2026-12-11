@@ -143,6 +143,18 @@ const ObeyaTeamPlanView = (function () {
       </section>`;
   }
 
+  // Kaders (idee 126): naslag, geen status; compact onderaan (advies
+  // UX-designer), met een link naar de documentatie.
+  function kaders(dataset) {
+    const lijst = D.getFrameworks(dataset);
+    if (!lijst.length) return '';
+    return `
+      <section class="teamplan__principles teamplan__frameworks" aria-labelledby="tp-kaders">
+        <h3 id="tp-kaders">Kaders</h3>
+        <ul>${lijst.map((k) => `<li><strong>${H.webLink(k.url, k.name)}</strong>${k.description ? ` ${esc(k.description)}` : ''}</li>`).join('')}</ul>
+      </section>`;
+  }
+
   function exportKnoppen() {
     return `
       <div class="teamplan__export" role="group" aria-label="Teamplan exporteren">
@@ -193,6 +205,7 @@ const ObeyaTeamPlanView = (function () {
           <ol class="speerpunten">${objectives.map((o) => speerpunt(dataset, o)).join('')}</ol>
         </section>`).join('')}
         ${principes(dataset)}
+        ${kaders(dataset)}
       </div>`;
   }
 

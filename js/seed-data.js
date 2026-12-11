@@ -46,6 +46,26 @@ window.OBEYA_SEED_DATA = {
         "name": "Bruikbaar voor iedereen",
         "description": "Ook met een beperking, op elk apparaat."
       }
+    ],
+    "frameworks": [
+      {
+        "id": "framework-wcag",
+        "name": "WCAG 2.2",
+        "url": "https://www.w3.org/TR/WCAG22/",
+        "description": "Toegankelijkheid van websites en apps; voor de overheid wettelijk verplicht."
+      },
+      {
+        "id": "framework-nlds",
+        "name": "NL Design System",
+        "url": "https://nldesignsystem.nl",
+        "description": "Gedeelde, toegankelijke bouwstenen voor overheidswebsites."
+      },
+      {
+        "id": "framework-commonground",
+        "name": "Common Ground",
+        "url": "https://commonground.nl",
+        "description": "Gegevens bij de bron, losse componenten en open standaarden."
+      }
     ]
   },
   "themes": [
@@ -221,6 +241,13 @@ window.OBEYA_SEED_DATA = {
           "flaggedForDiscussion": false,
           "principleIds": [
             "principle-bruikbaar"
+          ],
+          "conditions": [
+            {
+              "id": "condition-zaaksysteem",
+              "text": "De koppeling met het zaaksysteem is beschikbaar",
+              "holder": "team Applicatiebeheer"
+            }
           ]
         },
         {
@@ -342,6 +369,14 @@ window.OBEYA_SEED_DATA = {
           "flaggedForDiscussion": true,
           "principleIds": [
             "principle-begrijpelijk"
+          ],
+          "conditions": [
+            {
+              "id": "condition-schrijfwijzer",
+              "text": "Er is een vastgestelde schrijfwijzer voor taalniveau B1",
+              "holder": "Communicatie",
+              "url": "https://www.direct-duidelijk.nl"
+            }
           ]
         }
       ]

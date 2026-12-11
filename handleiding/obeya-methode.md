@@ -74,7 +74,11 @@ Loop ook de meetbare resultaten die er al staan zo langs. Een resultaat dat na e
 
 Een thema kies je zelden: dat is een richting uit de visie, voor jaren.
 
-Zo doe je dat in de app: principes leg je vast bij [Instellingen](pagina:instellingen), onder Bord. Een randvoorwaarde heeft nog geen eigen veld: zet hem in de omschrijving van het doel, en zet er een notitie *Obstakel* bij als hij knelt. Iets op het verkeerde niveau zet je om met [slepen en omzetten](pagina:slepen).
+Zo doe je dat in de app: principes en kaders leg je vast bij [Instellingen](pagina:instellingen#voor-het-hele-bord), onder Bord. Een randvoorwaarde zet je bij het doel, onder **Randvoorwaarden**; zie [Randvoorwaarden bij een doel](pagina:items#randvoorwaarden-bij-een-doel). Knelt hij, zet er dan een notitie *Obstakel* bij. Iets op het verkeerde niveau zet je om met [slepen en omzetten](pagina:slepen).
+:::
+
+::: nieuw 2026-12-10
+Een **kader** is iets anders dan een uitgangspunt. Een uitgangspunt zegt hoe jullie werken. Een kader is waar het werk aan moet voldoen, zoals een wet, een standaard of een afspraak van de organisatie: WCAG, de Archiefwet, een huisstijl. Een kader staat niet op elk doel, maar één keer voor het hele bord, met een link naar de documentatie.
 :::
 
 # Status: op koers, niet "bezig"

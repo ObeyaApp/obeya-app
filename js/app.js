@@ -896,14 +896,73 @@
     ObeyaState.select('theme', entity.id, 'view');
   }
 
+  // Een regel uit een formulier halen (principe, kader, randvoorwaarde): pas
+  // Opslaan bewaart het. Het id van een bestaande regel komt op de fieldset
+  // of het blok (data-removed), zodat Opslaan weet wat weg moet. De focus
+  // naar de volgende regel, of anders naar "+ Nog een".
+  function weghalenUitFormulier(rij, id) {
+    if (!rij) return;
+    const blok = rij.closest('fieldset, details');
+    if (id && blok) blok.dataset.removed = `${blok.dataset.removed || ''} ${id}`.trim();
+    let volgende = rij.nextElementSibling;
+    while (volgende && !volgende.querySelector('input')) volgende = volgende.nextElementSibling;
+    const doel = (volgende && volgende.querySelector('input'))
+      || (blok && blok.querySelector('[data-action^="add-"][data-action$="-row"]'));
+    rij.remove();
+    if (doel) doel.focus();
+  }
+
+  // De ids die een formulierblok liet weghalen.
+  function weggehaald(blok) {
+    return blok && blok.dataset.removed ? blok.dataset.removed.split(' ').filter(Boolean) : [];
+  }
+
+  // Een link die geen webadres is, of een regel met een link maar zonder
+  // tekst: melden, het veld in beeld, en niets bewaren (idee 126).
+  // rows: de regels; naamVeld(rij): het veld dat verplicht is zodra er iets
+  // anders in de regel staat; naamZin: wat de melding dan zegt.
+  function invalidRow(rows, naamVeld, naamZin) {
+    for (const rij of rows) {
+      const link = rij.querySelector('input[type="url"]');
+      const naam = naamVeld(rij);
+      if (link && ObeyaData.normalizeUrl(link.value) === null) {
+        alert('Een link moet een webadres zijn, bijvoorbeeld https://www.voorbeeld.nl.');
+        link.focus();
+        return true;
+      }
+      const rest = Array.from(rij.querySelectorAll('input')).filter((i) => i !== naam && i.value.trim());
+      if (naam && !naam.value.trim() && rest.length) {
+        alert(naamZin);
+        naam.focus();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function readConditionRows() {
+    return Array.from(root.querySelectorAll('.modal [data-condition-row]')).map((rij) => {
+      const veld = (k) => (rij.querySelector(`[data-condition-field="${k}"]`) || {}).value || '';
+      return { id: rij.dataset.conditionId || null, text: veld('text'), holder: veld('holder'), url: veld('url') };
+    });
+  }
+
   function saveObjective(id, defaultThemeId) {
     const themeIds = Array.from(document.querySelectorAll('[data-theme-toggle]:checked')).map((i) => i.value);
     if (themeIds.length === 0) { alert('Koppel het doel aan minstens één strategisch thema.'); return; }
     const fields = withPrinciples({ title: val('f-title').trim(), description: val('f-description').trim(), owner: val('f-owner').trim(), involved: readInvolved(), themeIds });
     if (!fields.title) { alert('Geef het doel een titel.'); return; }
+    const metRandvoorwaarden = !!root.querySelector('.modal .conditions-picker');
+    if (metRandvoorwaarden && invalidRow(root.querySelectorAll('.modal [data-condition-row]'), (r) => r.querySelector('[data-condition-field="text"]'), 'Vul bij elke randvoorwaarde met een link of "ligt bij" ook de randvoorwaarde zelf in.')) return;
+    const randvoorwaarden = metRandvoorwaarden ? readConditionRows() : null;
+    // Alleen wat het formulier liet zien, kan weg: een randvoorwaarde die
+    // intussen binnenkwam, blijft staan (review data-guardian).
+    const picker = root.querySelector('.modal .conditions-picker');
+    const getoond = picker && picker.dataset.shownConditions ? picker.dataset.shownConditions.split(' ').filter(Boolean) : [];
     let entity;
     ObeyaState.mutate((ds) => {
       entity = id ? ObeyaData.updateObjective(ds, id, fields) : ObeyaData.createObjective(ds, defaultThemeId || themeIds[0], fields);
+      if (randvoorwaarden) ObeyaData.setConditions(ds, entity.id, randvoorwaarden, { shown: getoond });
     });
     ObeyaState.select('objective', entity.id, 'view');
   }
@@ -1612,6 +1671,32 @@
         if (nieuw) nieuw.focus();
         break;
       }
+      case 'add-framework-row': {
+        // Alleen in het formulier, net als bij de principes.
+        target.insertAdjacentHTML('beforebegin', ObeyaModal.frameworkRowNew());
+        const nieuw = target.previousElementSibling.querySelector('input');
+        if (nieuw) nieuw.focus();
+        break;
+      }
+      case 'remove-framework': {
+        // Alleen uit het formulier; Opslaan verwijdert het kader echt, en
+        // Annuleren zet het terug. Zo blijft wat er verder getypt is staan
+        // (review UX-designer: opnieuw opbouwen gooide het weg).
+        weghalenUitFormulier(target.closest('.framework-row'), target.dataset.frameworkId);
+        break;
+      }
+      case 'add-condition-row': {
+        // Alleen in het formulier: pas Opslaan bewaart de randvoorwaarden.
+        const rijen = target.parentElement.querySelector('.conditions-picker__rows');
+        if (!rijen) break;
+        rijen.insertAdjacentHTML('beforeend', ObeyaModal.conditionRow(null));
+        const nieuw = rijen.lastElementChild.querySelector('input');
+        if (nieuw) nieuw.focus();
+        break;
+      }
+      case 'remove-condition-row':
+        weghalenUitFormulier(target.closest('[data-condition-row]'));
+        break;
       case 'print-deck':
         handlePrintDeck();
         break;
@@ -1629,16 +1714,14 @@
         break;
       }
       case 'remove-principle': {
+        // Net als bij de kaders: pas Opslaan verwijdert het principe.
         const ds = ObeyaState.getDataset();
         const id = target.dataset.principleId;
         const principle = ObeyaData.getPrinciples(ds).find((p) => p.id === id);
         if (!principle) break;
         const n = ObeyaData.countPrincipleUse(ds, id);
-        const vraag = n
-          ? `Principe "${principle.name}" verwijderen? Het staat nu op ${n} ${n === 1 ? 'doel of project' : 'doelen en projecten'}; daar verdwijnt het label. Ongedaan maken kan.`
-          : `Principe "${principle.name}" verwijderen? Het wordt nog nergens gebruikt.`;
-        if (!confirm(vraag)) break;
-        ObeyaState.mutate((d) => ObeyaData.removePrinciple(d, id), `principe "${principle.name}" verwijderen`);
+        if (n && !confirm(`Principe "${principle.name}" weghalen? Het staat nu op ${n} ${n === 1 ? 'doel of project' : 'doelen en projecten'}; daar verdwijnt het label als je opslaat.`)) break;
+        weghalenUitFormulier(target.closest('.principle-row'), id);
         break;
       }
       case 'open-settings':
@@ -2674,6 +2757,7 @@
     if (boardForm) {
       e.preventDefault();
       if (!val('f-board-name').trim()) { alert('Geef het bord een naam.'); return; }
+      if (invalidRow(boardForm.querySelectorAll('.framework-row'), (r) => r.querySelector('[data-framework-field="name"], [id^="f-framework-name-"]'), 'Geef elk kader met een link of uitleg ook een naam.')) return;
       ObeyaState.mutate((ds) => {
         ObeyaData.setBoardSettings(ds, { name: val('f-board-name'), vision: val('f-board-vision') });
         // Alleen wat in het formulier stond: een principe dat intussen via het
@@ -2685,6 +2769,17 @@
           const veld = (naam) => (rij.querySelector(`[data-principle-field="${naam}"]`) || {}).value || '';
           ObeyaData.addPrinciple(ds, { name: veld('name'), description: veld('description') });
         });
+        // De kaders op dezelfde manier: alleen wat in het formulier stond.
+        ObeyaData.getFrameworks(ds).filter((k) => document.getElementById(`f-framework-name-${k.id}`)).forEach((k) => {
+          ObeyaData.updateFramework(ds, k.id, { name: val(`f-framework-name-${k.id}`), url: val(`f-framework-url-${k.id}`), description: val(`f-framework-desc-${k.id}`) });
+        });
+        root.querySelectorAll('.modal [data-framework-new]').forEach((rij) => {
+          const veld = (naam) => (rij.querySelector(`[data-framework-field="${naam}"]`) || {}).value || '';
+          ObeyaData.addFramework(ds, { name: veld('name'), url: veld('url'), description: veld('description') });
+        });
+        // Wat met Weghalen uit het formulier ging.
+        weggehaald(boardForm.querySelector('.principles-form:not(.frameworks-form)')).forEach((pid) => ObeyaData.removePrinciple(ds, pid));
+        weggehaald(boardForm.querySelector('.frameworks-form')).forEach((kid) => ObeyaData.removeFramework(ds, kid));
         // Het pictogram, als dat in het formulier staat (in Instellingen).
         const icoon = root.querySelector('.modal input[name="favicon"]:checked');
         if (icoon && icoon.value !== ObeyaData.getFavicon(ds).kind || (icoon && icoon.value === 'custom' && val('f-favicon-data'))) {

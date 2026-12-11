@@ -30,9 +30,12 @@ const ObeyaMerge = (function () {
   // staat, is een gewoon veld van het item zelf.
   const CHILD_LISTS = {
     theme: { objectives: 'objective' },
-    objective: { measurableResults: 'measurableResult', projects: 'project', actions: 'action', notes: 'note' },
+    objective: { measurableResults: 'measurableResult', projects: 'project', actions: 'action', notes: 'note', conditions: 'condition' },
     project: { actions: 'action' },
   };
+  // Lijsten die alleen bestaan als er iets in staat (de randvoorwaarden van
+  // een doel, idee 126): na samenvoegen geen lege lijst erbij.
+  const OPTIONAL_LISTS = ['conditions'];
 
   // Velden die de app zelf uitrekent (de statusoptelling van doelen en
   // thema's). Die worden na het samenvoegen opnieuw berekend en kunnen dus
@@ -52,6 +55,7 @@ const ObeyaMerge = (function () {
   const KIND_LABELS = {
     theme: 'Thema', objective: 'Doel', measurableResult: 'Meetbaar resultaat', project: 'Project',
     action: 'Actie', note: 'Notitie', relation: 'Relatie', principle: 'Principe', meta: 'Bordgegevens', config: 'Instellingen', root: 'Bord', change: 'Wijziging',
+    condition: 'Randvoorwaarde', framework: 'Kader',
   };
 
   const FIELD_LABELS = {
@@ -60,7 +64,7 @@ const ObeyaMerge = (function () {
     sourceStatus: 'Praktijkstatus', inTeamPlan: 'In teamplan', periodYear: 'Jaar', periodQuarter: 'Kwartaal',
     dueDate: 'Deadline', measurableResultId: 'Meetbaar resultaat', measurableResultIds: 'Meetbare resultaten',
     noMeasurableResultNeeded: 'Geen meetbaar resultaat nodig', flaggedForDiscussion: 'Gemarkeerd voor bespreking',
-    themeIds: "Thema's", involved: 'Betrokkenen', principleIds: 'Principes', principles: 'Principes van het bord', favicon: 'Pictogram in het browsertabblad', workType: 'Soort werk', text: 'Tekst', type: 'Soort', author: 'Auteur', note: 'Toelichting', color: 'Kleur',
+    themeIds: "Thema's", involved: 'Betrokkenen', principleIds: 'Principes', principles: 'Principes van het bord', frameworks: 'Kaders van het bord', holder: 'Ligt bij', url: 'Link', favicon: 'Pictogram in het browsertabblad', workType: 'Soort werk', text: 'Tekst', type: 'Soort', author: 'Auteur', note: 'Toelichting', color: 'Kleur',
     owners: 'Eigenarenlijst', statusLabels: 'Statuslabels', display: 'Weergave van de muur', people: 'Rollen per persoon', roles: 'Rollen', roleGroups: 'Groepen van rollen', roleIds: 'Rollen in de groep', vision: 'Visie', __place: 'Plaats op het bord', __exists: 'Bestaat nog',
   };
 
@@ -114,12 +118,14 @@ const ObeyaMerge = (function () {
     // mensen die elk iets vastleggen nooit botsen over het log.
     (Array.isArray(dataset.changeLog) ? dataset.changeLog : []).forEach((c) => { if (c && c.id) add('change', c, 'changeLog'); });
     if (dataset.meta) items.set('meta', { key: 'meta', kind: 'meta', place: '', fields: clone(dataset.meta) });
-    // De principes van het bord elk als eigen item, zodat twee mensen die elk
-    // een principe toevoegen of er een hernoemen niet botsen (zie data.js).
+    // De principes en de kaders van het bord elk als eigen item, zodat twee
+    // mensen die elk een principe of kader toevoegen of er een hernoemen niet
+    // botsen (zie data.js).
     if (dataset.config) {
-      const { principles, ...config } = dataset.config;
+      const { principles, frameworks, ...config } = dataset.config;
       items.set('config', { key: 'config', kind: 'config', place: '', fields: clone(config) });
       (Array.isArray(principles) ? principles : []).forEach((p) => add('principle', p, 'principles'));
+      (Array.isArray(frameworks) ? frameworks : []).forEach((k) => { if (k && k.id) add('framework', k, 'frameworks'); });
     }
     const rest = {};
     Object.keys(dataset).forEach((k) => {
@@ -333,7 +339,8 @@ const ObeyaMerge = (function () {
       const item = merged.get(key);
       const entity = clone(item.fields);
       Object.keys(CHILD_LISTS[item.kind] || {}).forEach((list) => {
-        entity[list] = orderFor(`${key}/${list}`, merged, mineOrder, theirsOrder).map(build);
+        const kinderen = orderFor(`${key}/${list}`, merged, mineOrder, theirsOrder).map(build);
+        if (kinderen.length || !OPTIONAL_LISTS.includes(list)) entity[list] = kinderen;
       });
       return entity;
     };
@@ -349,6 +356,11 @@ const ObeyaMerge = (function () {
     if (principles.length) {
       if (!dataset.config) dataset.config = {};
       dataset.config.principles = principles;
+    }
+    const frameworks = orderFor('frameworks', merged, mineOrder, theirsOrder).map(build);
+    if (frameworks.length) {
+      if (!dataset.config) dataset.config = {};
+      dataset.config.frameworks = frameworks;
     }
     return dataset;
   }
@@ -389,7 +401,7 @@ const ObeyaMerge = (function () {
       gewijzigd = false;
       Array.from(merged.values()).forEach((item) => {
         if (!merged.has(item.key)) return;
-        if (!item.place || ['themes', 'relations', 'principles', 'changeLog'].includes(item.place)) return;
+        if (!item.place || ['themes', 'relations', 'principles', 'frameworks', 'changeLog'].includes(item.place)) return;
         const parentKey = item.place.slice(0, item.place.lastIndexOf('/'));
         if (merged.has(parentKey)) return;
         const parent = M.items.get(parentKey) || T.items.get(parentKey) || B.items.get(parentKey);
@@ -458,7 +470,7 @@ const ObeyaMerge = (function () {
     const A = flatten(a).items;
     let n = 0;
     flatten(z).items.forEach((item, key) => {
-      if (!['meta', 'config', 'root', 'principle', 'change'].includes(item.kind) && A.has(key)) n++;
+      if (!['meta', 'config', 'root', 'principle', 'framework', 'change'].includes(item.kind) && A.has(key)) n++;
     });
     return n;
   }
