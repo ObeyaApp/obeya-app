@@ -2795,6 +2795,173 @@ const ObeyaData = (function () {
     return doel;
   }
 
+  // --- Omzetten: meetbaar resultaat ↔ project (idee 126) --------------------
+  // Hetzelfde patroon: nieuw id, verwijzingen gaan mee, tekst gaat nooit
+  // verloren, en wat niet meegaat staat vooraf in woorden. Een koppeling die
+  // na omzetten niet meer kan (een project hangt aan een resultaat, niet aan
+  // een project), wordt een relatie "Hangt samen met": werk van een ander aan
+  // het oude item verdwijnt niet stil (review data-guardian).
+
+  // De status op betekenis, in een vaste tabel: Klaar blijft Klaar, "Op
+  // koers" bij een resultaat is "Bezig" bij een project. Andersom wordt
+  // "Bezig" "Niet beoordeeld": "Op koers" is een oordeel over het resultaat,
+  // en dat kan pas met "Klaar als" (advies obeya-coach).
+  const RESULTAAT_NAAR_PROJECT = { done: 'green', green: 'blue', amber: 'amber', red: 'red', grey: 'grey' };
+  const PROJECT_NAAR_RESULTAAT = { green: 'done', blue: 'grey', amber: 'amber', red: 'red', grey: 'grey' };
+
+  // Wat alleen bij het ene hoort en bewust wordt omgezet of in de losses
+  // staat; al het andere (eigenaar, betrokkenen, periode, teamplan,
+  // praktijkstatus, agenda, onbekende velden) gaat ongewijzigd mee.
+  const BEIDE_GEZET = ['periodYear', 'periodQuarter', 'inTeamPlan', 'sourceStatus'];
+  const RESULTAAT_NIET_PROJECT = ['id', 'name', 'doneCriterion', 'valueCurrent', 'valueTarget', 'valueDate', 'status', 'objectiveId', 'monitoringText', ...BEIDE_GEZET];
+  const PROJECT_NIET_RESULTAAT = ['id', 'name', 'description', 'monitoringText', 'actions', 'measurableResultIds', 'noMeasurableResultNeeded', 'principleIds', 'workType', 'status', 'objectiveId', ...BEIDE_GEZET];
+
+  // Wat aan een resultaat hangt: projecten (met de acties eronder, die
+  // volgen hun project), acties onder een project dat er zelf niet aan hing,
+  // en losse acties (die gaan mee als acties van het nieuwe project).
+  function aanResultaat(doel, mrId) {
+    const aan = (p) => (p.measurableResultIds || []).includes(mrId);
+    const acties = (lijst) => lijst.flatMap((p) => (p.actions || []).filter((a) => a.measurableResultId === mrId));
+    return {
+      projecten: doel.projects.filter(aan),
+      actiesOnderProjecten: acties(doel.projects.filter(aan)),
+      projectActies: acties(doel.projects.filter((p) => !aan(p))),
+      losseActies: (doel.actions || []).filter((a) => a.measurableResultId === mrId),
+    };
+  }
+
+  const namenLijst = (items, veld) => items.map((x) => `"${x[veld]}"`).join(', ');
+
+  // Verandert de uitgerekende status van het doel door het omzetten? Dan
+  // zegt de bevestiging dat vooraf (review data-guardian). Op een kopie.
+  function doelStatusNa(dataset, doelId, omzetten) {
+    const voor = rollupStatus(objectiveChildStatuses(findObjective(dataset, doelId)));
+    const kopie = deepClone(dataset);
+    omzetten(kopie);
+    const na = rollupStatus(objectiveChildStatuses(findObjective(kopie, doelId)));
+    return voor === na ? null : `de status van het doel: die wordt "${statusLabelFor('objective', na, dataset)}" (nu "${statusLabelFor('objective', voor, dataset)}")`;
+  }
+
+  // Bijdragen vanuit een ander doel ("Draagt bij aan" dit item).
+  function bijdragenVanElders(dataset, id, doelId) {
+    return allRelations(dataset).filter((r) => r.type === 'contributes' && r.to === id).map((r) => findAny(dataset, r.from))
+      .filter((f) => f && f.entity && f.entity.objectiveId !== doelId).map((f) => f.entity);
+  }
+
+  function resultProjectLosses(dataset, type, id) {
+    const uit = [];
+    if (type === 'measurableResult') {
+      const mr = findMeasurableResult(dataset, id);
+      if (!mr) return uit;
+      const doel = findObjective(dataset, mr.objectiveId);
+      if (mr.doneCriterion) uit.push('"Klaar als" (staat daarna in de omschrijving)');
+      if (valueText(mr)) uit.push('de stand (staat daarna in de omschrijving)');
+      const nu = mr.status || 'grey';
+      if (RESULTAAT_NAAR_PROJECT[nu] && nu !== 'grey' && statusLabelFor('measurableResult', nu, dataset) !== statusLabelFor('project', RESULTAAT_NAAR_PROJECT[nu], dataset)) {
+        uit.push(`de status "${statusLabelFor('measurableResult', nu, dataset)}": bij een project heet dat "${statusLabelFor('project', RESULTAAT_NAAR_PROJECT[nu], dataset)}"`);
+      }
+      const { projecten, projectActies } = aanResultaat(doel, id);
+      if (projecten.length) uit.push(`de koppeling van ${projecten.length === 1 ? 'het project' : 'de projecten'} ${namenLijst(projecten, 'name')} (met de acties eronder) met dit resultaat: dat wordt "Hangt samen met" het nieuwe project. Hangen ze aan geen ander resultaat, dan staan ze daarna als gat op de Agenda`);
+      if (projectActies.length) uit.push(`de koppeling van ${projectActies.length === 1 ? 'de actie' : 'de acties'} ${namenLijst(projectActies, 'title')} met dit resultaat: dat wordt "Hangt samen met" het nieuwe project`);
+      const elders = bijdragenVanElders(dataset, id, doel.id);
+      if (elders.length) uit.push(`de bijdrage vanuit een ander doel (${elders.map((e) => `"${e.name || e.title}"`).join(', ')}): die draagt daarna bij aan het nieuwe project`);
+      const status = doelStatusNa(dataset, doel.id, (k) => convertMeasurableResultToProject(k, id));
+      if (status) uit.push(status);
+    } else {
+      const p = findProject(dataset, id);
+      if (!p) return uit;
+      const doel = findObjective(dataset, p.objectiveId);
+      uit.push('"Klaar als": een project heeft het niet. Daarna opent het bewerkscherm om het meteen in te vullen; tot die tijd staat het resultaat als gat op de Agenda');
+      const nu = p.status || 'grey';
+      if (nu === 'blue') uit.push(`de status "${statusLabelFor('project', 'blue', dataset)}": een resultaat kent die niet. Het wordt "${statusLabelFor('measurableResult', 'grey', dataset)}" tot jullie het met "Klaar als" beoordelen`);
+      if ((p.principleIds || []).length) uit.push('de principes');
+      if (p.workType) uit.push('de soort werk');
+      const mrs = (p.measurableResultIds || []).map((m) => doel.measurableResults.find((x) => x.id === m)).filter(Boolean);
+      if (mrs.length) uit.push(`de koppeling met ${mrs.length === 1 ? 'het resultaat' : 'de resultaten'} ${namenLijst(mrs, 'name')}: dat wordt "Hangt samen met"`);
+      if ((p.actions || []).length) uit.push(`dat de acties onder een project hingen: ze worden losse acties van het doel, gekoppeld aan het nieuwe resultaat`);
+      const status = doelStatusNa(dataset, doel.id, (k) => convertProjectToMeasurableResult(k, id));
+      if (status) uit.push(status);
+    }
+    return uit;
+  }
+
+  function resultProjectBlocker(dataset, type, id) {
+    if (type === 'measurableResult') return findMeasurableResult(dataset, id) ? null : 'Meetbaar resultaat niet gevonden.';
+    return findProject(dataset, id) ? null : 'Project niet gevonden.';
+  }
+
+  // opts.beforeId: waar in de lijst met projecten.
+  function convertMeasurableResultToProject(dataset, mrId, opts) {
+    const o = opts || {};
+    const mr = findMeasurableResult(dataset, mrId);
+    if (!mr) return null;
+    const doel = findObjective(dataset, mr.objectiveId);
+    const { projecten, actiesOnderProjecten, projectActies, losseActies } = aanResultaat(doel, mrId);
+    const stand = valueText(mr);
+    const omschrijving = [
+      mr.doneCriterion ? `Klaar als: ${mr.doneCriterion}` : '',
+      stand ? `Stand: ${stand}` : '',
+    ].filter(Boolean).join('\n\n');
+    const project = createProject(dataset, doel.id, {
+      name: mr.name, description: omschrijving, owner: mr.owner,
+      status: RESULTAAT_NAAR_PROJECT[mr.status] || 'grey',
+      monitoringText: mr.monitoringText || '',
+      periodYear: mr.periodYear ?? null, periodQuarter: mr.periodQuarter ?? null,
+      inTeamPlan: !!mr.inTeamPlan, sourceStatus: mr.sourceStatus || null,
+    });
+    meeNemen(mr, project, RESULTAAT_NIET_PROJECT);
+    // Op de plek waar het neergezet wordt, anders achteraan.
+    doel.projects = placeBefore(doel.projects.filter((x) => x.id !== project.id), project, o.beforeId);
+    // Losse acties aan het resultaat worden acties van het nieuwe project.
+    losseActies.forEach((a) => moveAction(dataset, a.id, { projectId: project.id, toMrId: null }));
+    // Wat er verder aan hing, blijft verbonden als "Hangt samen met".
+    projecten.forEach((p) => {
+      p.measurableResultIds = (p.measurableResultIds || []).filter((m) => m !== mrId);
+      createRelation(dataset, { from: p.id, to: project.id, type: 'related' });
+    });
+    actiesOnderProjecten.forEach((a) => { a.measurableResultId = null; });
+    projectActies.forEach((a) => {
+      a.measurableResultId = null;
+      createRelation(dataset, { from: a.id, to: project.id, type: 'related' });
+    });
+    doel.measurableResults = doel.measurableResults.filter((m) => m.id !== mrId);
+    rewriteReferences(dataset, mrId, project.id);
+    relatiesOpruimen(dataset);
+    return project;
+  }
+
+  // opts.beforeId: waar in de lijst met meetbare resultaten.
+  function convertProjectToMeasurableResult(dataset, projectId, opts) {
+    const o = opts || {};
+    const p = findProject(dataset, projectId);
+    if (!p) return null;
+    const doel = findObjective(dataset, p.objectiveId);
+    const toelichting = [p.description, p.monitoringText].filter(Boolean).join('\n\n');
+    const mr = createMeasurableResult(dataset, doel.id, {
+      name: p.name, owner: p.owner,
+      status: PROJECT_NAAR_RESULTAAT[p.status] || 'grey',
+      monitoringText: toelichting,
+      periodYear: p.periodYear ?? null, periodQuarter: p.periodQuarter ?? null,
+      inTeamPlan: !!p.inTeamPlan, sourceStatus: p.sourceStatus || null,
+    });
+    meeNemen(p, mr, PROJECT_NIET_RESULTAAT);
+    doel.measurableResults = placeBefore(doel.measurableResults.filter((x) => x.id !== mr.id), mr, o.beforeId);
+    // De resultaten waar het project aan bijdroeg: "Hangt samen met".
+    const eigen = new Set(doel.measurableResults.map((m) => m.id));
+    (p.measurableResultIds || []).filter((m) => eigen.has(m)).forEach((m) => createRelation(dataset, { from: mr.id, to: m, type: 'related' }));
+    // De acties worden losse acties van het doel, gekoppeld aan het nieuwe
+    // resultaat. Een actie die aan een ander resultaat hing, houdt dat als
+    // "Draagt bij aan".
+    (p.actions || []).slice().forEach((a) => {
+      if (a.measurableResultId && a.measurableResultId !== mr.id) createRelation(dataset, { from: a.id, to: a.measurableResultId, type: 'contributes' });
+      moveAction(dataset, a.id, { projectId: null, objectiveId: doel.id, toMrId: mr.id });
+    });
+    doel.projects = doel.projects.filter((x) => x.id !== projectId);
+    rewriteReferences(dataset, projectId, mr.id);
+    relatiesOpruimen(dataset);
+    return mr;
+  }
+
   // Een project of actie laten bijdragen aan een meetbaar resultaat. Binnen
   // het eigen doel is dat de gewone koppeling; met een resultaat elders een
   // "draagt bij aan"-relatie. Geeft 'link', 'relation', 'exists' of null.
@@ -3187,6 +3354,10 @@ const ObeyaData = (function () {
     relatedMeasurableResults,
     measurableResultsElsewhere,
     conversionLosses,
+    resultProjectLosses,
+    resultProjectBlocker,
+    convertMeasurableResultToProject,
+    convertProjectToMeasurableResult,
     conversionBlocker,
     convertProjectToAction,
     convertActionToProject,

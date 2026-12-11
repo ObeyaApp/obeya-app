@@ -4,6 +4,14 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.96.0 — 2026-12-11
+
+### Nieuw
+- **Omzetten tussen meetbaar resultaat en project** — in het detailscherm zet je een meetbaar resultaat om naar een project en andersom, onder hetzelfde doel. Het werk eraan gaat mee; wat niet meegaat of verandert, zie je vooraf.
+
+### Gewijzigd
+- **Omzetten met uitleg** — bij elke omzetknop staat in één zin wanneer die past, met een link naar *Wat hoort op welk niveau?*. Een knop die niet kan, zegt waarom.
+
 ## 0.95.0 — 2026-12-11
 
 ### Nieuw

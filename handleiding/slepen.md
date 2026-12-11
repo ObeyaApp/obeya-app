@@ -31,6 +31,18 @@ In *Samenhang → Keten* (Onder elkaar) pak je een kaart aan het label met de so
 
 In het detailscherm van een project, actie, doel of meetbaar resultaat staat een knop **Omzetten naar …**, met in één zin het verschil tussen de twee niveaus. Bij een doel kies je eerst onder welk doel het een meetbaar resultaat wordt.
 
+::: nieuw 2026-12-11
+Een **meetbaar resultaat** en een **project** zet je ook in elkaar om, met **Omzetten naar project** en **Omzetten naar meetbaar resultaat**. Dat kan alleen met de knop, niet door te slepen. Het blijft onder hetzelfde doel.
+
+- **Van resultaat naar project:** "Klaar als" en de stand komen in de omschrijving. Losse acties aan het resultaat worden acties van het nieuwe project. Projecten die aan het resultaat bijdroegen, blijven verbonden met een koppeling **Hangt samen met**, maar hangen daarna niet meer aan een meetbaar resultaat. Dan staan ze als gat op de [Agenda](pagina:agenda): bespreek waar ze nu aan bijdragen.
+- **Van project naar resultaat:** de acties worden losse acties van het doel, gekoppeld aan het nieuwe resultaat. Een project heeft geen "Klaar als": daarom gaat meteen het bewerkscherm open om het in te vullen. Tot dat gebeurt, staat het resultaat als gat op de Agenda.
+- **De status** gaat op betekenis: **Klaar** blijft Klaar, **Aandacht nodig** blijft Aandacht nodig, **Buiten koers** wordt **Geblokkeerd / buiten koers** en andersom, en **Op koers** bij een resultaat wordt **Bezig** bij een project. Andersom wordt **Bezig** **Niet beoordeeld**: of een resultaat op koers is, beoordeel je met "Klaar als".
+
+Bij elke knop staat in één zin wanneer die omzetting past. Wat niet meegaat of verandert, zie je vooraf in een bevestiging.
+
+Twijfel je wat het is? Zie [Wat hoort op welk niveau?](pagina:obeya-methode#wat-hoort-op-welk-niveau)
+:::
+
 # Wat er meegaat
 
 Naam, eigenaar, status, omschrijving, notities, relaties, betrokkenen en de markering voor bespreking gaan mee. Wat een ander niveau niet kent, komt als tekst in de omschrijving (zoals "Klaar als" of een toelichting), of gaat verloren. Wat verloren gaat, staat vooraf in een bevestiging. Elke verschuiving en elke omzetting is [ongedaan te maken](pagina:overleg#ongedaan-maken).

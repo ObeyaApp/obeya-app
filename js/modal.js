@@ -1142,17 +1142,44 @@ const ObeyaModal = (function () {
       </div>`;
   }
 
-  // Omzetten naar het andere niveau (idee 65), met in één zin het verschil
-  // (Obeya-coach). Alleen in het detailscherm, zodat er geen niet-opgeslagen
-  // wijzigingen verloren gaan; in de keten kan het ook door te slepen.
-  function convertRow(dataset, type, entity) {
-    const naar = type === 'project' ? 'actie' : 'project';
-    const blokkade = ObeyaData.conversionBlocker(dataset, type, entity.id);
+  // Omzetten naar het andere niveau (idee 65). Alleen in het detailscherm,
+  // zodat er geen niet-opgeslagen wijzigingen verloren gaan; in de keten kan
+  // het ook door te slepen. Een project en een resultaat kunnen elk twee
+  // kanten op (idee 126): gelijke knoppen in één sectie, met naast elke knop
+  // in één regel wanneer (advies UX-designer en obeya-coach). Kan het niet,
+  // dan blijft de knop bereikbaar (aria-disabled) en zegt de regel waarom.
+  function convertButton(type, naar, id, tekst, blokkade, hintId) {
+    return `<button class="btn btn--small" data-action="convert-item" data-type="${type}" data-to="${naar}" data-id="${H.escapeHtml(id)}"${blokkade ? ' aria-disabled="true"' : ''}${hintId ? ` aria-describedby="${hintId}"` : ''}>${tekst}</button>`;
+  }
+
+  // Eén keuze: de knop met ernaast wanneer je hem kiest (of waarom niet).
+  function convertOption(type, naar, id, tekst, wanneer, blokkade) {
+    const hint = `convert-hint-${naar}`;
+    return `<li class="convert-row__option">${convertButton(type, naar, id, tekst, blokkade, hint)}<span class="convert-row__hint" id="${hint}">${H.escapeHtml(blokkade || wanneer)}</span></li>`;
+  }
+
+  // De beslishulp in de handleiding, vanuit het scherm (advies obeya-coach).
+  const BESLISHULP = '<button type="button" class="doc-link" data-action="open-help" data-page="obeya-methode" data-anchor="wat-hoort-op-welk-niveau">Wat hoort op welk niveau?</button>';
+
+  function convertSection(soort, opties) {
     return `
-      <section class="modal-section convert-row">
-        <p class="convert-row__text"><strong>Dit is ${type === 'project' ? 'een project' : 'een actie'}.</strong> Een actie is één taak voor één persoon, met "klaar" als vinkje; een project heeft eigen acties en een tussenstand.${blokkade ? ` <span class="muted">${H.escapeHtml(blokkade)}</span>` : ''}</p>
-        <button class="btn btn--ghost btn--small" data-action="convert-item" data-type="${type}" data-id="${H.escapeHtml(entity.id)}" ${blokkade ? 'disabled' : ''}>Omzetten naar ${naar}</button>
+      <section class="modal-section convert-row convert-row--stacked">
+        <p class="convert-row__text"><strong>Dit is ${soort}.</strong> Hoort het op een ander niveau? Zet het om; het werk eraan gaat mee. ${BESLISHULP}</p>
+        <ul class="convert-row__options">${opties.join('')}</ul>
       </section>`;
+  }
+
+  function convertRow(dataset, type, entity) {
+    if (type === 'action') {
+      return convertSection('een actie', [
+        convertOption('action', 'project', entity.id, 'Omzetten naar project', 'Werk met meer stappen of mensen, met eigen acties.'),
+      ]);
+    }
+    const blokkade = ObeyaData.conversionBlocker(dataset, 'project', entity.id);
+    return convertSection('een project', [
+      convertOption('project', 'action', entity.id, 'Omzetten naar actie', 'Eén taak voor één persoon.', blokkade),
+      convertOption('project', 'measurableResult', entity.id, 'Omzetten naar meetbaar resultaat', 'Geen werk, maar wat je oplevert of afleest, met "Klaar als".'),
+    ]);
   }
 
   // Doel ↔ meetbaar resultaat (idee 71). Een doel dat een resultaat wordt,
@@ -1170,15 +1197,14 @@ const ObeyaModal = (function () {
         <div class="convert-row__controls">
           ${blokkade ? '' : `<label class="convert-row__label" for="f-convert-target">Wordt een meetbaar resultaat van</label>
           <select id="f-convert-target">${doelen}</select>`}
-          <button class="btn btn--ghost btn--small" data-action="convert-item" data-type="objective" data-id="${H.escapeHtml(entity.id)}" ${blokkade ? 'disabled' : ''}>Omzetten naar meetbaar resultaat</button>
+          ${convertButton('objective', 'measurableResult', entity.id, 'Omzetten naar meetbaar resultaat', blokkade)}
         </div>
       </section>`;
     }
-    return `
-      <section class="modal-section convert-row">
-        <p class="convert-row__text"><strong>Dit is een meetbaar resultaat.</strong> Is het eigenlijk een eigen doel, met eigen resultaten eronder? Dan wordt het een doel in hetzelfde thema, en het werk eraan gaat mee.</p>
-        <button class="btn btn--ghost btn--small" data-action="convert-item" data-type="measurableResult" data-id="${H.escapeHtml(entity.id)}">Omzetten naar doel</button>
-      </section>`;
+    return convertSection('een meetbaar resultaat', [
+      convertOption('measurableResult', 'objective', entity.id, 'Omzetten naar doel', 'Te groot voor één "Klaar als", met eigen resultaten eronder.'),
+      convertOption('measurableResult', 'project', entity.id, 'Omzetten naar project', 'Eigenlijk werk, met stappen en mensen.'),
+    ]);
   }
 
   // Bijdragen aan resultaten elders (idee 64): vinkjes voor wat er al is, en

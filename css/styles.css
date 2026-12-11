@@ -2568,6 +2568,9 @@ body.presentation-mode .modal:has(.review__progress) .field-hint { font-size: va
 /* Met een keuze erbij (doel → meetbaar resultaat): de uitleg over de volle
    breedte, daaronder de keuze en de knop op één regel. */
 .convert-row--stacked { flex-direction: column; align-items: stretch; gap: 8px; }
+.convert-row__options { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--obeya-space-2); }
+.convert-row__option { display: flex; flex-wrap: wrap; align-items: center; gap: var(--obeya-space-1) var(--obeya-space-3); }
+.convert-row__hint { font-size: var(--obeya-font-size-sm); color: var(--obeya-ink-muted); }
 .convert-row__controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .convert-row__label { font-size: var(--obeya-font-size-sm); font-weight: 600; }
 .convert-row--stacked select { max-width: none; flex: 1 1 220px; min-width: 0; min-height: 32px; }

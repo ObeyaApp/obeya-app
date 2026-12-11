@@ -481,15 +481,23 @@
   // meegaat; ongedaan maken kan altijd.
   // Per soort: waar het naartoe gaat, de functies uit de datalaag, en de
   // tekst voor de bevestiging en ongedaan maken (idee 65 en 71).
+  // Per soort en waarheen (idee 126: een resultaat en een project kunnen
+  // elk twee kanten op). Zonder "waarheen" (slepen op de muur) de oude.
   const OMZETTEN = {
-    project: { naar: 'action', zin: 'Dit project wordt een actie', label: 'project omgezet naar actie', losses: 'conversionLosses', blocker: 'conversionBlocker', doe: 'convertProjectToAction' },
-    action: { naar: 'project', zin: 'Deze actie wordt een project', label: 'actie omgezet naar project', losses: 'conversionLosses', blocker: 'conversionBlocker', doe: 'convertActionToProject' },
-    objective: { naar: 'measurableResult', zin: 'Dit doel wordt een meetbaar resultaat', label: 'doel omgezet naar meetbaar resultaat', losses: 'levelLosses', blocker: 'levelBlocker', doe: 'convertObjectiveToMeasurableResult' },
-    measurableResult: { naar: 'objective', zin: 'Dit meetbare resultaat wordt een doel', label: 'meetbaar resultaat omgezet naar doel', losses: 'levelLosses', blocker: 'levelBlocker', doe: 'convertMeasurableResultToObjective' },
+    'project>action': { naar: 'action', zin: 'Dit project wordt een actie', label: 'project omgezet naar actie', losses: 'conversionLosses', blocker: 'conversionBlocker', doe: 'convertProjectToAction' },
+    'action>project': { naar: 'project', zin: 'Deze actie wordt een project', label: 'actie omgezet naar project', losses: 'conversionLosses', blocker: 'conversionBlocker', doe: 'convertActionToProject' },
+    'objective>measurableResult': { naar: 'measurableResult', zin: 'Dit doel wordt een meetbaar resultaat', label: 'doel omgezet naar meetbaar resultaat', losses: 'levelLosses', blocker: 'levelBlocker', doe: 'convertObjectiveToMeasurableResult' },
+    'measurableResult>objective': { naar: 'objective', zin: 'Dit meetbare resultaat wordt een doel', label: 'meetbaar resultaat omgezet naar doel', losses: 'levelLosses', blocker: 'levelBlocker', doe: 'convertMeasurableResultToObjective' },
+    'measurableResult>project': { naar: 'project', zin: 'Dit meetbare resultaat wordt een project onder hetzelfde doel', label: 'meetbaar resultaat omgezet naar project', losses: 'resultProjectLosses', blocker: 'resultProjectBlocker', doe: 'convertMeasurableResultToProject' },
+    // Een project heeft geen "Klaar als": daarna meteen het bewerkscherm,
+    // met de cursor in dat veld (advies obeya-coach).
+    'project>measurableResult': { naar: 'measurableResult', zin: 'Dit project wordt een meetbaar resultaat onder hetzelfde doel', label: 'project omgezet naar meetbaar resultaat', losses: 'resultProjectLosses', blocker: 'resultProjectBlocker', doe: 'convertProjectToMeasurableResult', daarna: 'edit', veld: 'f-done-criterion' },
   };
+  const STANDAARD_OMZETTING = { project: 'action', action: 'project', objective: 'measurableResult', measurableResult: 'objective' };
+  const omzetting = (type, naar) => OMZETTEN[`${type}>${naar || STANDAARD_OMZETTING[type]}`];
 
-  function convertWarning(type, id, opts) {
-    const s = OMZETTEN[type];
+  function convertWarning(type, id, opts, naarSoort) {
+    const s = omzetting(type, naarSoort);
     const ds = ObeyaState.getDataset();
     const weg = ObeyaData[s.losses](ds, type, id);
     // Een doel met eigen resultaten: zeggen welke er meeverhuizen, en waarheen.
@@ -499,20 +507,24 @@
       ? `De meetbare resultaten van dit doel verhuizen mee naar "${naar.title}":\n- ${doel.measurableResults.map((m) => m.name).join('\n- ')}\n\n`
       : '';
     if (!weg.length && !mee) return true;
-    return confirmDialog(`${s.zin}.\n\n${mee}${weg.length ? `Niet mee gaat:\n- ${weg.join('\n- ')}\n\n` : ''}Naam, eigenaar, omschrijving, notities, relaties en het werk eronder gaan wel mee. Ongedaan maken kan.`);
+    return confirmDialog(`${s.zin}.\n\n${mee}${weg.length ? `Wat niet meegaat of verandert:\n- ${weg.join('\n- ')}\n\n` : ''}Naam, eigenaar, omschrijving, notities, relaties en het werk eronder gaan wel mee. Ongedaan maken kan.`);
   }
 
-  function convertItem(type, id, opts) {
-    const s = OMZETTEN[type];
+  function convertItem(type, id, opts, naarSoort) {
+    const s = omzetting(type, naarSoort);
     if (!s) return;
     const blokkade = ObeyaData[s.blocker](ObeyaState.getDataset(), type, id, opts);
     if (blokkade) { alert(blokkade); render(); return; }
-    if (!convertWarning(type, id, opts)) { render(); return; }
+    if (!convertWarning(type, id, opts, naarSoort)) { render(); return; }
     let nieuw = null;
     ObeyaState.mutate((ds) => { nieuw = ObeyaData[s.doe](ds, id, opts); }, s.label);
     if (!nieuw) { render(); return; }
     const sel = ObeyaState.getSelection();
-    if (sel && sel.id === id) ObeyaState.select(s.naar, nieuw.id, 'view');
+    if (sel && sel.id === id) {
+      ObeyaState.select(s.naar, nieuw.id, s.daarna || 'view', {});
+      const veld = s.veld && document.getElementById(s.veld);
+      if (veld) veld.focus();
+    }
   }
 
   // Een resultaat elders bij het project zetten (idee 64): kiezen in de
@@ -1758,7 +1770,7 @@
       case 'convert-item': {
         // Een doel dat een resultaat wordt, heeft een doel nodig om onder te komen.
         const keuze = document.getElementById('f-convert-target');
-        convertItem(target.dataset.type, target.dataset.id, keuze ? { objectiveId: keuze.value } : undefined);
+        convertItem(target.dataset.type, target.dataset.id, keuze ? { objectiveId: keuze.value } : undefined, target.dataset.to);
         break;
       }
       case 'toggle-teamplan': {
