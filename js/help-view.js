@@ -99,7 +99,9 @@ const ObeyaHelpView = (function () {
     const doc = ObeyaDocs.parse(p.text, `${slug}.md`, { today, pageLinks: true, headingIds: true });
     const ingevuld = /\{\{(organisatie|repo)\}\}/.test(p.text) && bekend(vars)
       ? `<p class="help-vars">Ingevuld voor het bord <strong>${H.escapeHtml(vars.organisatie)} / ${H.escapeHtml(vars.repo)}</strong>, waarmee deze browser verbonden is.</p>` : '';
-    return { titel: p.titel, meta: p.groep === 'Achtergrond' ? 'Achtergrond' : `Handleiding · ${p.groep}`, html: ingevuld + vulIn(doc.html, vars) };
+    // De pagina over de rondleiding begint met de knop om hem te starten.
+    const start = slug === 'rondleiding' ? '<p><button type="button" class="btn btn--primary" data-action="start-rondleiding">Rondleiding starten</button></p>' : '';
+    return { titel: p.titel, meta: p.groep === 'Achtergrond' ? 'Achtergrond' : `Handleiding · ${p.groep}`, html: ingevuld + start + vulIn(doc.html, vars) };
   }
 
   function renderNieuw(today) {

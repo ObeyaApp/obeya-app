@@ -4,6 +4,12 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.97.0 — 2026-12-13
+
+### Nieuw
+- **Rondleiding op een oefenbord** — onder *Hulp → Rondleiding en oefenbord* open je de voorbeelddata in een eigen tabblad, waar niets wordt bewaard of gedeeld. Kies een korte route: het bord lezen, je eigen item bijwerken of het overleg aan het bord. Elke stap wijst het onderdeel aan en linkt naar de handleiding.
+- **Uitnodiging voor de rondleiding** — wie de app voor het eerst gebruikt, krijgt de rondleiding één keer aangeboden.
+
 ## 0.96.0 — 2026-12-11
 
 ### Nieuw

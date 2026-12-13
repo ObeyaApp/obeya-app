@@ -101,6 +101,9 @@
       laadTeamsAlsNodig();
       laadTeamToegangAlsNodig();
       renderApp();
+      // De rondleiding (idee 128): de rand terug op het onderdeel, en de
+      // uitnodiging op je eigen bord.
+      ObeyaRondleiding.naTekenen();
       syncUrl(false);
       setTimeout(volgVenster, 0);
     } catch (err) {
@@ -1611,6 +1614,9 @@
         if (kaart) kaart.focus();
         break;
       }
+      case 'start-rondleiding':
+        ObeyaRondleiding.starten();
+        break;
       case 'open-help': {
         // Zonder pagina: het hoofdstuk van de weergave waar je bent. De
         // scrollpositie van die weergave komt terug als je teruggaat.
@@ -1976,7 +1982,9 @@
         ObeyaState.loadGithubTeams();
         break;
       case 'export':
-        ObeyaData.downloadDataset(ObeyaState.getDataset());
+        // Van het oefenbord een eigen bestandsnaam, zodat niemand het later
+        // voor het eigen bord aanziet (review data-guardian).
+        ObeyaData.downloadDataset(ObeyaState.getDataset(), ObeyaOefenbord.actief ? `oefenbord-export-${new Date().toISOString().slice(0, 10)}.json` : undefined);
         break;
       case 'reset-data':
         if (!ObeyaState.boardSettingsAccess().may) break;
@@ -2366,14 +2374,21 @@
   }
 
   function houdTabBinnen(e, bak) {
-    const items = tabStops(bak);
+    // Loopt de rondleiding, dan hoort het paneel erbij: na het laatste in het
+    // venster komt het paneel, en na het paneel weer het venster.
+    const tour = document.getElementById('rondleiding');
+    const eigen = tabStops(bak);
+    const extra = tour ? tabStops(tour) : [];
+    const items = eigen.concat(extra);
     if (!items.length) return;
     const eerste = items[0];
     const laatste = items[items.length - 1];
     const nu = document.activeElement;
     // Een rondje in een groep telt als het rondje dat met Tab bereikbaar is.
     const plek = nu && nu.type === 'radio' && nu.name ? items.find((el) => el.type === 'radio' && el.name === nu.name) : nu;
-    if (!bak.contains(nu)) { e.preventDefault(); (e.shiftKey ? laatste : eerste).focus(); }
+    if (!bak.contains(nu) && !(tour && tour.contains(nu))) { e.preventDefault(); (e.shiftKey ? laatste : eerste).focus(); }
+    else if (extra.length && eigen.length && !e.shiftKey && plek === eigen[eigen.length - 1]) { e.preventDefault(); extra[0].focus(); }
+    else if (extra.length && eigen.length && e.shiftKey && plek === extra[0]) { e.preventDefault(); eigen[eigen.length - 1].focus(); }
     else if (e.shiftKey && plek === eerste) { e.preventDefault(); laatste.focus(); }
     else if (!e.shiftKey && plek === laatste) { e.preventDefault(); eerste.focus(); }
   }
@@ -3027,13 +3042,18 @@
   // -----------------------------------------------------------------------
 
   ObeyaState.subscribe(render);
+  // Op het oefenbord (js/oefenbord.js) geen melding om te installeren, en geen
+  // melding van een nieuwe versie: verversen zou het oefenen wissen.
+  const opOefenbord = typeof ObeyaOefenbord !== 'undefined' && ObeyaOefenbord.actief;
   // De melding om de app te installeren tekent mee als de browser zegt dat het kan.
-  ObeyaInstall.init(() => render());
+  if (!opOefenbord) ObeyaInstall.init(() => render());
   // Een nieuwere versie van de app online: een melding met Verversen.
-  ObeyaUpdate.init(OBEYA_APP_VERSION, () => render());
+  if (!opOefenbord) ObeyaUpdate.init(OBEYA_APP_VERSION, () => render());
   // Na Verversen het kenmerk uit het adres halen (zie js/update-check.js).
+  // Andere kenmerken (zoals ?oefenbord) blijven staan.
   if (/[?&]ververs=/.test(location.search)) {
-    try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) { /* laat staan */ }
+    const rest = location.search.slice(1).split('&').filter((d) => d && !/^ververs=/.test(d)).join('&');
+    try { history.replaceState(history.state, '', location.pathname + (rest ? `?${rest}` : '') + location.hash); } catch (e) { /* laat staan */ }
   }
   // Vanzelf ophalen (idee 124): elke 30 seconden zolang de app in beeld is,
   // en meteen bij terugkeren. Niet als iemand typt, kiest of sleept: dan
@@ -3066,8 +3086,11 @@
       adresActief = true;
       syncUrl(true);
       render();
-      setInterval(vanzelfOphalen, OPHAAL_INTERVAL);
-      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') vanzelfOphalen(); });
+      if (!opOefenbord) {
+        setInterval(vanzelfOphalen, OPHAAL_INTERVAL);
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') vanzelfOphalen(); });
+      }
+      ObeyaRondleiding.init();
       window.addEventListener('hashchange', () => {
         // Een adres dat de app zelf net zette, hoeft niet opnieuw te worden
         // toegepast (dat zou de focus van bijvoorbeeld een kop in Hulp wegnemen).

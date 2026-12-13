@@ -3590,3 +3590,56 @@ a.btn { text-decoration: none; }
 .kleur-modus__optie input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .kleur-modus__optie:has(input:focus-visible) { outline: 2px solid var(--obeya-focus); outline-offset: -4px; }
 @media (pointer: coarse) { .kleur-modus__optie { min-height: var(--obeya-touch, 44px); } }
+
+/* --- Rondleiding en oefenbord (idee 128) ---------------------------------
+   Een vast paneel rechtsonder (op de telefoon een blad onderin van hooguit
+   een derde van het scherm), geen zwevende ballonnen (advies UX-designer).
+   Het onderdeel van de stap krijgt een rand; scroll-margin houdt het boven
+   het paneel. */
+.tour { position: fixed; z-index: 200; right: max(var(--obeya-space-4), var(--safe-right)); bottom: calc(var(--obeya-space-4) + var(--safe-bottom)); display: grid; gap: var(--obeya-space-2); width: min(360px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; padding: var(--obeya-space-3) var(--obeya-space-4) var(--obeya-space-4); background: var(--obeya-n-0); color: var(--obeya-ink); border: 1px solid var(--obeya-n-200); border-radius: var(--obeya-radius-lg); box-shadow: var(--obeya-shadow-3); }
+.tour__kop { display: flex; align-items: center; justify-content: space-between; gap: var(--obeya-space-2); }
+.tour__label { margin: 0; font-size: var(--obeya-font-size-xs); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--obeya-ink-muted); }
+.tour__sluit { margin-right: calc(-1 * var(--obeya-space-2)); }
+.tour__vraag { margin: 0; font-size: var(--obeya-font-size-lg); line-height: 1.3; }
+/* De vraag krijgt bij elke stap de focus (tabindex="-1"), zodat een
+   schermlezer hem voorleest. Dat is focus vanuit de app, geen toetsenbordfocus:
+   daarom geen ring bij :focus, wel bij :focus-visible (bewust, review UX-designer). */
+.tour__vraag:focus { outline: none; }
+.tour__vraag:focus-visible { outline: 2px solid var(--obeya-focus); outline-offset: 2px; border-radius: var(--obeya-radius-sm); }
+.tour__tekst, .tour__extra, .tour__hulp { margin: 0; font-size: var(--obeya-font-size-sm); line-height: var(--obeya-line-height); }
+.tour__extra { color: var(--obeya-ink-muted); }
+.tour__voet { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--obeya-space-2); }
+.tour__stap { margin: var(--obeya-space-1) 0 0; font-size: var(--obeya-font-size-xs); color: var(--obeya-ink-muted); }
+.tour__routes { display: grid; gap: var(--obeya-space-2); margin: 0; padding: 0; list-style: none; }
+.tour__route { display: grid; gap: 2px; width: 100%; padding: var(--obeya-space-2) var(--obeya-space-3); text-align: left; font: inherit; color: inherit; background: var(--obeya-n-50); border: 1px solid var(--obeya-n-200); border-radius: var(--obeya-radius-md); cursor: pointer; }
+.tour__route:hover { background: var(--obeya-n-100); }
+.tour__route:focus-visible { outline: 3px solid var(--obeya-focus); outline-offset: 2px; }
+.tour__route span { font-size: var(--obeya-font-size-sm); color: var(--obeya-ink-muted); }
+/* De rand van een stap: een licht vlak met de lijn 5px naar buiten, zodat hij
+   anders is dan een focusring (strak, zonder vlak); de vorm van het onderdeel
+   blijft (advies UI-designer). */
+[data-tour-doel] { outline: 3px solid var(--obeya-focus); outline-offset: 5px; box-shadow: 0 0 0 5px color-mix(in srgb, var(--obeya-focus) 20%, transparent); scroll-margin: 96px 16px 220px; }
+.theme-col[data-tour-doel] { box-shadow: 0 0 0 5px color-mix(in srgb, var(--obeya-focus) 20%, transparent), var(--shadow); }
+.modal__title[data-tour-doel] { border-radius: var(--obeya-radius-sm); }
+.app-topbar [data-tour-doel] { outline-color: #fff; box-shadow: 0 0 0 5px rgb(255 255 255 / .2); }
+.board:has(> [data-tour-doel]) { padding: 12px 12px 28px; margin: -12px; }
+
+/* Eén regel, zo laag mogelijk: op de telefoon alleen "Oefenbord" en
+   Rondleiding; Terug naar je bord staat dan in het paneel (review UX-designer). */
+.oefenbord-balk { display: flex; align-items: center; justify-content: space-between; gap: var(--obeya-space-3); padding: calc(var(--obeya-space-1) + var(--safe-top)) max(var(--obeya-space-4), var(--safe-right)) var(--obeya-space-1) max(var(--obeya-space-4), var(--safe-left)); background: var(--obeya-n-100); border-bottom: 1px solid var(--obeya-n-200); color: var(--obeya-ink); }
+.oefenbord-balk__tekst { margin: 0; font-size: var(--obeya-font-size-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.oefenbord-balk__knoppen { display: flex; flex: none; gap: var(--obeya-space-2); }
+
+.tour-uitnodiging { position: fixed; z-index: 70; left: max(var(--obeya-space-4), var(--safe-left)); bottom: calc(var(--obeya-space-4) + var(--safe-bottom)); display: grid; gap: var(--obeya-space-3); width: min(380px, calc(100vw - 32px)); padding: var(--obeya-space-3) var(--obeya-space-4); background: var(--obeya-n-0); color: var(--obeya-ink); border: 1px solid var(--obeya-n-200); border-radius: var(--obeya-radius-lg); box-shadow: var(--obeya-shadow-3); }
+.tour-uitnodiging__tekst { margin: 0; font-size: var(--obeya-font-size-sm); line-height: var(--obeya-line-height); }
+.tour-uitnodiging__knoppen { display: flex; gap: var(--obeya-space-2); }
+
+@media (max-width: 640px), (max-height: 500px) and (pointer: coarse) {
+  .tour { left: 0; right: 0; bottom: 0; width: auto; max-height: 34vh; padding-bottom: calc(var(--obeya-space-3) + var(--safe-bottom)); border-radius: var(--obeya-radius-lg) var(--obeya-radius-lg) 0 0; border-width: 1px 0 0; }
+  [data-tour-doel] { scroll-margin: 72px 8px calc(36vh + 16px); }
+  .oefenbord-balk__uitleg, .oefenbord-balk__terug { display: none; }
+  /* De knoppen blijven onderin het blad in beeld, ook als de tekst langer is. */
+  .tour__voet { position: sticky; bottom: calc(-1 * (var(--obeya-space-3) + var(--safe-bottom))); margin: 0 calc(-1 * var(--obeya-space-4)) calc(-1 * (var(--obeya-space-3) + var(--safe-bottom))); padding: var(--obeya-space-2) var(--obeya-space-4) calc(var(--obeya-space-3) + var(--safe-bottom)); background: var(--obeya-n-0); }
+  .tour-uitnodiging { left: var(--obeya-space-3); right: var(--obeya-space-3); width: auto; }
+}
+@media print { .tour, .oefenbord-balk, .tour-uitnodiging { display: none; } [data-tour-doel] { outline: none; box-shadow: none; } }
