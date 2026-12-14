@@ -205,6 +205,34 @@
     }
   }
 
+  // Zet <mark> om elke treffer in de tekst onder `el` (idee 133). Alleen
+  // gewone tekst: niet in invoervelden, keuzelijsten, scripts, iconen of wat
+  // al gemarkeerd is. De tekst zelf verandert niet; een schermlezer leest hem
+  // gewoon voor.
+  const NIET_MARKEREN = 'input, textarea, select, option, script, style, svg, mark, [contenteditable]';
+  function markeerZoekterm(el, term) {
+    if (!el || !String(term || '').trim()) return;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+      acceptNode: (node) => (!node.nodeValue.trim() || (node.parentElement && node.parentElement.closest(NIET_MARKEREN))
+        ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    });
+    const teksten = [];
+    while (walker.nextNode()) teksten.push(walker.currentNode);
+    teksten.forEach((node) => {
+      const delen = H.searchParts(node.nodeValue, term);
+      if (!delen.some((d) => d.match)) return;
+      const frag = document.createDocumentFragment();
+      delen.forEach((d) => {
+        if (!d.match) { frag.appendChild(document.createTextNode(d.text)); return; }
+        const m = document.createElement('mark');
+        m.className = 'search-hit';
+        m.textContent = d.text;
+        frag.appendChild(m);
+      });
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+
   function renderApp() {
     const dataset = ObeyaState.getDataset();
     if (!dataset) return;
@@ -294,6 +322,10 @@
     if (telling) {
       const ids = new Set(Array.from(root.querySelectorAll('main [data-open], main [data-node]'), (el) => el.getAttribute('data-open') || el.getAttribute('data-node')));
       telling.textContent = `Toon ${ids.size} ${ids.size === 1 ? 'item' : 'items'}`;
+    }
+    // Idee 133: de zoekterm gemarkeerd in de weergave, alleen waar zoeken iets doet.
+    if (filters.search && ObeyaToolbar.filtersForView(view, { matrixMode: ObeyaState.getMatrixMode(), canvasLens: ObeyaState.getCanvasState().lens, timelineMode: ObeyaState.getTimelineMode() }).has('search')) {
+      markeerZoekterm(root.querySelector('main.board-main'), filters.search);
     }
     // In de kamermodus staat de legenda van de rustige status altijd open.
     if (ObeyaState.isPresentationMode()) { const legenda = document.getElementById('status-legend'); if (legenda) legenda.open = true; }

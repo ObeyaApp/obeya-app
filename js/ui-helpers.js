@@ -436,6 +436,26 @@ const ObeyaUI = (function () {
 
   // --- filtering ---------------------------------------------------------
 
+  // Idee 133: een tekst opgedeeld in stukken met en zonder de zoekterm, om
+  // de treffers te markeren. Zelfde regel als het zoeken (textMatches):
+  // hoofdletters maken niet uit, de term geldt letterlijk.
+  function searchParts(text, needle) {
+    const t = String(text || '');
+    const n = String(needle || '');
+    if (!n.trim()) return [{ text: t, match: false }];
+    const laag = t.toLowerCase();
+    const zoek = n.toLowerCase();
+    const delen = [];
+    let van = 0;
+    for (let i = laag.indexOf(zoek); i !== -1; i = laag.indexOf(zoek, i + zoek.length)) {
+      if (i > van) delen.push({ text: t.slice(van, i), match: false });
+      delen.push({ text: t.slice(i, i + zoek.length), match: true });
+      van = i + zoek.length;
+    }
+    if (van < t.length || !delen.length) delen.push({ text: t.slice(van), match: false });
+    return delen;
+  }
+
   function textMatches(haystackParts, needle) {
     if (!needle) return true;
     const n = needle.toLowerCase();
@@ -587,6 +607,7 @@ const ObeyaUI = (function () {
     noteTypeLabel,
     debounce,
     textMatches,
+    searchParts,
     objectiveInTeamPlan,
     objectivePassesFilters,
     personMatches,

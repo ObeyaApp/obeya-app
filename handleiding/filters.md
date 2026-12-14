@@ -42,6 +42,10 @@ Het perspectief is er om je eigen werk bij te werken en voor te bereiden wat je 
 
 Het zoekveld toont de doelen waarin de tekst voorkomt: in de naam, de omschrijving of de eigenaar van het doel, of in de naam van een meetbaar resultaat, project of actie eronder.
 
+::: nieuw 2026-12-14
+Waar de zoektekst in beeld staat, is hij **geel gemarkeerd**, op het Bord, in de Lijst, Samenhang, Uitvoering en de Tijdlijn. Zo zie je meteen waarom iets bij de treffers staat. Staat een doel er zonder markering, dan staat de tekst in iets eronder dat op de kaart niet zichtbaar is; open het doel om het te vinden.
+:::
+
 ::: nieuw 2026-12-05
 # Op de telefoon
 

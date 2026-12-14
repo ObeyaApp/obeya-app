@@ -4,6 +4,11 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.103.0 — 2026-12-14
+
+### Nieuw
+- **Zoektreffers gemarkeerd** — wat je in het zoekveld typt, staat geel gemarkeerd overal waar het in beeld staat: op het Bord, in de Lijst, Samenhang, Uitvoering en de Tijdlijn.
+
 ## 0.102.0 — 2026-12-14
 
 ### Nieuw
