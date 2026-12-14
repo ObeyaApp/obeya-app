@@ -11,7 +11,7 @@ volgorde: 3
 Boven het bord staat één rij knoppen: **Thema**, **Status**, **Eigenaar**, **Periode** en **Meer** (principe en "alleen teamplan"), met het zoekveld ernaast. Klik op een knop om een klein menu te openen:
 
 - Bij **Thema** en **Status** staat een vinkje bij wat je ziet. Haal een vinkje weg om dat te verbergen. Met **Alles** zie je weer alles; met **Niets** begin je leeg en vink je alleen aan wat je wilt zien.
-- Bij **Eigenaar**, **Periode** en het principe kies je één waarde.
+- Bij **Periode** en het principe kies je één waarde. Bij **Eigenaar** kies je één of meer mensen; zie [Vanuit een persoon of een groep](pagina:filters#vanuit-een-persoon-of-een-groep).
 - De knop zegt wat er gekozen is, bijvoorbeeld "Status: 2 van 5".
 - Escape of een klik ernaast sluit het menu.
 
@@ -23,6 +23,20 @@ De keuze tussen Uitsluiten en Insluiten bestaat niet meer: een vinkje betekent a
 :::
 
 Elke weergave toont alleen de filters die er iets doen. De Agenda, het Teamplan en Stukken hebben geen filters.
+
+::: nieuw 2026-12-14
+# Vanuit een persoon of een groep
+
+Met **Eigenaar** bekijk je het bord vanuit één medewerker of een groep: wat ligt er bij hen, en waar dragen ze aan bij?
+
+- Vink een of meer namen aan. Vink je alles weer uit, of kies je **Iedereen**, dan zie je weer het hele bord.
+- Is er een [groep van rollen](pagina:instellingen#voor-het-hele-bord), zoals "Sturing", dan kies je die met één knop. Heb je bij **Jij bent** gekozen wie je bent, dan staat er ook **Alleen ik**. Nog een klik op dezelfde knop toont weer iedereen.
+- Bij **Telt mee als** kies je **Eigenaar** (alleen wat zij trekken) of **Eigenaar of betrokken** (ook waar ze aan meewerken).
+
+De regel onder de knoppen zegt vanuit wie je kijkt, bijvoorbeeld "Gezien vanuit Sturing (4), als eigenaar of betrokken", met een rand eromheen. Die regel blijft ook in de kamermodus staan. Zo ziet iedereen in het overleg dat dit niet het hele bord is. Op het Bord zie je de doelen waarin zij werk hebben, met de hele keten erbij; in Uitvoering en Samenhang alleen hun eigen resultaten, projecten en acties.
+
+Het perspectief is er om je eigen werk bij te werken en voor te bereiden wat je in het overleg inbrengt. Het is geen maat voor hoe goed iemand werkt.
+:::
 
 # Zoeken
 

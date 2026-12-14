@@ -129,6 +129,8 @@ const ObeyaToolbar = (function () {
     if (view === 'teamplan') return new Set();
     // Stukken zijn tekst, geen bord-items: filters doen daar niets.
     if (view === 'documents' || view === 'help') return new Set();
+    // De planning (idee 130) is zelf de tijd: het filter Periode doet daar niets.
+    if (view === 'timeline' && o.timelineMode === 'planning') return new Set(ALLE_FILTERS.filter((f) => f !== 'period'));
     return new Set(ALLE_FILTERS);
   }
 
@@ -138,6 +140,16 @@ const ObeyaToolbar = (function () {
   function keuzeTekst(soort, aan, uit) {
     if (!aan.length) return `${soort}: geen`;
     return uit.length < aan.length ? `${soort}: zonder ${uit.join(', ')}` : `${soort}: ${aan.join(', ')}`;
+  }
+
+  // Het gekozen perspectief in woorden (idee 131): de naam van een groep van
+  // rollen als de keuze daar precies mee samenvalt, anders de namen, en bij
+  // veel mensen alleen het aantal.
+  function peopleLabel(dataset, people) {
+    const namen = Array.from(people);
+    const groep = ObeyaData.roleGroups(dataset).find((g) => g.names.length === namen.length && g.names.every((n) => people.has(n)));
+    if (groep) return `${groep.name} (${namen.length})`;
+    return namen.length <= 3 ? namen.join(', ') : `${namen.length} mensen`;
   }
 
   function activeFilterChips(dataset, filters, toon) {
@@ -150,7 +162,7 @@ const ObeyaToolbar = (function () {
       const label = (s) => ObeyaData.statusLabelFor('objective', s, dataset);
       chips.push(['status', keuzeTekst('Status', ObeyaData.STATUS_VALUES.filter((s) => filters.status.has(s)).map(label), ObeyaData.STATUS_VALUES.filter((s) => !filters.status.has(s)).map(label))]);
     }
-    if (toon.has('owner') && filters.owner) chips.push(['owner', `Eigenaar: ${filters.owner}`]);
+    if (toon.has('owner') && filters.people) chips.push(['owner', `Gezien vanuit ${peopleLabel(dataset, filters.people)}, als ${filters.peopleScope === 'involved' ? 'eigenaar of betrokken' : 'eigenaar'}`]);
     if (toon.has('period') && filters.year !== null) chips.push(['year', `Jaar: ${filters.year}`]);
     if (toon.has('period') && filters.quarter !== null) chips.push(['quarter', `Kwartaal: Q${filters.quarter}`]);
     if (toon.has('teamPlan') && filters.teamPlanOnly) chips.push(['teamPlan', 'Alleen teamplan']);
@@ -223,10 +235,26 @@ const ObeyaToolbar = (function () {
         ${alle.map((st) => vink(`filter-status-${st}`, 'filter-status', st, filters.status === null || filters.status.has(st), ObeyaData.statusLabelFor('objective', st, dataset), `<span class="status-dot status-dot--${st}" aria-hidden="true"></span>`)).join('')}`));
     }
     if (toon.has('owner')) {
+      // Het perspectief (idee 131): één of meer mensen, een groep van rollen
+      // of jezelf, als eigenaar of ook als betrokkene.
       const groepen = ObeyaData.ownersByRole(dataset);
-      knoppen.push(menu('owner', 'Eigenaar', filters.owner || '', openMenu === 'owner', !!filters.owner, `
-        ${keuze('filter-owner-alle', 'filter-owner', '', !filters.owner, 'Iedereen')}
-        ${groepen.map((g) => `${g.label ? `<p class="filter-menu__group">${H.escapeHtml(g.label)}</p>` : ''}${g.names.map((o, i) => keuze(`filter-owner-${H.escapeHtml(g.label || '')}-${i}`.replace(/\s+/g, '-'), 'filter-owner', o, filters.owner === o, o)).join('')}`).join('')}`));
+      const mensen = filters.people;
+      const snel = (id, namen, label) => {
+        const aan = !!mensen && mensen.size === namen.length && namen.every((n) => mensen.has(n));
+        return `<button type="button" class="btn btn--ghost btn--small people-quick${aan ? ' people-quick--on' : ''}" id="${id}" data-action="filter-people" data-people="${H.escapeHtml(namen.join('\n'))}" aria-pressed="${aan}">${H.escapeHtml(label)}</button>`;
+      };
+      const ik = p.me && ObeyaData.getOwnerOptions(dataset).includes(p.me) ? snel('filter-people-me', [p.me], `Alleen ik (${p.me})`) : '';
+      const rolgroepen = ObeyaData.roleGroups(dataset).map((g, i) => snel(`filter-people-group-${i}`, g.names, `${g.name} (${g.names.length})`)).join('');
+      knoppen.push(menu('owner', 'Eigenaar', mensen ? peopleLabel(dataset, mensen) : '', openMenu === 'owner', !!mensen, `
+        ${ik || rolgroepen ? `<div class="filter-menu__people-quick">${ik}${rolgroepen}</div>` : ''}
+        <div class="filter-menu__quick"><button type="button" class="link-btn" id="fm-owner-alles" data-action="clear-filter" data-filter-key="owner">Iedereen</button></div>
+        <div role="group" aria-label="Mensen">
+        ${groepen.map((g) => `${g.label ? `<p class="filter-menu__group">${H.escapeHtml(g.label)}</p>` : ''}${g.names.map((o, i) => vink(`filter-person-${H.escapeHtml(g.label || '')}-${i}`.replace(/\s+/g, '-'), 'filter-person', o, !!mensen && mensen.has(o), o)).join('')}`).join('')}
+        </div>
+        <fieldset class="filter-menu__set filter-menu__set--scope"><legend>Telt mee als</legend>
+          ${keuze('filter-people-scope-owner', 'filter-people-scope', 'owner', filters.peopleScope !== 'involved', 'Eigenaar')}
+          ${keuze('filter-people-scope-involved', 'filter-people-scope', 'involved', filters.peopleScope === 'involved', 'Eigenaar of betrokken')}
+        </fieldset>`));
     }
     if (toon.has('period')) {
       const waarde = [filters.year || '', filters.quarter ? `Q${filters.quarter}` : ''].filter(Boolean).join(' ');
@@ -281,7 +309,7 @@ const ObeyaToolbar = (function () {
           ${toon.has('search') ? `<input type="search" id="filter-search" placeholder="Zoeken..." value="${H.escapeHtml(filters.search)}" aria-label="Zoeken in de Obeya">${zoekOpen ? `<button type="button" class="icon-btn phone-search-close" data-action="close-search" aria-label="Zoeken sluiten" title="Zoeken sluiten">${H.icon('x')}</button>` : ''}` : ''}
         </div>
         ${actief.length || hasActive ? `<div class="filter-active" role="group" aria-label="Actieve filters">
-          ${actief.map(([key, label]) => `<span class="filter-active__chip">${H.escapeHtml(label)}<button class="filter-active__remove" data-action="clear-filter" data-filter-key="${key}" aria-label="Filter ${H.escapeHtml(label)} weghalen" title="Weghalen">${H.icon('x', { size: 14 })}</button></span>`).join('')}
+          ${actief.map(([key, label]) => `<span class="filter-active__chip${key === 'owner' ? ' filter-active__chip--perspective' : ''}">${key === 'owner' ? H.icon('user', { size: 14 }) : ''}${H.escapeHtml(label)}<button class="filter-active__remove" data-action="clear-filter" data-filter-key="${key}" aria-label="Filter ${H.escapeHtml(label)} weghalen" title="Weghalen">${H.icon('x', { size: 14 })}</button></span>`).join('')}
           ${hasActive ? '<button class="link-btn" data-action="clear-filters">Filters wissen</button>' : ''}
         </div>` : ''}
       </div>`;

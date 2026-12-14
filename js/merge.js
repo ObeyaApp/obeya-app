@@ -62,6 +62,7 @@ const ObeyaMerge = (function () {
     name: 'Naam', title: 'Titel', description: 'Omschrijving', owner: 'Eigenaar', status: 'Status',
     currentValue: 'Huidige waarde', targetValue: 'Doelwaarde', unit: 'Eenheid', valueCurrent: 'Stand', valueTarget: 'Doelwaarde', valueDate: 'Peildatum van de stand', monitoringText: 'Monitoren / toelichting',
     sourceStatus: 'Praktijkstatus', inTeamPlan: 'In teamplan', periodYear: 'Jaar', periodQuarter: 'Kwartaal',
+    startPeriod: 'Beginkwartaal', shiftedFrom: 'Verschoven van', shiftedFromDate: 'Oorspronkelijke deadline', shiftCount: 'Aantal keer verschoven',
     dueDate: 'Deadline', measurableResultId: 'Meetbaar resultaat', measurableResultIds: 'Meetbare resultaten',
     noMeasurableResultNeeded: 'Geen meetbaar resultaat nodig', flaggedForDiscussion: 'Gemarkeerd voor bespreking',
     themeIds: "Thema's", involved: 'Betrokkenen', principleIds: 'Principes', principles: 'Principes van het bord', frameworks: 'Kaders van het bord', holder: 'Ligt bij', url: 'Link', favicon: 'Pictogram in het browsertabblad', workType: 'Soort werk', text: 'Tekst', type: 'Soort', author: 'Auteur', note: 'Toelichting', color: 'Kleur',

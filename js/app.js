@@ -163,7 +163,7 @@
   let adresActief = false; // pas na het opstarten, en niet tijdens het toepassen
 
   function huidigScherm() {
-    return { view: ObeyaState.getView(), doc: ObeyaState.getOpenDocument(), helpPage: ObeyaState.getHelpPage() };
+    return { view: ObeyaState.getView(), doc: ObeyaState.getOpenDocument(), helpPage: ObeyaState.getHelpPage(), timelineMode: ObeyaState.getTimelineMode() };
   }
 
   // vervangen: geen nieuwe stap in de geschiedenis (opstarten, een onbekend adres rechtzetten).
@@ -191,6 +191,10 @@
         ObeyaState.openHelp(pagina);
       } else {
         if (scherm.view === 'documents') ObeyaState.openDocument(scherm.doc);
+        // #/tijdlijn/planning opent de planning; #/tijdlijn zonder meer laat de
+        // gekozen modus staan, behalve de planning (die heeft een eigen adres).
+        if (scherm.view === 'timeline' && scherm.timelineMode) ObeyaState.setTimelineMode(scherm.timelineMode);
+        else if (scherm.view === 'timeline' && ObeyaState.getTimelineMode() === 'planning') ObeyaState.setTimelineMode('notes');
         ObeyaState.setView(scherm.view);
         // Een gedeelde link naar een stuk: de stukken ophalen als dat nog niet gebeurd is.
         const docs = ObeyaState.getDocuments();
@@ -241,13 +245,16 @@
         ${ObeyaToolbar.renderToolbar(ObeyaState)}
       </div>
       ${ObeyaToolbar.renderFilterBar(dataset, filters, ObeyaState.hasActiveFilters(), ObeyaState.getChipFilterMode(),
-        ObeyaToolbar.filtersForView(view, { matrixMode: ObeyaState.getMatrixMode(), canvasLens: ObeyaState.getCanvasState().lens }),
+        ObeyaToolbar.filtersForView(view, { matrixMode: ObeyaState.getMatrixMode(), canvasLens: ObeyaState.getCanvasState().lens, timelineMode: ObeyaState.getTimelineMode() }),
         ObeyaState.getOpenFilterMenu(),
         { sheet: ObeyaState.getOpenSheet(), searchOpen: ObeyaState.isSearchOpen(),
           zoom: ['board', 'list'].includes(view) ? ObeyaState.getZoomLevel() : null,
-          extra: view === 'canvas' ? ObeyaCanvas.lineLegend() : '' })}
+          extra: view === 'canvas' ? ObeyaCanvas.lineLegend() : '',
+          me: (ObeyaState.getMe() || {}).name || '' })}
       <main class="board-main">${view === 'canvas'
         ? ObeyaCanvas.render(dataset, filters, ObeyaState.getCanvasState())
+        : view === 'timeline' && ObeyaState.getTimelineMode() === 'planning'
+          ? ObeyaPlanning.render(dataset, filters, { objectiveId: ObeyaState.getPlanningObjective(), toggle: ObeyaBoard.timelineModeToggle('planning'), editable: !ObeyaState.isPresentationMode(), notice: planningMelding })
         : view === 'teamplan'
           ? ObeyaTeamPlanView.render(dataset, { attentionOpen: ObeyaState.isTeamPlanAttentionOpen() })
         : view === 'documents'
@@ -266,7 +273,7 @@
                 toggleAll: ObeyaHistoryView.allToggle(ObeyaState.getShowAllChanges(), 'timeline'),
               } : { mode: 'notes' } })}</main>
       ${ObeyaInstall.render(ObeyaState.isPresentationMode())}
-      ${ObeyaModal.render(dataset, selection, ObeyaState.getEditingNoteId(), ObeyaState.getGitTestResult(), ObeyaState.getPendingMerge(), ObeyaState.getReview(), { me: ObeyaState.getMe(), gate: ObeyaState.getConfirmGate(), access: ObeyaState.boardSettingsAccess(), githubTeams: ObeyaState.getGithubTeams(), repoFullName: ObeyaState.getRepoFullName(), repoOwnerType: ObeyaState.getRepoOwnerType(), teamAccess: ObeyaState.getTeamAccess(), autoPull: ObeyaState.getAutoPull(), kleuren: ObeyaKleurenschema.huidig(), rejecting: ObeyaState.getRejectingChange(), problems: ObeyaState.getRevertProblems(), showAll: ObeyaState.getShowAllChanges(), feedback: ObeyaState.getFeedback() })}
+      ${ObeyaModal.render(dataset, selection, ObeyaState.getEditingNoteId(), ObeyaState.getGitTestResult(), ObeyaState.getPendingMerge(), ObeyaState.getReview(), { me: ObeyaState.getMe(), gate: ObeyaState.getConfirmGate(), access: ObeyaState.boardSettingsAccess(), githubTeams: ObeyaState.getGithubTeams(), repoFullName: ObeyaState.getRepoFullName(), repoOwnerType: ObeyaState.getRepoOwnerType(), teamAccess: ObeyaState.getTeamAccess(), autoPull: ObeyaState.getAutoPull(), autoShare: ObeyaState.getAutoShare(), kleuren: ObeyaKleurenschema.huidig(), rejecting: ObeyaState.getRejectingChange(), problems: ObeyaState.getRevertProblems(), showAll: ObeyaState.getShowAllChanges(), feedback: ObeyaState.getFeedback() })}
     `;
 
     // Stukken: staat vast dat je ze mag zien (na het nagaan bij GitHub), en
@@ -443,6 +450,102 @@
 
   function confirmDialog(message) {
     return window.confirm(message);
+  }
+
+  // --- uitstel (idee 130, stap 2) -----------------------------------------
+  // Schuift een streefkwartaal of deadline naar later, dan vraagt de app
+  // waarom. Was het item al te laat, dan is een reden verplicht (keuze David);
+  // anders mag hij leeg. De verschuiving zelf komt bij Te bevestigen op de
+  // Agenda (besluit David, advies Obeya-coach). Geeft null als iemand
+  // annuleert, anders { reden } (reden '' = geen notitie).
+  const KLAAR = (type, status) => status === 'done' || (type !== 'measurableResult' && status === 'green');
+
+  function uitstelVraag(type, id, velden) {
+    const ds = ObeyaState.getDataset();
+    const found = ObeyaData.findAny(ds, id);
+    if (!found) return { reden: '' };
+    const item = found.entity;
+    const na = { ...item, ...velden };
+    let van = '';
+    let naar = '';
+    let teLaat = false;
+    if (type === 'action') {
+      if (!item.dueDate || !na.dueDate || na.dueDate <= item.dueDate) return { reden: '' };
+      van = H.formatDate(item.dueDate);
+      naar = H.formatDate(na.dueDate);
+      teLaat = !KLAAR(type, item.status) && item.dueDate < new Date().toISOString().slice(0, 10);
+    } else {
+      const r0 = ObeyaData.planRange(item);
+      const jaar = na.periodYear ? Number(na.periodYear) : null;
+      const r1 = jaar ? ObeyaData.planRange({ periodYear: jaar, periodQuarter: na.periodQuarter ? Number(na.periodQuarter) : null }) : null;
+      if (!r0 || !r1 || r1.end <= r0.end) return { reden: '' };
+      van = ObeyaData.formatPeriod(item.periodYear, item.periodQuarter);
+      naar = ObeyaData.formatPeriod(jaar, na.periodQuarter ? Number(na.periodQuarter) : null);
+      teLaat = !KLAAR(type, item.status) && ObeyaData.isLate(item);
+    }
+    const naam = item.name || item.title || 'Dit item';
+    const vraag = `"${naam}" schuift van ${van} naar ${naar}.\n\nWaarom?${teLaat ? ' Het is al te laat, dus een reden is nodig.' : ' (Mag leeg.)'}\n\nDe verschuiving komt bij Te bevestigen op de Agenda; de reden wordt een notitie Besluit.`;
+    for (;;) {
+      const antwoord = window.prompt(vraag, '');
+      if (antwoord === null) return null;
+      const reden = antwoord.trim();
+      if (reden || !teLaat) return { reden, van, naar };
+    }
+  }
+
+  // --- slepen in de planning (idee 130, stap 3) ----------------------------
+  // Eén sleep (of toets) is één stap: zelfde vraag naar een reden als in het
+  // detailscherm, één keer ongedaan maken, en uitstel naar Te bevestigen. Na
+  // afloop een melding voor de schermlezer, en de focus terug op de balk.
+  let planningMelding = '';
+
+  function planningOpslaan(type, id, wat, focus) {
+    const ds = ObeyaState.getDataset();
+    const found = ObeyaData.findAny(ds, id);
+    if (!found) return;
+    const item = found.entity;
+    const naam = item.name || item.title || '';
+    let velden;
+    let nu;
+    if (type === 'action') {
+      const datum = ObeyaData.shiftDueDate(item.dueDate, wat.quarters);
+      if (!datum) return;
+      velden = { dueDate: datum };
+      nu = H.formatDate(datum);
+    } else {
+      velden = ObeyaData.planFields(wat.start, wat.end);
+      nu = wat.start === wat.end ? ObeyaPlanning.kwartaalNaam(wat.end) : `${ObeyaPlanning.kwartaalNaam(wat.start)} tot en met ${ObeyaPlanning.kwartaalNaam(wat.end)}`;
+    }
+    const uitstel = uitstelVraag(type, id, velden);
+    if (!uitstel) { planningMelding = `${naam}: niet verschoven.`; render(); terugNaarBalk(focus); return; }
+    const fn = { measurableResult: ObeyaData.updateMeasurableResult, project: ObeyaData.updateProject, action: ObeyaData.updateAction }[type];
+    planningMelding = `${naam}: nu ${nu}.${uitstel.naar ? ' Staat bij Te bevestigen op de Agenda.' : ''}`;
+    ObeyaState.mutate((d) => { fn(d, id, velden); uitstelNotitie(d, id, uitstel); }, uitstel.naar ? 'planning verschoven' : 'planning aangepast');
+    // De melding staat tot de volgende keer tekenen in de live-regio.
+    setTimeout(() => { planningMelding = ''; }, 0);
+    terugNaarBalk(focus);
+  }
+
+  function terugNaarBalk(focus) {
+    if (!focus) return;
+    const sel = focus.edge
+      ? `.gantt-grip[data-plan="${CSS.escape(focus.plan)}"][data-edge="${focus.edge}"]`
+      : `[data-plan="${CSS.escape(focus.plan)}"]:not(.gantt-grip)`;
+    const el = root.querySelector(sel);
+    if (el) el.focus({ preventScroll: true });
+  }
+
+  // De reden als notitie Besluit bij het item, in dezelfde stap als de
+  // verschuiving (één keer ongedaan maken haalt beide weg).
+  function uitstelNotitie(ds, id, uitstel) {
+    if (!uitstel || !uitstel.reden) return;
+    // Het doel waar het item onder hangt: daar staan de notities.
+    const doel = ds.themes.flatMap((t) => t.objectives).find((o) => o.measurableResults.some((m) => m.id === id)
+      || o.projects.some((p) => p.id === id || (p.actions || []).some((a) => a.id === id))
+      || (o.actions || []).some((a) => a.id === id));
+    if (!doel) return;
+    const me = ObeyaState.getMe();
+    ObeyaData.createNote(ds, doel.id, { text: `Verschoven van ${uitstel.van} naar ${uitstel.naar}. Reden: ${uitstel.reden}`, type: 'decision', author: me ? me.name : '', relatedItemId: id });
   }
 
   // -----------------------------------------------------------------------
@@ -1089,9 +1192,12 @@
       fields.valueDate = new Date().toISOString().slice(0, 10);
     }
     if (!fields.name) { alert('Geef het meetbare resultaat een naam.'); return; }
+    const uitstel = id ? uitstelVraag('measurableResult', id, fields) : { reden: '' };
+    if (!uitstel) return;
     let entity;
     ObeyaState.mutate((ds) => {
       entity = id ? ObeyaData.updateMeasurableResult(ds, id, fields) : ObeyaData.createMeasurableResult(ds, objectiveId, fields);
+      if (id) uitstelNotitie(ds, id, uitstel);
       // Aangemaakt vanuit een project: in dezelfde stap koppelen, zodat één
       // keer ongedaan maken beide terugdraait.
       const project = !id && linkProjectId ? ObeyaData.findProject(ds, linkProjectId) : null;
@@ -1140,8 +1246,11 @@
     if (!fields) return;
     let entity;
     const { elsewhere, ...rest } = fields;
+    const uitstel = id ? uitstelVraag('project', id, rest) : { reden: '' };
+    if (!uitstel) return;
     ObeyaState.mutate((ds) => {
       entity = id ? ObeyaData.updateProject(ds, id, rest) : ObeyaData.createProject(ds, objectiveId, rest);
+      if (id) uitstelNotitie(ds, id, uitstel);
       if (entity && elsewhere) ObeyaData.setContributionsElsewhere(ds, entity.id, elsewhere);
     });
     ObeyaState.select('project', entity.id, 'view');
@@ -1173,9 +1282,12 @@
       measurableResultId: val('f-measurable-result') || null,
     };
     if (!fields.title) { alert('Geef de actie een titel.'); return; }
+    const uitstel = id ? uitstelVraag('action', id, fields) : { reden: '' };
+    if (!uitstel) return;
     let entity;
     ObeyaState.mutate((ds) => {
       entity = id ? ObeyaData.updateAction(ds, id, fields) : ObeyaData.createAction(ds, objectiveId, projectId, fields);
+      if (id) uitstelNotitie(ds, id, uitstel);
     });
     ObeyaState.select('action', entity.id, 'view');
   }
@@ -1217,7 +1329,25 @@
     const found = ObeyaData.findAny(ObeyaState.getDataset(), id);
     if (!found || String(found.entity[reviewField] ?? '') === input.value.trim()) return;
     const fn = { measurableResult: ObeyaData.updateMeasurableResult, project: ObeyaData.updateProject }[type];
-    if (fn) ObeyaState.mutate((ds) => fn(ds, id, { [reviewField]: input.value.trim() }), 'beoordelingsronde');
+    // Jaar en kwartaal samen (review data-guardian): anders telt een
+    // verschuiving van 2026 Q2 naar 2027 Q4 als twee keer uitstel, met een
+    // tussenstand die niemand koos.
+    const periode = ['periodYear', 'periodQuarter'].includes(reviewField);
+    const jaarVeld = document.getElementById('rv-year');
+    const kwartaalVeld = document.getElementById('rv-quarter');
+    const velden = periode && jaarVeld && kwartaalVeld
+      ? { periodYear: jaarVeld.value.trim(), periodQuarter: kwartaalVeld.value.trim() }
+      : { [reviewField]: input.value.trim() };
+    const uitstel = periode ? uitstelVraag(type, id, velden) : { reden: '' };
+    // Geannuleerd: de velden terug naar wat er stond.
+    if (!uitstel) {
+      if (periode && jaarVeld && kwartaalVeld) {
+        jaarVeld.value = String(found.entity.periodYear ?? '');
+        kwartaalVeld.value = String(found.entity.periodQuarter ?? '');
+      } else input.value = String(found.entity[reviewField] ?? '');
+      return;
+    }
+    if (fn) ObeyaState.mutate((ds) => { fn(ds, id, velden); uitstelNotitie(ds, id, uitstel); }, 'beoordelingsronde');
   }
 
   function flushReviewFields() {
@@ -1514,7 +1644,9 @@
       case 'toggle-filter-menu': {
         const id = target.dataset.menu;
         ObeyaState.toggleFilterMenu(id);
-        const eerste = root.querySelector(`#fm-${id} input`);
+        // De eerste keuze: bij Eigenaar de snelknoppen (Alleen ik, een groep)
+        // als die er zijn, anders het eerste vinkje of rondje.
+        const eerste = root.querySelector(`#fm-${id} .people-quick, #fm-${id} input`);
         if (eerste && ObeyaState.getOpenFilterMenu() === id) eerste.focus({ preventScroll: true });
         else { const knop = root.querySelector(`#fm-btn-${id}`); if (knop) knop.focus({ preventScroll: true }); }
         break;
@@ -1523,6 +1655,15 @@
       case 'filter-none':
         ObeyaState.setFilterAll(target.dataset.filterKey, action === 'filter-all');
         break;
+      // Het perspectief (idee 131): een groep of jezelf in één klik. Nog een
+      // klik op dezelfde keuze toont weer iedereen.
+      case 'filter-people': {
+        const namen = (target.dataset.people || '').split('\n').filter(Boolean);
+        const nu = ObeyaState.getFilters().people;
+        const zelfde = nu && nu.size === namen.length && namen.every((n) => nu.has(n));
+        ObeyaState.setPeopleFilter(zelfde ? [] : namen);
+        break;
+      }
       case 'new-theme':
         ObeyaState.select('theme', null, 'new', {});
         break;
@@ -2132,6 +2273,11 @@
         if (knop) knop.focus();
         break;
       }
+      // De planning: inzoomen op één doel, of (zonder id) weer alle doelen.
+      case 'planning-focus':
+        ObeyaState.setPlanningObjective(target.dataset.id);
+        { const terug = root.querySelector(target.dataset.id ? '.gantt-focus .filter-active__remove' : '[data-action="set-timeline-mode"][data-mode="planning"]'); if (terug) terug.focus({ preventScroll: true }); }
+        break;
       case 'set-timeline-mode':
         ObeyaState.setTimelineMode(target.dataset.mode);
         { const knop = root.querySelector(`[data-action="set-timeline-mode"][data-mode="${target.dataset.mode}"]`); if (knop) knop.focus(); }
@@ -2542,6 +2688,7 @@
     if (e.target.matches('[data-review-field], #rv-note')) return;
     if (e.target.id === 'rv-note-author') { H.setLastAuthor(e.target.value); return; }
     if (e.target.id === 'f-auto-pull') { ObeyaState.setAutoPull(e.target.checked); return; }
+    if (e.target.id === 'f-auto-share') { ObeyaState.setAutoShare(e.target.checked); return; }
     // (Ook als het scherm daarbij opnieuw wordt opgebouwd, houdt e.target
     // zijn gekozen waarde en data-attributen.)
     // Streefkwartaal in het detailscherm: "2026-3" = 2026 Q3, "2026-" = heel jaar.
@@ -2549,7 +2696,18 @@
       const { type, id } = e.target.dataset;
       const [jaar, kwartaal] = e.target.value.split('-');
       const fn = QUICK_UPDATE[type];
-      if (fn) ObeyaState.mutate((ds) => fn(ds, id, { periodYear: jaar ? Number(jaar) : null, periodQuarter: kwartaal ? Number(kwartaal) : null }), 'streefkwartaal aangepast');
+      const velden = { periodYear: jaar ? Number(jaar) : null, periodQuarter: kwartaal ? Number(kwartaal) : null };
+      const uitstel = uitstelVraag(type, id, velden);
+      // Geannuleerd: de keuzelijst terug naar wat er stond.
+      if (!uitstel) { render(); return; }
+      if (fn) ObeyaState.mutate((ds) => { fn(ds, id, velden); uitstelNotitie(ds, id, uitstel); }, uitstel.naar ? 'streefkwartaal verschoven' : 'streefkwartaal aangepast');
+      return;
+    }
+    // Beginkwartaal in het detailscherm (idee 130): "2026-Q1", of leeg.
+    if (e.target.matches('[data-quick-start]')) {
+      const { type, id } = e.target.dataset;
+      const fn = QUICK_UPDATE[type];
+      if (fn) ObeyaState.mutate((ds) => fn(ds, id, { startPeriod: e.target.value || null }), 'beginkwartaal aangepast');
       return;
     }
     if (e.target.matches('[data-quick-status], [data-quick-owner]')) flushReviewFields();
@@ -2603,10 +2761,8 @@
     }
     if (e.target.name === 'filter-theme') { ObeyaState.toggleThemeFilter(e.target.value); return; }
     if (e.target.name === 'filter-status') { ObeyaState.toggleStatusFilter(e.target.value); return; }
-    if (e.target.name === 'filter-owner') {
-      ObeyaState.setOwnerFilter(e.target.value);
-      return;
-    }
+    if (e.target.name === 'filter-person') { ObeyaState.togglePersonFilter(e.target.value); return; }
+    if (e.target.name === 'filter-people-scope') { ObeyaState.setPeopleScope(e.target.value); return; }
     // Eigen afbeelding kiezen zonder dat er al een is: eerst een bestand.
     if (e.target.name === 'favicon' && e.target.value === 'custom'
       && !val('f-favicon-data') && ObeyaData.getFavicon(ObeyaState.getDataset()).kind !== 'custom') {
@@ -3068,6 +3224,23 @@
     // van onderen (telefoon: filter, menu).
     return !!document.querySelector('.is-drag-chosen, .is-dragging, .team-status__menu[open], [aria-modal="true"]');
   }
+  // Vanzelf delen (stap 2.2b): elke 15 seconden kijken of er een minuut
+  // niets veranderde; de regels voor wanneer het veilig is, staan in
+  // ObeyaState.autoShare. Niet op het oefenbord.
+  const DEEL_INTERVAL = 15 * 1000;
+  let delenBezig = false;
+  async function vanzelfDelen() {
+    if (delenBezig || document.visibilityState === 'hidden') return;
+    delenBezig = true;
+    try {
+      await ObeyaState.autoShare({ magNu: () => !bezigMetInvoer() && !ophalenBezig });
+    } catch (err) {
+      console.warn('Vanzelf delen mislukte:', err);
+    } finally {
+      delenBezig = false;
+    }
+  }
+
   async function vanzelfOphalen() {
     if (ophalenBezig || document.visibilityState === 'hidden') return;
     ophalenBezig = true;
@@ -3088,9 +3261,15 @@
       render();
       if (!opOefenbord) {
         setInterval(vanzelfOphalen, OPHAAL_INTERVAL);
+        setInterval(vanzelfDelen, DEEL_INTERVAL);
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') vanzelfOphalen(); });
       }
       ObeyaRondleiding.init();
+      ObeyaPlanningDrag.init(root, {
+        enabled: () => !ObeyaState.isPresentationMode() && ObeyaState.getView() === 'timeline' && ObeyaState.getTimelineMode() === 'planning',
+        commit: planningOpslaan,
+        cancel: () => render(),
+      });
       window.addEventListener('hashchange', () => {
         // Een adres dat de app zelf net zette, hoeft niet opnieuw te worden
         // toegepast (dat zou de focus van bijvoorbeeld een kop in Hulp wegnemen).

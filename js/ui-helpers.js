@@ -442,18 +442,6 @@ const ObeyaUI = (function () {
     return haystackParts.some((p) => p && String(p).toLowerCase().includes(n));
   }
 
-  function objectiveOwners(objective) {
-    const owners = new Set();
-    if (objective.owner) owners.add(objective.owner);
-    objective.measurableResults.forEach((m) => m.owner && owners.add(m.owner));
-    objective.projects.forEach((p) => {
-      if (p.owner) owners.add(p.owner);
-      (p.actions || []).forEach((a) => a.owner && owners.add(a.owner));
-    });
-    (objective.actions || []).forEach((a) => a.owner && owners.add(a.owner));
-    return owners;
-  }
-
   function objectiveInTeamPlan(objective) {
     return (
       objective.measurableResults.some((m) => m.inTeamPlan) ||
@@ -495,9 +483,32 @@ const ObeyaUI = (function () {
     return ids.has(filters.principle);
   }
 
+  // Het perspectief (idee 131): hoort dit item bij een van de gekozen mensen?
+  // Als eigenaar, of (bij "eigenaar of betrokken") ook als betrokkene.
+  function personMatches(entity, filters) {
+    if (!filters.people) return true;
+    if (!entity) return false;
+    if (entity.owner && filters.people.has(entity.owner)) return true;
+    return filters.peopleScope === 'involved'
+      && Array.isArray(entity.involved) && entity.involved.some((n) => filters.people.has(n));
+  }
+
+  // Een doel past bij het perspectief als het doel zelf, of iets eronder, past.
+  function objectiveMatchesPeople(objective, filters) {
+    if (!filters.people) return true;
+    const items = [
+      objective,
+      ...objective.measurableResults,
+      ...objective.projects,
+      ...objective.projects.flatMap((p) => p.actions || []),
+      ...(objective.actions || []),
+    ];
+    return items.some((i) => personMatches(i, filters));
+  }
+
   function objectivePassesFilters(objective, filters) {
     if (filters.status !== null && !filters.status.has(objective.status)) return false;
-    if (filters.owner && !objectiveOwners(objective).has(filters.owner)) return false;
+    if (!objectiveMatchesPeople(objective, filters)) return false;
     if (filters.teamPlanOnly && !objectiveInTeamPlan(objective)) return false;
     if (!objectiveMatchesPeriod(objective, filters)) return false;
     if (filters.search && !textMatches(objectiveSearchText(objective), filters.search)) return false;
@@ -576,9 +587,9 @@ const ObeyaUI = (function () {
     noteTypeLabel,
     debounce,
     textMatches,
-    objectiveOwners,
     objectiveInTeamPlan,
     objectivePassesFilters,
+    personMatches,
     visibleThemes,
     visibleObjectivePairs,
   };

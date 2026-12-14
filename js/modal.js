@@ -227,7 +227,7 @@ const ObeyaModal = (function () {
       } else if (type === 'statusLabelsConfig') {
         inner = viewStatusLabelsConfig(dataset);
       } else if (type === 'gitConfig') {
-        inner = viewGitConfig(gitTestResult, false, null, null, false, { autoPull: (extra || {}).autoPull });
+        inner = viewGitConfig(gitTestResult, false, null, null, false, { autoPull: (extra || {}).autoPull, autoShare: (extra || {}).autoShare });
       } else if (type === 'reviewRound') {
         inner = viewReviewRound(dataset, review);
       } else if (type === 'boardSettings') {
@@ -413,7 +413,28 @@ const ObeyaModal = (function () {
     const jaren = H.periodYears(entity.periodYear);
     const nu = entity.periodYear ? `${entity.periodYear}-${entity.periodQuarter || ''}` : '';
     const opties = ['<option value="">Geen</option>'].concat(jaren.map((j) => `<optgroup label="${j}">${['', 1, 2, 3, 4].map((q) => `<option value="${j}-${q}" ${nu === `${j}-${q}` ? 'selected' : ''}>${q ? `${j} Q${q}` : `${j} (heel jaar)`}</option>`).join('')}</optgroup>`));
-    return prop('Streefkwartaal', `<span class="prop__select"><select id="prop-period" class="field-select" data-quick-period data-type="${type}" data-id="${H.escapeHtml(entity.id)}">${opties.join('')}</select></span>`, '', 'prop-period');
+    return prop('Streefkwartaal', `<span class="prop__select"><select id="prop-period" class="field-select" data-quick-period data-type="${type}" data-id="${H.escapeHtml(entity.id)}">${opties.join('')}</select></span>${startSelect(type, entity)}${shiftHint(entity)}`, '', 'prop-period');
+  }
+
+  // Het beginkwartaal (idee 130, stap 2): waar de balk in de planning begint.
+  // Alleen kwartalen tot en met het streefkwartaal; zonder streefkwartaal kan
+  // het nog niet.
+  function startSelect(type, entity) {
+    const bereik = ObeyaData.planRange(entity);
+    if (!bereik) return '';
+    const opties = ['<option value="">Zelfde als streefkwartaal</option>'];
+    for (let i = bereik.end - 8; i <= bereik.end; i++) {
+      const sleutel = `${Math.floor(i / 4)}-Q${(i % 4) + 1}`;
+      opties.push(`<option value="${sleutel}" ${entity.startPeriod === sleutel ? 'selected' : ''}>${Math.floor(i / 4)} Q${(i % 4) + 1}</option>`);
+    }
+    return `<label class="prop__sub" for="prop-start">Begint in</label><span class="prop__select"><select id="prop-start" class="field-select" data-quick-start data-type="${type}" data-id="${H.escapeHtml(entity.id)}">${opties.join('')}</select></span>`;
+  }
+
+  // "Verschoven van 2026 Q2 (2×)": zolang het niet klaar is (advies Obeya-coach,
+  // eis data-guardian), zodat uitstel niet stil verdwijnt.
+  function shiftHint(entity) {
+    const tekst = ObeyaData.shiftText(entity);
+    return tekst ? `<p class="prop__hint prop__hint--shift">${H.icon('refresh-cw', { size: 14 })} ${H.escapeHtml(tekst)}</p>` : '';
   }
 
   function schakelaar(id, aan, tekstAan, tekstUit, attrs) {
@@ -1333,7 +1354,7 @@ const ObeyaModal = (function () {
       ${closeBtn()}
       ${crumbs(crumbParts)}
       <h2 class="modal__title">${H.escapeHtml(action.title)}</h2>
-      ${(() => { const c = valueChips(dataset, 'action', action); return `<div class="modal__row">${c.chips} ${action.dueDate ? `<span class="muted">Deadline: ${H.formatDate(action.dueDate)}</span>` : ''}</div>${c.panel}`; })()}
+      ${(() => { const c = valueChips(dataset, 'action', action); return `<div class="modal__row">${c.chips} ${action.dueDate ? `<span class="muted">Deadline: ${H.formatDate(action.dueDate)}</span>` : ''}${ObeyaData.shiftText(action) ? ` <span class="shift-badge">${H.icon('refresh-cw', { size: 14 })} ${H.escapeHtml(ObeyaData.shiftText(action))}</span>` : ''}</div>${c.panel}`; })()}
       <p class="modal__description">${action.description ? H.nl2br(action.description) : '<span class="muted">Geen beschrijving toegevoegd.</span>'}</p>
 
 
@@ -1696,6 +1717,19 @@ const ObeyaModal = (function () {
       </div>`;
   }
 
+  // Vanzelf delen (stap 2.2b): per browser, standaard uit (keuze David, 14
+  // december 2026). Opnieuw aanvinken haalt een stilstand weg.
+  function autoShareField(stand) {
+    const a = stand || { on: false, stopped: '' };
+    const stil = a.on && a.stopped
+      ? ` <strong>Staat stil:</strong> ${H.escapeHtml(H.gitErrorMessage(a.stopped))} Zet het vinkje uit en weer aan om het opnieuw te proberen.`
+      : '';
+    return `<div class="field auto-share">
+        <label class="field-checkbox"><input id="f-auto-share" type="checkbox" ${a.on ? 'checked' : ''} aria-describedby="f-auto-share-hint"> Mijn wijzigingen vanzelf delen</label>
+        <p class="field-hint" id="f-auto-share-hint">Na een minuut waarin je niets veranderde, en niet terwijl je typt, iets openhebt of de beoordelingsronde loopt. Met een omschrijving uit wat je deed. Nieuw, verwijderd, verplaatst en uitstel komen op de Agenda bij Te bevestigen, net als bij Delen met team. Botst iets, dan deelt de app niets en meldt de wolk het. Alleen in deze browser.${stil}</p>
+      </div>`;
+  }
+
   // De checklist voor de beheerder (idee 119). Eerst wat de app zelf kan
   // nagaan (Klaar, Nog doen, Let op), daarna wat alleen op GitHub te zien is
   // (Zelf nagaan), zodat er geen stap eeuwig op "Nog doen" blijft staan. Elke
@@ -1848,6 +1882,7 @@ const ObeyaModal = (function () {
         </div>
       </form>
       ${verbonden ? autoPullField(x.autoPull) : ''}
+      ${verbonden ? autoShareField(x.autoShare) : ''}
       ${token ? `<section class="modal-section git-reset">
         <div class="modal-section__head"><h3>Herstellen</h3></div>
         <p class="field-hint">Klopt de data in deze browser niet meer, bijvoorbeeld doordat er een ander bord doorheen is geraakt? Vervang hem dan door de laatste versie van het team. Wat je nog niet gedeeld hebt, gaat daarbij verloren; exporteer eerst als je dat wilt bewaren.</p>
@@ -2346,7 +2381,7 @@ const ObeyaModal = (function () {
       statusLabels: () => viewStatusLabelsConfig(dataset, true),
       display: () => viewDisplaySettings(dataset, true),
       colors: () => colorSettings(meer.kleuren),
-      team: () => meFieldset(dataset, me, gate) + viewGitConfig(gitTestResult, true, (context || {}).prefill, access, !!(context || {}).editAddress, { fullName: meer.repoFullName, ownerType: meer.repoOwnerType, teamAccess: meer.teamAccess, autoPull: meer.autoPull, dataset, me, gate }),
+      team: () => meFieldset(dataset, me, gate) + viewGitConfig(gitTestResult, true, (context || {}).prefill, access, !!(context || {}).editAddress, { fullName: meer.repoFullName, ownerType: meer.repoOwnerType, teamAccess: meer.teamAccess, autoPull: meer.autoPull, autoShare: meer.autoShare, dataset, me, gate }),
       data: () => settingsDataSection(access),
     }[actief.id]();
     // De knoppen onderaan (zoals Sluiten) blijven werken.

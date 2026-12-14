@@ -296,6 +296,17 @@ button {
   color: var(--ink);
 }
 
+/* Het perspectief (idee 131) valt op: wie naar het scherm kijkt, moet zien
+   dat het bord vanuit iemand getoond wordt, ook van een afstand. */
+.filter-active__chip--perspective {
+  gap: 6px;
+  padding-left: 8px;
+  border: 2px solid var(--canal);
+  font-weight: 600;
+}
+
+body.presentation-mode .filter-active__chip--perspective { font-size: var(--obeya-font-size-md); }
+
 .filter-active__remove {
   border: none;
   background: none;
@@ -2813,6 +2824,10 @@ body.presentation-mode .topbar-btn--feedback { display: none; }
 .filter-menu__option input:focus { outline: 2px solid var(--obeya-focus); outline-offset: 2px; }
 .filter-menu__done { display: none; }
 .filter-menu__quick { display: flex; gap: 12px; padding: 0 4px 6px; margin-bottom: 4px; border-bottom: 1px solid var(--line-soft); }
+/* Het perspectief (idee 131): jezelf of een groep van rollen in één klik. */
+.filter-menu__people-quick { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 4px 8px; margin-bottom: 4px; border-bottom: 1px solid var(--line-soft); }
+.people-quick--on { background: var(--canal); color: #fff; border-color: var(--canal); }
+.people-quick--on::before { content: "✓ "; }
 .link-btn { background: none; border: 0; padding: 4px 0; font: inherit; font-size: var(--obeya-font-size-sm); color: var(--canal); text-decoration: underline; cursor: pointer; }
 .filter-menu__group { margin: 8px 4px 2px; font-size: var(--obeya-font-size-xs); font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .04em; }
 .filter-menu__set { border: 0; margin: 0 0 6px; padding: 0; }
@@ -3177,6 +3192,17 @@ button .icon, summary .icon, a .icon { pointer-events: none; }
 .icon-btn[data-action^="delete"]:hover, .icon-btn[data-action^="remove"]:hover { color: var(--red); background: var(--red-bg); }
 @media (pointer: coarse) { .icon-btn { min-width: 44px; min-height: 44px; } }
 .modal__close { color: var(--ink-soft); }
+/* Het perspectief (idee 131) valt op: wie naar het scherm kijkt, moet zien
+   dat het bord vanuit iemand getoond wordt, ook van een afstand. */
+.filter-active__chip--perspective {
+  gap: 6px;
+  padding-left: 8px;
+  border: 2px solid var(--canal);
+  font-weight: 600;
+}
+
+body.presentation-mode .filter-active__chip--perspective { font-size: var(--obeya-font-size-md); }
+
 .filter-active__remove { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; padding: 2px; }
 .filter-menu__btn { display: inline-flex; align-items: center; gap: 4px; }
 .filter-menu__chevron { color: var(--ink-soft); transition: transform .15s; }
@@ -3643,3 +3669,175 @@ a.btn { text-decoration: none; }
   .tour-uitnodiging { left: var(--obeya-space-3); right: var(--obeya-space-3); width: auto; }
 }
 @media print { .tour, .oefenbord-balk, .tour-uitnodiging { display: none; } [data-tour-doel] { outline: none; box-shadow: none; } }
+
+/* ---- Planning per kwartaal (idee 130) ------------------------------------
+   Een Gantt-chart als modus van de Tijdlijn. Vaste kolombreedtes, zodat
+   balken (grid-kolommen), stippen en de lijn voor vandaag (berekend met
+   --pos en --gantt-now) precies op elkaar aansluiten. Te breed: de chart
+   scrolt horizontaal en de namen blijven staan. Geen eigen hoogte: de pagina
+   scrolt gewoon (vraag David, 14 december 2026); de kwartaalkoppen blijven
+   daardoor niet bovenaan staan bij ver naar beneden scrollen. */
+.gantt {
+  /* De namenkolom groeit mee op een groot scherm (advies UX-designer). */
+  --gantt-label: clamp(260px, 22vw, 420px);
+  --gantt-col: 160px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.gantt:focus-visible { outline: 2px solid var(--obeya-focus); outline-offset: 2px; }
+.gantt__inner { width: calc(var(--gantt-label) + var(--gantt-cols) * var(--gantt-col)); position: relative; }
+.gantt-head, .gantt-row {
+  display: grid;
+  grid-template-columns: var(--gantt-label) repeat(var(--gantt-cols), var(--gantt-col));
+}
+.gantt-head { position: relative; z-index: 3; background: var(--panel); border-bottom: 1px solid var(--line); }
+.gantt-head__label, .gantt-row__label {
+  position: sticky; left: 0; z-index: 2; background: var(--panel);
+  border-right: 1px solid var(--line);
+}
+.gantt-head__label { padding: 8px 12px; font-size: var(--obeya-font-size-xs); font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .04em; }
+.gantt-head__q { padding: 8px 10px; font-size: var(--obeya-font-size-sm); font-weight: 600; border-left: 1px solid var(--line-soft); white-space: nowrap; }
+.gantt-head__q--year { border-left: 2px solid var(--line); }
+.gantt-head__q--now { background: var(--blue-bg); color: var(--blue); }
+.gantt-now-label { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 999px; background: var(--blue); color: var(--obeya-on-brand); font-size: var(--obeya-font-size-xs); }
+
+.gantt-body { position: relative; }
+/* Het huidige kwartaal als licht vlak, en vandaag als lijn, over alle rijen. */
+.gantt-body__nowcol, .gantt-body__today { position: absolute; top: 0; bottom: 0; pointer-events: none; z-index: 0; }
+.gantt-body__nowcol { left: calc(var(--gantt-label) + var(--gantt-now-q) * var(--gantt-col)); width: var(--gantt-col); background: var(--blue-bg); opacity: .45; }
+.gantt-body__today { left: calc(var(--gantt-label) + var(--gantt-now) * var(--gantt-col)); width: 0; border-left: 2px dashed var(--blue); }
+
+.gantt-theme { position: relative; z-index: 1; }
+.gantt-theme__title { position: sticky; left: 0; display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 14px 12px 6px; font-size: var(--obeya-font-size-md); }
+.gantt-objective { border-top: 1px solid var(--line-soft); }
+.gantt-objective__head { position: sticky; left: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: max-content; max-width: 100vw; padding: 8px 12px 4px; }
+.gantt-objective__title { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--ink); text-align: left; cursor: pointer; }
+.gantt-objective__title:hover { text-decoration: underline; }
+.gantt-objective__title:focus-visible { outline: 2px solid var(--obeya-focus); outline-offset: 2px; }
+
+.gantt-row {
+  position: relative;
+  min-height: 40px;
+  align-items: center;
+  /* Kolomlijnen achter de balken, vanaf het einde van de namenkolom. */
+  background-image: repeating-linear-gradient(to right, transparent 0 calc(var(--gantt-col) - 1px), var(--line-soft) calc(var(--gantt-col) - 1px) var(--gantt-col));
+  background-position: var(--gantt-label) 0;
+  background-repeat: no-repeat;
+  background-size: calc(var(--gantt-cols) * var(--gantt-col)) 100%;
+}
+.gantt-row__label { grid-column: 1; display: flex; align-items: center; gap: 6px; min-width: 0; height: 100%; padding: 4px 12px 4px 20px; font-size: var(--obeya-font-size-sm); }
+.gantt-row__label > span:not(.type-badge) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.gantt-bar {
+  grid-row: 1;
+  display: flex; align-items: center; gap: 6px; min-width: 0;
+  margin: 5px 4px; padding: 4px 8px;
+  border: 1px solid var(--line); border-left: 4px solid var(--canal); border-radius: var(--radius-sm);
+  background: var(--panel-soft); color: var(--ink);
+  font: inherit; font-size: var(--obeya-font-size-sm); text-align: left; cursor: pointer;
+  overflow: hidden; z-index: 1;
+}
+.gantt-bar--project { border-left-color: var(--ink-soft); }
+.gantt-bar--late { border-color: var(--red); border-left-color: var(--red); }
+.gantt-bar:hover { box-shadow: var(--obeya-shadow-1); }
+.gantt-bar:focus-visible { outline: 2px solid var(--obeya-focus); outline-offset: 2px; }
+.gantt-bar__name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.gantt-bar__clip { color: var(--ink-soft); }
+/* Een balk van één kwartaal: de status mag inkorten, de hele status staat in
+   de naam van de knop en als tooltip. */
+.gantt-bar .status-pill { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; }
+.gantt-bar .status-pill .status-dot { margin-right: 5px; }
+.gantt-row__label .late-badge { flex: none; }
+
+/* Acties als stip op hun datum: --pos is het aantal kwartalen vanaf links. */
+.gantt-dots { position: absolute; inset: 0 0 0 var(--gantt-label); pointer-events: none; }
+.gantt-dot {
+  position: absolute; top: 50%; left: calc(var(--pos) * var(--gantt-col));
+  width: 16px; height: 16px; margin: -8px 0 0 -8px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 2px solid var(--panel); border-radius: 50%;
+  background: var(--grey); color: var(--obeya-on-brand); cursor: pointer; pointer-events: auto; z-index: 2;
+}
+.gantt-dot--green, .gantt-dot--done { background: var(--green); }
+.gantt-dot--amber { background: var(--amber); }
+.gantt-dot--red { background: var(--red); }
+.gantt-dot--blue { background: var(--blue); }
+/* Te laat is niet alleen kleur: een vierkante vorm met een wekker. */
+.gantt-dot--late { width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 4px; background: var(--red); }
+.gantt-dot:focus-visible { outline: 2px solid var(--obeya-focus); outline-offset: 2px; }
+
+.gantt-unplanned { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 8px; }
+.gantt-row--unplanned .gantt-row__label strong { font-size: var(--obeya-font-size-sm); }
+.gantt-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 4px;
+  border: 1px dashed var(--ink-soft); border-radius: 999px; background: var(--panel);
+  font: inherit; font-size: var(--obeya-font-size-xs); color: var(--ink); cursor: pointer;
+}
+.gantt-chip:focus-visible { outline: 2px solid var(--obeya-focus); outline-offset: 2px; }
+.gantt-focus { margin-bottom: 8px; }
+
+/* Rijen met acties: de balk boven, de stippen in een eigen strook eronder,
+   zodat ze de balk niet raken (advies UX-designer). */
+.gantt-row--with-dots { min-height: 60px; align-items: start; }
+.gantt-row--with-dots .gantt-dot { top: auto; bottom: 4px; margin-top: 0; }
+.gantt-row--with-dots .gantt-dot--late { bottom: 2px; }
+
+.gantt-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0 0 10px; font-size: var(--obeya-font-size-sm); color: var(--ink-soft); }
+.gantt-summary__late { display: inline-flex; align-items: center; gap: 4px; color: var(--red); }
+
+/* De lijst per kwartaal: alleen op een smal scherm, in plaats van de chart. */
+.gantt-list { display: none; }
+.gantt-list__q { display: flex; align-items: center; gap: 6px; margin: 16px 0 6px; font-size: var(--obeya-font-size-md); }
+.gantt-list__items { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.gantt-list__item { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--panel); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.gantt-list__name { flex: 1 1 60%; font-weight: 600; }
+.gantt-list__doel { flex-basis: 100%; font-size: var(--obeya-font-size-xs); }
+.gantt-list__item:focus-visible { outline: 2px solid var(--obeya-focus); outline-offset: 2px; }
+
+body.presentation-mode .gantt { --gantt-label: 340px; --gantt-col: 160px; }
+body.presentation-mode .gantt-bar, body.presentation-mode .gantt-row__label { font-size: var(--obeya-font-size-md); }
+
+/* Smal scherm: de lijst per kwartaal in plaats van de chart. */
+@media (max-width: 600px) {
+  .gantt { display: none; }
+  .gantt-list { display: block; }
+}
+
+@media print { .gantt { max-height: none; overflow: visible; } }
+
+/* Uitstel (idee 130, stap 2): "Verschoven van …" bij de naam, en een
+   stippelrand op het oorspronkelijke kwartaal. Een eigen icoon (pijl rond),
+   zodat het niet met "Te laat" verward wordt. */
+.shift-badge { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 1px 8px; border: 1px dashed var(--amber); border-radius: 999px; color: var(--amber); font-size: var(--obeya-font-size-xs); font-weight: 600; white-space: nowrap; }
+.gantt-ghost { grid-row: 1; align-self: stretch; margin: 5px 4px; border: 2px dashed var(--amber); border-radius: var(--radius-sm); pointer-events: none; z-index: 0; }
+.prop__sub { display: block; margin-top: 6px; font-size: var(--obeya-font-size-xs); color: var(--obeya-ink-muted); }
+.prop__hint--shift { display: flex; align-items: center; gap: 4px; margin-top: 6px; color: var(--amber); font-weight: 600; }
+
+/* Slepen in de planning (idee 130, stap 3). De grepen staan naast de balk in
+   dezelfde kolommen, links en rechts, en zijn alleen zichtbaar bij aanwijzen
+   of focus; met het toetsenbord bereikbaar. Tijdens het slepen toont de balk
+   waar hij terechtkomt. */
+.gantt--editable .gantt-bar { cursor: grab; touch-action: pan-y; }
+.gantt--editable .gantt-dot { cursor: grab; touch-action: pan-y; }
+body.gantt-dragging, body.gantt-dragging * { cursor: grabbing !important; user-select: none; }
+.gantt-grip {
+  grid-row: 1; align-self: stretch; z-index: 2;
+  width: 24px; margin: 5px 0; padding: 0; border: 0; border-radius: var(--radius-sm);
+  background: transparent; cursor: ew-resize; touch-action: none; opacity: .5;
+}
+.gantt-grip--start { justify-self: start; margin-left: -6px; }
+.gantt-grip--end { justify-self: end; margin-right: -6px; }
+.gantt-grip::after { content: ""; display: block; width: 4px; height: 60%; margin: 20% auto; border-radius: 2px; background: var(--ink-soft); }
+.gantt-row:hover .gantt-grip, .gantt-grip:focus-visible, .gantt-grip:hover { opacity: 1; }
+/* Zonder muis (aanraakscherm, vergaderscherm met touch): altijd zichtbaar. */
+@media (hover: none) { .gantt-grip { opacity: 1; } }
+.gantt-grip:focus-visible { outline: 2px solid var(--obeya-focus); outline-offset: 1px; }
+.gantt-bar--dragging { box-shadow: var(--obeya-shadow-3); outline: 2px dashed var(--obeya-focus); z-index: 3; }
+.gantt-bar--dragging::after, .gantt-dot[data-preview]:not([data-preview=""])::after {
+  content: attr(data-preview); position: absolute; top: -22px; left: 0; padding: 1px 6px; border-radius: 4px;
+  background: var(--ink); color: var(--panel); font-size: var(--obeya-font-size-xs); white-space: nowrap; pointer-events: none;
+}
+.gantt-bar { position: relative; }
+.gantt-bar--dragging { overflow: visible; }

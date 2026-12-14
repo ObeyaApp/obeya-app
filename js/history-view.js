@@ -69,7 +69,11 @@ const ObeyaHistoryView = (function () {
     const toon = items.slice(0, MAX_ITEMS).map((i) => {
       const gevonden = i.change !== 'deleted' && ObeyaData.findAny(dataset, i.id);
       const naam = H.escapeHtml(i.name || '(zonder naam)');
-      const wat = `<span class="change-tag">${WOORD[i.change]}</span>`;
+      // Uitstel (idee 130): "verschoven", met van en naar, zodat wie bevestigt
+      // ziet waarover het gaat.
+      const wat = ObeyaHistory.isPostponed(i)
+        ? `<span class="change-tag">verschoven</span> <span class="muted">${H.escapeHtml(verschuiving(dataset, i))}</span>`
+        : `<span class="change-tag">${WOORD[i.change]}</span>`;
       return gevonden
         ? `<button type="button" class="confirm-item" data-open="${gevonden.type}:${H.escapeHtml(i.id)}">${H.entityTypeBadge(i.kind)} ${naam}</button> ${wat}`
         : `<span class="confirm-item confirm-item--gone">${H.entityTypeBadge(i.kind)} ${naam}</span> ${wat}`;
@@ -184,8 +188,20 @@ const ObeyaHistoryView = (function () {
     return t.length > 60 ? `${t.slice(0, 57)}…` : t;
   }
 
+  // "van 2026 Q3 naar 2027 Q1" of "van 20 mei 2026 naar 1 jul 2026". Een veld
+  // dat niet in de regel staat, veranderde niet: dan geldt de huidige waarde.
+  function verschuiving(dataset, item) {
+    const f = item.fields || {};
+    if (f.dueDate) return `van ${H.formatDate(f.dueDate[0])} naar ${H.formatDate(f.dueDate[1])}`;
+    const nu = (ObeyaData.findAny(dataset, item.id) || {}).entity || {};
+    const oud = (k) => (f[k] ? f[k][0] : nu[k]);
+    const nieuw = (k) => (f[k] ? f[k][1] : nu[k]);
+    return `van ${ObeyaData.formatPeriod(oud('periodYear'), oud('periodQuarter'))} naar ${ObeyaData.formatPeriod(nieuw('periodYear'), nieuw('periodQuarter'))}`;
+  }
+
   // Eén item uit een regel in gewone woorden.
   function describe(dataset, item) {
+    if (ObeyaHistory.isPostponed(item)) return `verschoven ${verschuiving(dataset, item)}`;
     if (item.change === 'added') return 'toegevoegd';
     if (item.change === 'deleted') return 'verwijderd';
     if (item.change === 'reordered') return 'volgorde aangepast';

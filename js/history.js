@@ -101,8 +101,16 @@ const ObeyaHistory = (function () {
     return items;
   }
 
+  // Uitstel (idee 130, besluit David 14 december 2026, advies Obeya-coach):
+  // het streefkwartaal of de deadline schoof naar later. De datalaag telt dat
+  // in shiftCount; het log ziet het aan een teller die omhoog ging.
+  function isPostponed(i) {
+    const t = i && i.change === 'updated' && i.fields && i.fields.shiftCount;
+    return !!t && (Number(t[1]) || 0) > (Number(t[0]) || 0);
+  }
+
   function isStructural(items) {
-    return items.some((i) => STRUCTUUR.includes(i.kind) && ['added', 'deleted', 'moved'].includes(i.change));
+    return items.some((i) => STRUCTUUR.includes(i.kind) && (['added', 'deleted', 'moved'].includes(i.change) || isPostponed(i)));
   }
 
   function uid() {
@@ -132,7 +140,7 @@ const ObeyaHistory = (function () {
   // een andere plek, omzetten, en een andere status of eigenaar. Typefouten
   // en verschuivingen alleen met "alle wijzigingen".
   function isMeaningful(entry) {
-    return (entry.items || []).some((i) => ['added', 'deleted', 'moved'].includes(i.change)
+    return (entry.items || []).some((i) => ['added', 'deleted', 'moved'].includes(i.change) || isPostponed(i)
       || (i.fields && ('status' in i.fields || 'owner' in i.fields)));
   }
 
@@ -151,7 +159,7 @@ const ObeyaHistory = (function () {
   function itemIdsOf(entries) {
     const ids = new Set();
     entries.forEach((e) => (e.items || []).forEach((i) => {
-      if (STRUCTUUR.includes(i.kind) && ['added', 'moved'].includes(i.change)) ids.add(i.id);
+      if (STRUCTUUR.includes(i.kind) && (['added', 'moved'].includes(i.change) || isPostponed(i))) ids.add(i.id);
     }));
     return ids;
   }
@@ -308,5 +316,5 @@ const ObeyaHistory = (function () {
     return { ok: true, dataset: M.rebuild(F.items, F.order, F.order) };
   }
 
-  return { diff, makeEntry, isStructural, isMeaningful, forItem, pending, pendingItemIds, rejectedItemIds, reviewed, toRevert, revert, STRUCTUUR };
+  return { diff, makeEntry, isStructural, isPostponed, isMeaningful, forItem, pending, pendingItemIds, rejectedItemIds, reviewed, toRevert, revert, STRUCTUUR };
 })();

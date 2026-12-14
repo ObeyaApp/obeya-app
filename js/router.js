@@ -44,6 +44,7 @@ const ObeyaRouter = (function () {
       return `#/stukken/${encodeURIComponent(naam)}`;
     }
     if (view === 'help' && scherm.helpPage) return `#/hulp/${encodeURIComponent(scherm.helpPage)}`;
+    if (view === 'timeline' && scherm.timelineMode === 'planning') return '#/tijdlijn/planning';
     return `#/${PADEN[view]}`;
   }
 
@@ -53,7 +54,7 @@ const ObeyaRouter = (function () {
     return `${String(basis || '').replace(/#.*$/, '')}#/verbinden/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
   }
 
-  // Geeft { view, doc, helpPage } terug, of { connect: { owner, repo } } bij
+  // Geeft { view, doc, helpPage, timelineMode } terug, of { connect: { owner, repo } } bij
   // een link naar een bord, of null als het adres geen scherm is.
   function fromHash(hash) {
     const delen = String(hash || '').replace(/^#\/?/, '').split('/').filter(Boolean);
@@ -67,11 +68,14 @@ const ObeyaRouter = (function () {
     if (!view) return null;
     const naam = delen.length === 2 ? decode(delen[1]) : '';
     const geldig = NAAM.test(naam) && !naam.includes('..');
-    return {
+    const scherm = {
       view,
       doc: view === 'documents' && geldig ? `${STUKKEN}${naam}.md` : null,
       helpPage: view === 'help' && geldig ? naam : null,
     };
+    // De planning in de Tijdlijn (idee 130): #/tijdlijn/planning.
+    if (view === 'timeline' && naam.toLowerCase() === 'planning') scherm.timelineMode = 'planning';
+    return scherm;
   }
 
   return { toHash, fromHash, connectLink };

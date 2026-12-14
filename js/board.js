@@ -28,7 +28,7 @@ const ObeyaBoard = (function () {
   // objectives show, as opposed to only the theme chips (which already hide
   // whole columns on their own via H.visibleThemes).
   function hasContentFilters(filters) {
-    return filters.status !== null || !!filters.owner || filters.teamPlanOnly || !!filters.search
+    return filters.status !== null || filters.people !== null || filters.teamPlanOnly || !!filters.search
       || filters.year !== null || filters.quarter !== null || !!filters.principle;
   }
 
@@ -285,7 +285,7 @@ const ObeyaBoard = (function () {
   // met een scheidingsregel bij het vorige overleg.
   function timelineModeToggle(mode) {
     const opt = (value, label) => `<button class="zoom-toggle__btn ${mode === value ? 'zoom-toggle__btn--active' : ''}" type="button" data-action="set-timeline-mode" data-mode="${value}" aria-pressed="${mode === value}">${label}</button>`;
-    return `<div class="zoom-toggle" role="group" aria-label="Wat de Tijdlijn toont">${opt('notes', 'Notities')}${opt('changes', 'Wijzigingen')}${opt('both', 'Beide')}</div>`;
+    return `<div class="zoom-toggle" role="group" aria-label="Wat de Tijdlijn toont">${opt('notes', 'Notities')}${opt('changes', 'Wijzigingen')}${opt('both', 'Beide')}${opt('planning', 'Planning')}</div>`;
   }
 
   function noteRow({ note, theme, objective, relatedLabel }) {
@@ -493,7 +493,7 @@ ${gapsSection(dataset)}
     if (!H.principleMatches(ObeyaData.objectivePrinciples(objective), filters)) return false;
     if (filters.themeIds !== null && !filters.themeIds.has(theme.id)) return false;
     if (!passesStatusChipFilter(filters, mr.status)) return false;
-    if (filters.owner && mr.owner !== filters.owner) return false;
+    if (!H.personMatches(mr, filters)) return false;
     if (filters.teamPlanOnly && !mr.inTeamPlan) return false;
     if (filters.search && !H.textMatches([mr.name, mr.monitoringText], filters.search)) return false;
     return true;
@@ -503,7 +503,7 @@ ${gapsSection(dataset)}
     if (!H.principleMatches(ObeyaData.projectPrinciples(project, objective), filters)) return false;
     if (filters.themeIds !== null && !filters.themeIds.has(theme.id)) return false;
     if (!passesStatusChipFilter(filters, project.status)) return false;
-    if (filters.owner && project.owner !== filters.owner) return false;
+    if (!H.personMatches(project, filters)) return false;
     if (filters.teamPlanOnly && !project.inTeamPlan) return false;
     if ((filters.year !== null || filters.quarter !== null)
       && !ObeyaData.periodMatches(project.periodYear, project.periodQuarter, filters.year, filters.quarter)) return false;
@@ -521,7 +521,7 @@ ${gapsSection(dataset)}
     if (!H.principleMatches(principes, filters)) return false;
     if (filters.themeIds !== null && !filters.themeIds.has(theme.id)) return false;
     if (!passesStatusChipFilter(filters, action.status)) return false;
-    if (filters.owner && action.owner !== filters.owner) return false;
+    if (!H.personMatches(action, filters)) return false;
     if (filters.teamPlanOnly && !(project && project.inTeamPlan)) return false;
     if ((filters.year !== null || filters.quarter !== null)
       && !ObeyaData.periodMatches(ObeyaData.yearFromDate(action.dueDate), ObeyaData.quarterFromDate(action.dueDate), filters.year, filters.quarter)) return false;
@@ -671,5 +671,5 @@ ${gapsSection(dataset)}
     statusChip: passesStatusChipFilter,
   };
 
-  return { render, passesFilters };
+  return { render, passesFilters, timelineModeToggle };
 })();

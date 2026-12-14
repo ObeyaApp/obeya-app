@@ -470,6 +470,9 @@ const ObeyaData = (function () {
     forEachItem(dataset, tidyInvolved);
     let weggehaaldeWaarden = 0;
     allMeasurableResults(dataset).forEach((mr) => { if (tidyDeliverable(mr)) weggehaaldeWaarden += 1; });
+    // Planning (idee 130): begin niet na eind, verschuiving alleen als ze klopt.
+    allProjects(dataset).forEach(tidyPlan);
+    allActions(dataset).forEach(tidyDueShift);
     if (weggehaaldeWaarden) warnings.push(`Bij ${weggehaaldeWaarden} meetbaar resultaat${weggehaaldeWaarden === 1 ? '' : 'en'} is de huidige waarde of doelwaarde weggehaald: meetbare resultaten zijn nu deelproducten, met "Klaar als …" en een streefkwartaal.`);
     allProjects(dataset).forEach(tidyWorkType);
     let weggehaaldePrincipes = 0;
@@ -834,7 +837,134 @@ const ObeyaData = (function () {
     else delete mr.valueTarget;
     if (typeof mr.valueDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(mr.valueDate.trim())) mr.valueDate = mr.valueDate.trim();
     else delete mr.valueDate;
+    tidyPlan(mr);
     return hadValues;
+  }
+
+  // --- planning: begin, eind en verschuiven (idee 130, stap 2) ------------
+  // Een kwartaal als één getal (jaar * 4 + kwartaal - 1), zodat vergelijken
+  // eenvoudig is. Het eind is het streefkwartaal (periodYear/periodQuarter;
+  // zonder kwartaal: Q4 van dat jaar). Het begin (startPeriod) is optioneel en
+  // één waarde als "2026-Q1", zodat jaar en kwartaal bij samenvoegen niet uit
+  // elkaar kunnen raken (eis data-guardian). Schuift het eind naar later, dan
+  // onthoudt het item het eerste streefkwartaal (shiftedFrom) en hoe vaak het
+  // verschoof (shiftCount), zodat "te laat" niet stil verdwijnt.
+  function quarterIndex(year, quarter) {
+    return year * 4 + ((quarter || 4) - 1);
+  }
+
+  function parsePeriod(v) {
+    const m = /^(\d{4})(?:-Q([1-4]))?$/.exec(String(v || ''));
+    if (!m) return null;
+    const jaar = Number(m[1]);
+    if (jaar < 2000 || jaar > 2100) return null;
+    return { year: jaar, quarter: m[2] ? Number(m[2]) : null };
+  }
+
+  function periodKey(year, quarter) {
+    return quarter ? `${year}-Q${quarter}` : String(year);
+  }
+
+  function planEnd(item) {
+    return item && item.periodYear ? quarterIndex(item.periodYear, item.periodQuarter) : null;
+  }
+
+  // { start, end } als kwartaalgetallen, of null zonder streefkwartaal. Zonder
+  // begin: alleen het streefkwartaal, of bij alleen een jaar het hele jaar.
+  function planRange(item) {
+    const eind = planEnd(item);
+    if (eind === null) return null;
+    const begin = parsePeriod(item.startPeriod);
+    if (begin) return { start: quarterIndex(begin.year, begin.quarter || 1), end: eind };
+    return { start: item.periodQuarter ? eind : quarterIndex(item.periodYear, 1), end: eind };
+  }
+
+  function tidyShiftCount(item, verschoven) {
+    const n = parseInt(item.shiftCount, 10);
+    if (verschoven) item.shiftCount = Number.isInteger(n) && n >= 1 ? n : 1;
+    else delete item.shiftCount;
+  }
+
+  // Begin, verschuiving en teller opruimen: alleen wat klopt bij het eind.
+  // Een begin na het eind valt weg; het eind blijft (eis data-guardian).
+  function tidyPlan(item) {
+    const eind = planEnd(item);
+    const begin = parsePeriod(item.startPeriod);
+    if (eind !== null && begin && quarterIndex(begin.year, begin.quarter || 1) <= eind) item.startPeriod = periodKey(begin.year, begin.quarter);
+    else delete item.startPeriod;
+    const van = parsePeriod(item.shiftedFrom);
+    if (eind !== null && van && quarterIndex(van.year, van.quarter) < eind) item.shiftedFrom = periodKey(van.year, van.quarter);
+    else delete item.shiftedFrom;
+    delete item.shiftedFromDate; // hoort bij een actie
+    tidyShiftCount(item, 'shiftedFrom' in item);
+  }
+
+  // Na een wijziging: schoof het eind naar later dan het was, dan onthouden
+  // we het eerste streefkwartaal en tellen we. Terug naar dat kwartaal of
+  // eerder: geen verschuiving meer. Voor het eerst plannen telt niet.
+  function trackShift(item, eindVoor) {
+    const eindNa = planEnd(item);
+    if (eindVoor !== null && eindNa !== null && eindNa > eindVoor) {
+      if (!item.shiftedFrom) item.shiftedFrom = periodKey(Math.floor(eindVoor / 4), (eindVoor % 4) + 1);
+      item.shiftCount = (parseInt(item.shiftCount, 10) || 0) + 1;
+    }
+    tidyPlan(item);
+  }
+
+  const ISO_DATUM = /^\d{4}-\d{2}-\d{2}$/;
+
+  function tidyDueShift(action) {
+    // Begin en kwartaalverschuiving horen bij een resultaat of project.
+    delete action.startPeriod;
+    delete action.shiftedFrom;
+    const na = action.dueDate || null;
+    if (!ISO_DATUM.test(String(action.shiftedFromDate || '')) || !na || na <= action.shiftedFromDate) delete action.shiftedFromDate;
+    tidyShiftCount(action, 'shiftedFromDate' in action);
+  }
+
+  function trackDueShift(action, voor) {
+    const na = action.dueDate || null;
+    if (voor && na && na > voor) {
+      if (!action.shiftedFromDate) action.shiftedFromDate = voor;
+      action.shiftCount = (parseInt(action.shiftCount, 10) || 0) + 1;
+    }
+    tidyDueShift(action);
+  }
+
+  // Van een balk (begin en eind als kwartaalgetal) naar de velden van een
+  // resultaat of project (stap 3, slepen). Eén kwartaal: geen apart begin.
+  function planFields(start, end) {
+    const j = Math.floor(end / 4);
+    return {
+      periodYear: j,
+      periodQuarter: (end % 4) + 1,
+      startPeriod: start < end ? periodKey(Math.floor(start / 4), (start % 4) + 1) : null,
+    };
+  }
+
+  // Een deadline per kwartaal verschuiven (een actie slepen). De dag blijft,
+  // of wordt de laatste dag van de maand: 31 maart wordt 30 juni, niet 1 juli
+  // (eis data-guardian).
+  function shiftDueDate(iso, quarters) {
+    if (!ISO_DATUM.test(String(iso || ''))) return null;
+    const [j, m, d] = iso.split('-').map(Number);
+    const maanden = (j * 12 + (m - 1)) + quarters * 3;
+    const jaar = Math.floor(maanden / 12);
+    const maand = (maanden % 12) + 1;
+    const laatste = new Date(Date.UTC(jaar, maand, 0)).getUTCDate();
+    return `${jaar}-${String(maand).padStart(2, '0')}-${String(Math.min(d, laatste)).padStart(2, '0')}`;
+  }
+
+  // "Verschoven van 2026 Q2 (2×)" of "Verschoven van 20 mei 2026", of ''.
+  function shiftText(item) {
+    if (!item) return '';
+    const keer = item.shiftCount > 1 ? ` (${item.shiftCount}×)` : '';
+    if (item.shiftedFrom) {
+      const p = parsePeriod(item.shiftedFrom);
+      return p ? `Verschoven van ${formatPeriod(p.year, p.quarter)}${keer}` : '';
+    }
+    if (item.shiftedFromDate) return `Verschoven van ${korteDatum(item.shiftedFromDate)}${keer}`;
+    return '';
   }
 
   // Te laat: het streefkwartaal (of, zonder kwartaal, het jaar) is voorbij
@@ -2013,9 +2143,11 @@ const ObeyaData = (function () {
   function updateMeasurableResult(dataset, mrId, fields) {
     const mr = findMeasurableResult(dataset, mrId);
     if (!mr) return null;
+    const eindVoor = planEnd(mr);
     Object.assign(mr, fields);
     tidyInvolved(mr);
     tidyDeliverable(mr);
+    trackShift(mr, eindVoor);
     return mr;
   }
 
@@ -2072,7 +2204,9 @@ const ObeyaData = (function () {
   function updateProject(dataset, projectId, fields) {
     const project = findProject(dataset, projectId);
     if (!project) return null;
+    const eindVoor = planEnd(project);
     Object.assign(project, fields);
+    trackShift(project, eindVoor);
     tidyInvolved(project);
     tidyWorkType(project);
     tidyPrinciples(project, dataset);
@@ -2230,6 +2364,11 @@ const ObeyaData = (function () {
     if ('inTeamPlan' in kopie) kopie.inTeamPlan = false;
     if ('monitoringText' in kopie) kopie.monitoringText = '';
     if (type === 'project') kopie.actions = [];
+    // Een kopie is nieuw: het plan (begin en eind) gaat mee, de geschiedenis
+    // van uitstel niet (idee 130).
+    delete kopie.shiftedFrom;
+    delete kopie.shiftedFromDate;
+    delete kopie.shiftCount;
     lijst.splice(lijst.indexOf(origineel) + 1, 0, kopie);
     return kopie;
   }
@@ -2256,8 +2395,10 @@ const ObeyaData = (function () {
       }
     }
 
+    const deadlineVoor = action.dueDate || null;
     Object.assign(action, fields);
     tidyInvolved(action);
+    trackDueShift(action, deadlineVoor);
 
     if (changesProject) {
       action.relatedItemId = action.projectId || action.objectiveId;
@@ -2612,8 +2753,10 @@ const ObeyaData = (function () {
   // worden bewust omgezet of staan in conversionLosses. Alle andere velden
   // (ook onbekende, bijv. uit een ouder of met de hand aangepast bestand)
   // gaan ongewijzigd mee.
-  const ALLEEN_PROJECT = ['id', 'name', 'actions', 'measurableResultIds', 'noMeasurableResultNeeded', 'inTeamPlan', 'principleIds', 'workType', 'sourceStatus', 'monitoringText', 'periodYear', 'periodQuarter', 'objectiveId', 'description'];
-  const ALLEEN_ACTIE = ['id', 'title', 'dueDate', 'projectId', 'relatedItemId', 'measurableResultId', 'objectiveId', 'description'];
+  // Een kwartaalplan en een deadline vertalen niet in elkaar: begin en
+  // uitstel gaan bij omzetten tussen project en actie niet mee (idee 130).
+  const ALLEEN_PROJECT = ['id', 'name', 'actions', 'measurableResultIds', 'noMeasurableResultNeeded', 'inTeamPlan', 'principleIds', 'workType', 'sourceStatus', 'monitoringText', 'periodYear', 'periodQuarter', 'objectiveId', 'description', 'startPeriod', 'shiftedFrom', 'shiftCount'];
+  const ALLEEN_ACTIE = ['id', 'title', 'dueDate', 'projectId', 'relatedItemId', 'measurableResultId', 'objectiveId', 'description', 'shiftedFromDate', 'shiftCount'];
 
   function meeNemen(van, naar, eigenVelden) {
     Object.keys(van).forEach((k) => {
@@ -3387,6 +3530,11 @@ const ObeyaData = (function () {
     WORK_TYPES,
     workTypeCounts,
     isLate,
+    quarterIndex,
+    planRange,
+    planFields,
+    shiftDueDate,
+    shiftText,
     deliverableSummary,
     valueText,
     korteDatum,

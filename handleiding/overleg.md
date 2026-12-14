@@ -39,6 +39,14 @@ Een wijziging aan de opbouw van het bord moet in het overleg bevestigd worden: i
 - De app legt vast wie besliste, met welke rol en wanneer. Dat is een afspraak, geen beveiliging.
 :::
 
+::: nieuw 2026-12-14
+Ook **uitstel** moet bevestigd worden: een streefkwartaal of deadline die naar later schuift. Op de Agenda staat dan "verschoven, van 2026 Q3 naar 2027 Q1". Afwijzen zet het oude kwartaal terug. Eerder plannen, of voor het eerst een kwartaal kiezen, hoeft niet bevestigd te worden. Zie [Uitstellen](pagina:tijdlijn#uitstellen).
+:::
+
+::: nieuw 2026-12-14
+Ook **uitstel** moet bevestigd worden: een streefkwartaal of deadline die naar later schuift. Op de Agenda staat dan "verschoven, van 2026 Q3 naar 2027 Q1". Afwijzen zet het oude kwartaal terug. Eerder plannen, of voor het eerst een kwartaal kiezen, hoeft niet bevestigd te worden. Zie [Uitstellen](pagina:tijdlijn#uitstellen).
+:::
+
 ::: gewijzigd 2026-12-07
 Heeft het bord een GitHub-team (zie [Instellingen](pagina:instellingen)), dan mag alleen bevestigen wie in het subteam met **bevestig** in de naam zit; de rollen in de app tellen dan niet. De app legt je GitHub-login vast bij de beslissing. Zit je er niet in, dan zie je de knoppen uitgeschakeld en staat erboven wie het wel mag.
 :::

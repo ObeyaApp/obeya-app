@@ -4,6 +4,38 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.102.0 — 2026-12-14
+
+### Nieuw
+- **Vanzelf delen** — zet bij *Instellingen → Team en opslag* **Mijn wijzigingen vanzelf delen** aan, dan deelt de app je wijzigingen na een minuut zonder nieuwe wijziging, met een omschrijving uit wat je deed. Niet terwijl je typt of iets openhebt. Botst iets met het werk van een collega, dan deelt de app niets en meldt de wolk het. Standaard uit; alleen voor deze browser.
+
+### Opgelost
+- **Delen** neemt nu precies de stand van het moment van delen mee: wat je tijdens het delen nog verandert, blijft netjes als nog niet gedeeld staan.
+
+## 0.101.0 — 2026-12-14
+
+### Nieuw
+- **Verslepen en oprekken in de planning** — sleep een balk naar een ander kwartaal, of rek hem op met de grepen links en rechts; sleep een actie om haar deadline per kwartaal te verschuiven. Met het toetsenbord: Alt+pijl op een balk of stip, pijl op een greep. Slepen naar later vraagt een reden en komt bij *Te bevestigen*. Niet in de kamermodus.
+
+### Gewijzigd
+- **De planning scrolt met de pagina mee** in plaats van in een eigen vak; alleen als hij breder is dan het scherm, scrol je hem opzij.
+
+## 0.100.0 — 2026-12-14
+
+### Nieuw
+- **Beginkwartaal** — kies in het detailscherm bij *Begint in* waar een meetbaar resultaat of project begint; in de planning loopt de balk dan van begin tot streefkwartaal.
+- **Uitstel zichtbaar en bevestigd** — schuift een streefkwartaal of deadline naar later, dan vraagt de app waarom (verplicht als het al te laat was) en wordt de reden een notitie *Besluit*. Het item houdt *Verschoven van …* met hoe vaak het verschoof, de planning toont het oude kwartaal met een stippelrand, en de verschuiving staat op de Agenda bij *Te bevestigen*. Afwijzen zet het oude kwartaal terug.
+
+## 0.99.0 — 2026-12-14
+
+### Nieuw
+- **Planning per kwartaal** — in het tabblad *Tijdlijn* toont *Planning* elk meetbaar resultaat en project als balk tot zijn streefkwartaal en acties als stip op hun datum, per thema en doel. Het huidige kwartaal en vandaag zijn gemarkeerd; *Te laat* en *Nog niet gepland* staan er in woorden bij. Bovenaan staan de peildatum en hoeveel er te laat en nog niet gepland is. Met *Alleen dit doel* zoom je in op één doel; de filters werken ook hier. Op de telefoon een lijst per kwartaal.
+
+## 0.98.0 — 2026-12-14
+
+### Nieuw
+- **Het bord vanuit een persoon of een groep** — bij het filter *Eigenaar* kies je nu meer mensen tegelijk, een groep van rollen of jezelf (*Alleen ik*), en of alleen eigenaarschap telt of ook betrokkenheid. Het werkt in elke weergave met dat filter, en de regel met actieve filters zegt vanuit wie je kijkt ("Gezien vanuit …").
+
 ## 0.97.0 — 2026-12-13
 
 ### Nieuw

@@ -36,6 +36,7 @@ const ObeyaState = (function () {
   // toegepast; en een slot zolang ophalen, delen of samenvoegen op GitHub
   // wacht (review data-guardian, 8 december 2026).
   let wijzigTeller = 0;
+  let laatsteWijzigingOp = 0; // voor vanzelf delen: pas na een stilte
   let syncBezig = 0;
   // Een botsing die op een keuze wacht: { mode: 'pull' | 'push', base,
   // theirs, sha, conflicts, message }. Zolang die er is, toont de app het
@@ -46,7 +47,11 @@ const ObeyaState = (function () {
   const filters = {
     themeIds: null, // null = all themes; otherwise a Set of theme ids
     status: null, // null = all statuses; otherwise a Set of status values
-    owner: '', // '' = all owners
+    // Perspectief (idee 131): wiens werk je ziet. null = iedereen; anders een
+    // Set namen. peopleScope 'owner' telt alleen eigenaarschap, 'involved'
+    // ook betrokkenheid.
+    people: null,
+    peopleScope: 'owner',
     teamPlanOnly: false,
     search: '',
     noteTypes: null, // null = all notitietypes; otherwise a Set (alleen relevant voor de Tijdlijn-weergave)
@@ -103,6 +108,7 @@ const ObeyaState = (function () {
     if (staleTab) return;
     stampAppVersion();
     wijzigTeller += 1;
+    laatsteWijzigingOp = Date.now();
     try {
       lastSavedAt = new Date();
       localStorage.setItem(STORAGE_KEY, ObeyaData.exportDataset(dataset));
@@ -817,6 +823,77 @@ const ObeyaState = (function () {
     return { on: isAutoPullOn(), stopped: autoStop };
   }
 
+  // --- vanzelf delen (stap 2.2b van docs/plan-naar-v1.md) -------------------
+  // Keuzes David (14 december 2026): per browser, standaard uit; alles deelt
+  // mee (structuur loopt via Te bevestigen). Eisen data-guardian: pas na een
+  // stilte van STILTE_MS zonder wijziging; niet als er een venster, de
+  // beoordelingsronde of een samenvoegkeuze openstaat of iemand bezig is
+  // (opts.magNu); bij een botsing geen keuzescherm en geen nieuwe poging tot
+  // er iets verandert; stil bij een sleutel- of toegangsfout; een pauze bij
+  // andere fouten. Niet in een verouderd tabblad.
+  const AUTO_DELEN_KEY = 'obeya-vanzelf-delen';
+  const STILTE_MS = 60 * 1000;
+  let autoDelenStop = '';
+  let autoDelenPauzeTot = 0;
+  let geblokkeerdBij = null; // wijzigTeller bij de laatste botsing
+
+  function isAutoShareOn() {
+    try { return localStorage.getItem(AUTO_DELEN_KEY) === 'aan'; } catch (err) { return false; }
+  }
+
+  function setAutoShare(aan) {
+    try {
+      if (aan) localStorage.setItem(AUTO_DELEN_KEY, 'aan');
+      else localStorage.removeItem(AUTO_DELEN_KEY);
+    } catch (err) { /* geblokkeerd: dan staat het uit */ }
+    autoDelenStop = '';
+    autoDelenPauzeTot = 0;
+    geblokkeerdBij = null;
+    notify();
+  }
+
+  function getAutoShare() {
+    return { on: isAutoShareOn(), stopped: autoDelenStop };
+  }
+
+  // "Automatisch gedeeld: status aangepast; notitie toegevoegd": de
+  // omschrijvingen uit het wijzigingslog die het team nog niet heeft, elk één
+  // keer, afgekapt op een redelijke lengte.
+  function autoShareMessage(base) {
+    const gedeeld = new Set(((base.dataset && base.dataset.changeLog) || []).map((c) => c && c.id));
+    const labels = [...new Set((dataset.changeLog || [])
+      .filter((c) => c && !gedeeld.has(c.id) && c.label)
+      .map((c) => String(c.label).replace(/\s+/g, ' ').trim()))].filter(Boolean);
+    let tekst = labels.join('; ');
+    if (tekst.length > 120) tekst = `${tekst.slice(0, 117)}…`;
+    return tekst ? `Automatisch gedeeld: ${tekst}` : 'Automatisch gedeeld';
+  }
+
+  async function autoShare(opts) {
+    const o = opts || {};
+    const nu = o.now || Date.now();
+    if (!ObeyaGitBackend.isConfigured() || !isAutoShareOn() || autoDelenStop || staleTab) return { ok: false, skipped: 'off' };
+    if (nu < autoDelenPauzeTot) return { ok: false, skipped: 'pause' };
+    const base = readGitBase();
+    if (!base) return { ok: false, skipped: 'no-base' };
+    if (!hasUnsharedChanges()) return { ok: false, skipped: 'nothing' };
+    if (nu - laatsteWijzigingOp < STILTE_MS) return { ok: false, skipped: 'wait' };
+    if (geblokkeerdBij === wijzigTeller) return { ok: false, skipped: 'blocked' };
+    if (syncBezig || pendingMerge || reviewOpen() || selection || (o.magNu && !o.magNu())) return { ok: false, skipped: 'busy' };
+    const teller = wijzigTeller;
+    const res = await metSlot(() => pushIntern(autoShareMessage(base), { auto: true }));
+    if (res.ok) { geblokkeerdBij = null; return res; }
+    if (res.reason === 'conflict') { geblokkeerdBij = teller; return res; }
+    if (AUTO_STOP.includes(res.error)) {
+      autoDelenStop = res.error;
+      setGitStatus({ notice: 'Automatisch delen staat stil; kijk bij Team en opslag.' });
+      notify();
+    } else if (res.error) {
+      autoDelenPauzeTot = nu + AUTO_PAUZE_MS;
+    }
+    return res;
+  }
+
   async function autoPull(opts) {
     const o = opts || {};
     if (!ObeyaGitBackend.isConfigured() || !isAutoPullOn() || autoStop || staleTab) return { ok: false, skipped: 'off' };
@@ -1318,7 +1395,10 @@ const ObeyaState = (function () {
     return metSlot(() => pushIntern(message));
   }
 
-  async function pushIntern(message) {
+  // opts.auto: vanzelf delen (zie autoShare). Dan bij een botsing geen
+  // keuzescherm, alleen een melding.
+  async function pushIntern(message, opts) {
+    const auto = !!(opts && opts.auto);
     if (staleTab) return staleFout();
     if (reviewOpen()) return { ok: false, error: 'review-open' };
     let base = readGitBase();
@@ -1337,11 +1417,22 @@ const ObeyaState = (function () {
     notify();
     let meegenomen = 0;
     for (let poging = 0; poging < MAX_PUSH_POGINGEN; poging++) {
-      const res = await ObeyaGitBackend.saveRemoteDataset(null, dataset, base.sha, message);
+      // Een momentopname: wat er tijdens het delen nog verandert, hoort niet
+      // bij deze commit en mag dus ook niet in de uitgangsversie belanden
+      // (anders telt het stil als gedeeld; review data-guardian).
+      const kopie = JSON.parse(JSON.stringify(dataset));
+      const res = await ObeyaGitBackend.saveRemoteDataset(null, kopie, base.sha, message);
+      // Werd dit tabblad tijdens het wachten verouderd (een ander tabblad
+      // schreef data of uitgangsversie), dan niets meer wegschrijven: dat zou
+      // het werk van dat tabblad overschrijven (review data-guardian).
+      if (staleTab) return staleFout();
       if (res.ok) {
-        writeGitBase(res.sha, JSON.parse(JSON.stringify(dataset)));
+        writeGitBase(res.sha, kopie);
         source = { kind: 'git', detail: null };
-        const notice = metWaarschuwingen(meegenomen ? `Gedeeld, met ${teamwijzigingenTekst(meegenomen)}` : 'Gedeeld met het team');
+        const tijd = new Date().toTimeString().slice(0, 5);
+        const notice = metWaarschuwingen(auto
+          ? `Automatisch gedeeld om ${tijd}${meegenomen ? `, met ${teamwijzigingenTekst(meegenomen)}` : ''}`
+          : meegenomen ? `Gedeeld, met ${teamwijzigingenTekst(meegenomen)}` : 'Gedeeld met het team');
         setGitStatus({ busy: false, lastError: null, lastSyncedAt: new Date(), remoteNewer: false, notice });
         notify();
         return { ...res, mergedFromTeam: meegenomen };
@@ -1350,11 +1441,19 @@ const ObeyaState = (function () {
 
       // Iemand anders was eerder: diens versie ophalen en samenvoegen.
       const remote = await ObeyaGitBackend.loadRemoteDataset();
+      if (staleTab) return staleFout();
       if (!remote.ok) return gitFout(remote);
       const theirs = canonical(remote.dataset);
       if (!theirs.ok) return gitFout({ ok: false, error: 'invalid-data', detail: (theirs.errors || []).join(' ') });
       const samen = ObeyaMerge.merge3(base.dataset, dataset, theirs.dataset);
       if (samen.conflicts.length) {
+        // Vanzelf delen opent nooit een keuzescherm: de keuze blijft bij wie
+        // het bord gebruikt, via Ophalen of Delen met team.
+        if (auto) {
+          setGitStatus({ busy: false, remoteNewer: true, notice: 'Automatisch delen wacht: jouw wijziging botst met die van het team. Kies Ophalen om te kiezen.' });
+          notify();
+          return { ok: false, reason: 'conflict' };
+        }
         return wachtOpKeuze({ mode: 'push', base: base.dataset, theirs: theirs.dataset, sha: remote.sha, conflicts: samen.conflicts, theirsChanges: samen.theirsChanges, message });
       }
       const toegepast = gitApply(samen.dataset, 'wijzigingen van het team samengevoegd');
@@ -1486,8 +1585,29 @@ const ObeyaState = (function () {
     return filters.noteTypes === null || filters.noteTypes.has(noteType);
   }
 
+  // Eén eigenaar kiezen (of '' voor iedereen), bijvoorbeeld vanuit de
+  // eigenaar × thema-matrix.
   function setOwnerFilter(owner) {
-    filters.owner = owner;
+    filters.people = owner ? new Set([owner]) : null;
+    notify();
+  }
+
+  // Het perspectief (idee 131): één of meer mensen tegelijk.
+  function setPeopleFilter(names) {
+    const lijst = Array.from(names || []).filter(Boolean);
+    filters.people = lijst.length ? new Set(lijst) : null;
+    notify();
+  }
+
+  function togglePersonFilter(name) {
+    const nu = new Set(filters.people || []);
+    if (nu.has(name)) nu.delete(name);
+    else nu.add(name);
+    setPeopleFilter(nu);
+  }
+
+  function setPeopleScope(scope) {
+    filters.peopleScope = scope === 'involved' ? 'involved' : 'owner';
     notify();
   }
 
@@ -1519,7 +1639,8 @@ const ObeyaState = (function () {
   function clearFilters() {
     filters.themeIds = null;
     filters.status = null;
-    filters.owner = '';
+    filters.people = null;
+    filters.peopleScope = 'owner';
     filters.teamPlanOnly = false;
     filters.search = '';
     filters.noteTypes = null;
@@ -1533,7 +1654,7 @@ const ObeyaState = (function () {
   function clearFilter(key) {
     if (key === 'themes') filters.themeIds = null;
     else if (key === 'status') filters.status = null;
-    else if (key === 'owner') filters.owner = '';
+    else if (key === 'owner') { filters.people = null; filters.peopleScope = 'owner'; }
     else if (key === 'teamPlan') filters.teamPlanOnly = false;
     else if (key === 'search') filters.search = '';
     else if (key === 'year') filters.year = null;
@@ -1619,7 +1740,7 @@ const ObeyaState = (function () {
     return (
       (filters.themeIds !== null && filters.themeIds.size !== dataset.themes.length) ||
       filters.status !== null ||
-      !!filters.owner ||
+      filters.people !== null ||
       filters.teamPlanOnly ||
       !!filters.search ||
       filters.noteTypes !== null ||
@@ -2025,7 +2146,20 @@ const ObeyaState = (function () {
   }
 
   function setTimelineMode(mode) {
-    timelineMode = ['notes', 'changes', 'both'].includes(mode) ? mode : 'notes';
+    timelineMode = ['notes', 'changes', 'both', 'planning'].includes(mode) ? mode : 'notes';
+    notify();
+  }
+
+  // De planning (idee 130): op welk doel is ingezoomd. Alleen voor deze
+  // sessie, net als de modus van de Tijdlijn.
+  let planningObjectiveId = null;
+
+  function getPlanningObjective() {
+    return planningObjectiveId;
+  }
+
+  function setPlanningObjective(id) {
+    planningObjectiveId = id || null;
     notify();
   }
 
@@ -2377,6 +2511,9 @@ const ObeyaState = (function () {
     getGitStatus,
     autoPull,
     getAutoPull,
+    getAutoShare,
+    setAutoShare,
+    autoShare,
     setAutoPull,
     getGitTestResult,
     getGitIdentity,
@@ -2403,6 +2540,8 @@ const ObeyaState = (function () {
     setRejectingChange,
     getReviewNotice,
     getTimelineMode,
+    getPlanningObjective,
+    setPlanningObjective,
     setTimelineMode,
     getShowAllChanges,
     setShowAllChanges,
@@ -2445,6 +2584,9 @@ const ObeyaState = (function () {
     toggleNoteTypeFilter,
     isNoteTypeActive,
     setOwnerFilter,
+    setPeopleFilter,
+    togglePersonFilter,
+    setPeopleScope,
     setPrincipleFilter,
     setTeamPlanOnly,
     setSearch,
