@@ -4,6 +4,12 @@ Wat er per versie nieuw of anders is in de Obeya-app.
 
 ## Nog niet uitgebracht
 
+## 0.104.0 — 2026-12-17
+
+### Gewijzigd
+- **Omzetten met een bewuste keuze** — omzetten staat in het detailscherm onder **⋯ → Omzetten naar…**. Wordt een doel een meetbaar resultaat, dan begint de keuzelijst leeg; druk je op de knop zonder te kiezen, dan zegt het scherm wat er ontbreekt. De bevestiging noemt het gekozen doel.
+- **Geschiedenis in het menu** — de geschiedenis van een item open je met **⋯ → Geschiedenis**. Onder de titel staat klein wanneer het item het laatst is gewijzigd, en door wie.
+
 ## 0.103.0 — 2026-12-14
 
 ### Nieuw

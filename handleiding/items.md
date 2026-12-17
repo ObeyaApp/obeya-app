@@ -112,8 +112,8 @@ Als schrijver staat je eigen naam al ingevuld, zodra je bij [Instellingen → Te
 
 # Geschiedenis
 
-::: nieuw 2026-11-08
-Onderaan het detailscherm staat **Geschiedenis**, met de laatste wijziging erbij. Klap het open om te zien wat er met dit item gebeurde: wie, wanneer, en wat er veranderde, en of het in het overleg bevestigd of afgewezen is. Met **Alle wijzigingen** zie je ook kleine aanpassingen in tekst en volgorde. De notities staan in hun eigen blok erboven.
+::: gewijzigd 2026-12-17
+Onder de titel van het detailscherm staat klein wanneer het item het laatst is gewijzigd, en door wie. De hele geschiedenis open je met het menu **⋯** → **Geschiedenis**: onderaan zie je dan wat er met dit item gebeurde, wie het deed en wanneer, wat er veranderde, en of het in het overleg bevestigd of afgewezen is. Met **Alle wijzigingen** zie je ook kleine aanpassingen in tekst en volgorde. **Verbergen** klapt het weer weg. De notities staan in hun eigen blok.
 :::
 
 # Relaties

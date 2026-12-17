@@ -249,23 +249,34 @@ const ObeyaHistoryView = (function () {
     return showAll ? entries : entries.filter((e) => ObeyaHistory.isMeaningful(e) || (e.review && e.review.status));
   }
 
-  // Onderaan het detailscherm, ingeklapt, met de laatste regel op de knop.
-  // Een knop met aria-expanded in plaats van <details>, zodat hij open blijft
-  // als het scherm opnieuw wordt opgebouwd (selection.context.history).
-  function itemHistory(dataset, itemId, showAll, open) {
+  // De geschiedenis is naslag, geen hoofdzaak van het detailscherm (verzoek
+  // David, 16 december 2026): hij staat in het menu ⋯ en komt pas onderaan in
+  // beeld als je hem opent. Open blijft hij via selection.context.history,
+  // ook als het scherm opnieuw wordt opgebouwd.
+  function historyMenuItem(dataset, itemId, open) {
+    const aantal = ObeyaHistory.forItem(dataset.changeLog, itemId).length;
+    if (!aantal) return '';
+    return `<button type="button" class="btn" id="history-toggle" data-action="toggle-history">${open ? 'Geschiedenis verbergen' : `Geschiedenis (${aantal})`}</button>`;
+  }
+
+  // Klein onder de titel van het detailscherm: wanneer en door wie het laatst.
+  function lastChangeLine(dataset, itemId) {
     const alle = ObeyaHistory.forItem(dataset.changeLog, itemId);
     if (!alle.length) return '';
-    const lijst = zichtbaar(alle, showAll).slice().reverse();
     const laatste = alle[alle.length - 1];
+    return `<p class="modal__last-change">Laatst gewijzigd ${H.escapeHtml(wanneer(laatste.at))}${wie(laatste.by) ? ` · ${H.escapeHtml(wie(laatste.by))}` : ''}</p>`;
+  }
+
+  // Onderaan het detailscherm, alleen als hij open is.
+  function itemHistory(dataset, itemId, showAll, open) {
+    const alle = ObeyaHistory.forItem(dataset.changeLog, itemId);
+    if (!alle.length || !open) return '';
+    const lijst = zichtbaar(alle, showAll).slice().reverse();
     return `
-      <section class="modal-section history">
-        <button type="button" class="history__toggle" id="history-toggle" data-action="toggle-history" aria-expanded="${!!open}" aria-controls="history-panel">
-          <span class="history__caret" aria-hidden="true">${H.icon(open ? 'chevron-down' : 'chevron-right', { size: 16 })}</span> <strong>Geschiedenis (${alle.length})</strong> <span class="muted">· laatst: ${H.escapeHtml(laatste.label || 'wijziging')}${wie(laatste.by) ? `, ${H.escapeHtml(wie(laatste.by))}` : ''}, ${H.escapeHtml(wanneer(laatste.at))}</span>
-        </button>
-        ${open ? `<div id="history-panel">
-          ${allToggle(showAll, 'item')}
-          ${lijst.length ? `<ul class="history-list">${lijst.map((e) => historyRow(dataset, e, itemId)).join('')}</ul>` : '<p class="muted">Alleen kleine wijzigingen; zet "alle wijzigingen" aan om ze te zien.</p>'}
-        </div>` : ''}
+      <section class="modal-section history" id="history-panel" aria-labelledby="history-kop">
+        <div class="modal-section__head"><h3 id="history-kop" tabindex="-1">Geschiedenis (${alle.length})</h3><button type="button" class="btn btn--small" id="history-close" data-action="toggle-history">Verbergen</button></div>
+        ${allToggle(showAll, 'item')}
+        ${lijst.length ? `<ul class="history-list">${lijst.map((e) => historyRow(dataset, e, itemId)).join('')}</ul>` : '<p class="muted">Alleen kleine wijzigingen; zet "alle wijzigingen" aan om ze te zien.</p>'}
       </section>`;
   }
 
@@ -311,5 +322,5 @@ const ObeyaHistoryView = (function () {
       </section>`;
   }
 
-  return { agendaBlock, detailBlock, permission, gateText, describe, itemHistory, timelineChanges, since, meetingButton, allToggle };
+  return { agendaBlock, detailBlock, permission, gateText, describe, itemHistory, historyMenuItem, lastChangeLine, timelineChanges, since, meetingButton, allToggle };
 })();

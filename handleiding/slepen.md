@@ -29,7 +29,11 @@ In *Samenhang → Keten* (Onder elkaar) pak je een kaart aan het label met de so
 
 # Omzetten met een knop
 
-In het detailscherm van een project, actie, doel of meetbaar resultaat staat een knop **Omzetten naar …**, met in één zin het verschil tussen de twee niveaus. Bij een doel kies je eerst onder welk doel het een meetbaar resultaat wordt.
+::: gewijzigd 2026-12-17
+Open in het detailscherm van een project, actie, doel of meetbaar resultaat het menu **⋯** (rechtsboven, naast **Bewerken**) en kies **Omzetten naar…**. Onderaan verschijnt het blok **Omzetten**, met per knop in één zin het verschil tussen de twee niveaus. **Verbergen** klapt het weer weg.
+
+Bij een doel kies je eerst onder welk doel het een meetbaar resultaat wordt: de keuzelijst begint leeg, met **Kies een doel…**. Druk je op de knop zonder te kiezen, dan zegt het scherm *Kies eerst een doel.* Na je keuze staat de volledige naam van het doel eronder, en de bevestiging noemt het doel nog een keer.
+:::
 
 ::: nieuw 2026-12-11
 Een **meetbaar resultaat** en een **project** zet je ook in elkaar om, met **Omzetten naar project** en **Omzetten naar meetbaar resultaat**. Dat kan alleen met de knop, niet door te slepen. Het blijft onder hetzelfde doel.

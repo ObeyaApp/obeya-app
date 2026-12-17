@@ -634,6 +634,35 @@
   const STANDAARD_OMZETTING = { project: 'action', action: 'project', objective: 'measurableResult', measurableResult: 'objective' };
   const omzetting = (type, naar) => OMZETTEN[`${type}>${naar || STANDAARD_OMZETTING[type]}`];
 
+  // Omzetten zonder gekozen bestemming: in tekst en met een pictogram (niet
+  // alleen in kleur), en de keuzelijst krijgt de focus.
+  function geenBestemming(keuze) {
+    const hint = document.getElementById('convert-hint-objective');
+    if (hint) {
+      hint.classList.add('convert-row__hint--error');
+      hint.innerHTML = `${H.icon('triangle-alert', { size: 16 })} Kies eerst een doel.`;
+    }
+    keuze.setAttribute('aria-invalid', 'true');
+    keuze.focus();
+  }
+
+  // Een bestemming gekozen: de knop doet het, en de uitleg noemt het doel
+  // voluit (in de keuzelijst kan een lange naam afgekapt zijn).
+  function bestemmingGekozen(keuze) {
+    const hint = document.getElementById('convert-hint-objective');
+    const knop = root.querySelector('[data-action="convert-item"][data-type="objective"]');
+    const doel = keuze.value ? ObeyaData.findObjective(ObeyaState.getDataset(), keuze.value) : null;
+    if (hint) {
+      hint.classList.remove('convert-row__hint--error');
+      hint.textContent = doel ? `Wordt een meetbaar resultaat van: ${doel.title}` : 'Kies eerst het doel waaronder dit resultaat komt.';
+    }
+    if (doel) keuze.removeAttribute('aria-invalid');
+    if (knop) {
+      if (doel) knop.removeAttribute('aria-disabled');
+      else knop.setAttribute('aria-disabled', 'true');
+    }
+  }
+
   function convertWarning(type, id, opts, naarSoort) {
     const s = omzetting(type, naarSoort);
     const ds = ObeyaState.getDataset();
@@ -644,8 +673,10 @@
     const mee = doel && naar && doel.measurableResults.length
       ? `De meetbare resultaten van dit doel verhuizen mee naar "${naar.title}":\n- ${doel.measurableResults.map((m) => m.name).join('\n- ')}\n\n`
       : '';
-    if (!weg.length && !mee) return true;
-    return confirmDialog(`${s.zin}.\n\n${mee}${weg.length ? `Wat niet meegaat of verandert:\n- ${weg.join('\n- ')}\n\n` : ''}Naam, eigenaar, omschrijving, notities, relaties en het werk eronder gaan wel mee. Ongedaan maken kan.`);
+    // Altijd vragen als er een bestemming is gekozen, met die bestemming
+    // erbij: anders zie je een verkeerde keuze pas achteraf.
+    if (!weg.length && !mee && !naar) return true;
+    return confirmDialog(`${s.zin}${naar ? ` van "${naar.title}"` : ''}.\n\n${mee}${weg.length ? `Wat niet meegaat of verandert:\n- ${weg.join('\n- ')}\n\n` : ''}Naam, eigenaar, omschrijving, notities, relaties en het werk eronder gaan wel mee. Ongedaan maken kan.`);
   }
 
   function convertItem(type, id, opts, naarSoort) {
@@ -1947,9 +1978,20 @@
         openInbox();
         break;
       case 'convert-item': {
-        // Een doel dat een resultaat wordt, heeft een doel nodig om onder te komen.
+        // Een doel dat een resultaat wordt, heeft een doel nodig om onder te
+        // komen. Is er nog niets gekozen, dan zegt het scherm dat, en gaat de
+        // focus naar de keuzelijst (advies UX-designer, 16 december 2026).
         const keuze = document.getElementById('f-convert-target');
+        if (keuze && !keuze.value) { geenBestemming(keuze); break; }
         convertItem(target.dataset.type, target.dataset.id, keuze ? { objectiveId: keuze.value } : undefined, target.dataset.to);
+        break;
+      }
+      case 'toggle-convert': {
+        const sel = ObeyaState.getSelection();
+        const open = !(sel && sel.context && sel.context.convert);
+        ObeyaState.updateSelectionContext({ convert: open });
+        const doel = open ? document.getElementById('convert-kop') : document.querySelector('#more-menu summary');
+        if (doel) { doel.focus({ preventScroll: true }); doel.scrollIntoView({ block: open ? 'start' : 'nearest', behavior: 'smooth' }); }
         break;
       }
       case 'toggle-teamplan': {
@@ -2300,9 +2342,12 @@
       }
       case 'toggle-history': {
         const sel = ObeyaState.getSelection();
-        ObeyaState.updateSelectionContext({ history: !(sel && sel.context && sel.context.history) });
-        const knop = document.getElementById('history-toggle');
-        if (knop) knop.focus();
+        const open = !(sel && sel.context && sel.context.history);
+        ObeyaState.updateSelectionContext({ history: open });
+        // Open: naar de kop van de geschiedenis onderaan. Dicht: terug naar ⋯,
+        // waar je hem opende.
+        const doel = open ? document.getElementById('history-kop') : document.querySelector('#more-menu summary');
+        if (doel) { doel.focus({ preventScroll: true }); doel.scrollIntoView({ block: open ? 'start' : 'nearest', behavior: 'smooth' }); }
         break;
       }
       // De planning: inzoomen op één doel, of (zonder id) weer alle doelen.
@@ -2626,6 +2671,7 @@
   }
 
   root.addEventListener('change', (e) => {
+    if (e.target.id === 'f-convert-target') { bestemmingGekozen(e.target); return; }
     if (e.target.matches('[data-kleur-palet]')) { kleurGekozen(ObeyaKleurenschema.bewaar({ palet: e.target.value })); return; }
     if (e.target.matches('[data-kleur-modus]')) { kleurGekozen(ObeyaKleurenschema.bewaar({ modus: e.target.value })); return; }
     if (e.target.matches('[data-kleur-eigen]')) { eigenKleur(e.target, true); return; }

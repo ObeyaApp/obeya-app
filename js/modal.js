@@ -203,6 +203,7 @@ const ObeyaModal = (function () {
     const context = selection.context || {};
     openChip = context.chip || null;
     historyOpen = !!context.history;
+    convertOpen = !!context.convert;
     linkingOpen = !!context.linking;
     noteFormOpen = !!context.noteForm;
     reviewExtra = extra || {};
@@ -268,13 +269,17 @@ const ObeyaModal = (function () {
     // titel en een streep links in de kleur van de soort, zodat je meteen
     // ziet of het een doel, meetbaar resultaat, project of actie is.
     if (detail) {
-      const { kop, rest } = actiesNaarBoven(inner);
+      const { kop, rest } = actiesNaarBoven(inner, [convertMenuItem(type, convertOpen), ObeyaHistoryView.historyMenuItem(dataset, id, historyOpen)].filter(Boolean));
+      // De laatste wijziging klein onder de titel; de hele geschiedenis staat
+      // in het menu ⋯ (advies UX-designer, 16 december 2026).
+      const laatst = ObeyaHistoryView.lastChangeLine(dataset, id);
+      inner = rest.replace(/<h2 class="modal__title">[\s\S]*?<\/h2>/, (titel) => titel + laatst);
       // Op de telefoon is het detailscherm een eigen scherm: terug staat links
       // (keuze UX-designer, 4 december 2026); het kruisje is er dan niet.
       // Het kruimelpad na de kop: zo is de volgorde voor het toetsenbord gelijk
       // aan wat je ziet (terug, soort, Bewerken; dan waar het onder hangt).
-      const pad = (rest.match(/<nav class="crumbs">[\s\S]*?<\/nav>/) || [''])[0];
-      inner = rest.replace(pad, '').replace('<h2 class="modal__title">', `<div class="modal__kindrow"><button type="button" class="icon-btn modal__back" data-action="close-modal" aria-label="Terug" title="Terug">${H.icon('arrow-left')}</button><p class="modal__kind modal__kind--${type}">${SOORT_LABELS[type]}</p>${kop}</div>${pad}<h2 class="modal__title">`);
+      const pad = (inner.match(/<nav class="crumbs">[\s\S]*?<\/nav>/) || [''])[0];
+      inner = inner.replace(pad, '').replace('<h2 class="modal__title">', `<div class="modal__kindrow"><button type="button" class="icon-btn modal__back" data-action="close-modal" aria-label="Terug" title="Terug">${H.icon('arrow-left')}</button><p class="modal__kind modal__kind--${type}">${SOORT_LABELS[type]}</p>${kop}</div>${pad}<h2 class="modal__title">`);
     }
     // Per soort: de labels MR, PRJ en ACT in de kleur van hun geeltje.
     const disp = ObeyaData.getDisplaySettings(dataset);
@@ -293,33 +298,41 @@ const ObeyaModal = (function () {
   // onderaan het detailscherm worden opgesplitst. Bewerken komt naast het
   // soortlabel, Dupliceren en Verwijderen in het menu; wat er verder onderaan
   // stond (zoals + Doel) blijft daar.
-  function actiesNaarBoven(inner) {
+  // extraMenu: knoppen die alleen in het menu staan, zoals Geschiedenis.
+  function actiesNaarBoven(inner, extraMenu) {
+    const extra = extraMenu || [];
     const start = inner.lastIndexOf('<div class="modal-actions">');
-    if (start < 0) return { kop: '', rest: inner };
     // Het einde van dit blok: tel de div's.
-    const tag = /<\/?div\b[^>]*>/g;
-    tag.lastIndex = start;
-    let diepte = 0;
     let eind = -1;
-    let m;
-    while ((m = tag.exec(inner))) {
-      diepte += m[0][1] === '/' ? -1 : 1;
-      if (diepte === 0) { eind = tag.lastIndex; break; }
+    if (start >= 0) {
+      const tag = /<\/?div\b[^>]*>/g;
+      tag.lastIndex = start;
+      let diepte = 0;
+      let m;
+      while ((m = tag.exec(inner))) {
+        diepte += m[0][1] === '/' ? -1 : 1;
+        if (diepte === 0) { eind = tag.lastIndex; break; }
+      }
     }
-    if (eind < 0) return { kop: '', rest: inner };
-    const knoppen = inner.slice(start, eind).match(/<button\b[^>]*>[\s\S]*?<\/button>/g) || [];
+    const blok = start >= 0 && eind >= 0;
+    if (!blok && !extra.length) return { kop: '', rest: inner };
+    const knoppen = blok ? inner.slice(start, eind).match(/<button\b[^>]*>[\s\S]*?<\/button>/g) || [] : [];
     const bewerk = knoppen.find((b) => /data-action="edit"/.test(b));
-    const inMenu = knoppen.filter((b) => /data-action="(delete|duplicate)"/.test(b));
-    const overig = knoppen.filter((b) => b !== bewerk && !inMenu.includes(b));
+    const onderaan = knoppen.filter((b) => /data-action="(delete|duplicate)"/.test(b));
+    const inMenu = extra.concat(onderaan);
+    const overig = knoppen.filter((b) => b !== bewerk && !onderaan.includes(b));
+    // Volgorde: wat je met het item doet, dan naslag, Verwijderen als laatste.
+    const RANG = ['duplicate', 'toggle-convert', 'toggle-history', 'delete'];
+    const rang = (b) => RANG.findIndex((a) => b.includes(`data-action="${a}"`));
     const menu = inMenu.length ? `<details class="more-menu" id="more-menu">
         <summary class="btn btn--ghost btn--small more-menu__btn" aria-label="Meer acties" title="Meer acties">${H.icon('ellipsis')}</summary>
         <div class="more-menu__list" role="group" aria-label="Meer acties">${inMenu
-          .sort((a, b) => (/delete/.test(a) ? 1 : 0) - (/delete/.test(b) ? 1 : 0))
+          .sort((a, b) => rang(a) - rang(b))
           .map((b) => b.replace(/class="btn[^"]*"/, `class="more-menu__item${/delete/.test(b) ? ' more-menu__item--danger' : ''}"`)).join('')}</div>
       </details>` : '';
     const kop = `<div class="modal__head-actions">${bewerk ? bewerk.replace(/class="btn btn--primary"/, 'class="btn btn--primary btn--small" id="detail-edit"') : ''}${menu}</div>`;
     const onder = overig.length ? `<div class="modal-actions"><span></span><div class="modal-actions__right">${overig.join('')}</div></div>` : '';
-    return { kop, rest: inner.slice(0, start) + onder + inner.slice(eind) };
+    return { kop, rest: blok ? inner.slice(0, start) + onder + inner.slice(eind) : inner };
   }
 
   const SOORT_LABELS = { theme: 'Thema', objective: 'Doel', measurableResult: 'Meetbaar resultaat', project: 'Project', action: 'Actie' };
@@ -379,6 +392,10 @@ const ObeyaModal = (function () {
   // eerst de notities zelf, het formulier als het nodig is).
   let noteFormOpen = false;
   let historyOpen = false;
+  // Omzetten staat in het menu ⋯ en komt pas in beeld als je erom vraagt
+  // (advies UX-designer, 16 december 2026): het is een ingrijpende actie die
+  // je zelden doet.
+  let convertOpen = false;
   let reviewExtra = {};
   // Wie er in deze browser werkt ("Jij bent"): de schrijver van een nieuwe notitie.
   const ikBen = () => (reviewExtra.me && reviewExtra.me.name) || '';
@@ -1169,8 +1186,21 @@ const ObeyaModal = (function () {
   // kanten op (idee 126): gelijke knoppen in één sectie, met naast elke knop
   // in één regel wanneer (advies UX-designer en obeya-coach). Kan het niet,
   // dan blijft de knop bereikbaar (aria-disabled) en zegt de regel waarom.
-  function convertButton(type, naar, id, tekst, blokkade, hintId) {
-    return `<button class="btn btn--small" data-action="convert-item" data-type="${type}" data-to="${naar}" data-id="${H.escapeHtml(id)}"${blokkade ? ' aria-disabled="true"' : ''}${hintId ? ` aria-describedby="${hintId}"` : ''}>${tekst}</button>`;
+  // uit: nog niet te gebruiken (er is nog geen bestemming gekozen), maar wel
+  // bereikbaar, zodat de knop kan zeggen wat er ontbreekt.
+  function convertButton(type, naar, id, tekst, blokkade, hintId, uit) {
+    return `<button class="btn btn--small" data-action="convert-item" data-type="${type}" data-to="${naar}" data-id="${H.escapeHtml(id)}"${blokkade || uit ? ' aria-disabled="true"' : ''}${hintId ? ` aria-describedby="${hintId}"` : ''}>${tekst}</button>`;
+  }
+
+  // In het menu ⋯: Omzetten naar… opent het blok onderaan.
+  function convertMenuItem(type, open) {
+    if (!['objective', 'measurableResult', 'project', 'action'].includes(type)) return '';
+    return `<button type="button" class="btn" id="convert-toggle" data-action="toggle-convert">${open ? 'Omzetten verbergen' : 'Omzetten naar…'}</button>`;
+  }
+
+  // De kop van het blok, met Verbergen; de kop krijgt de focus na openen.
+  function convertHead() {
+    return '<div class="modal-section__head"><h3 id="convert-kop" tabindex="-1">Omzetten</h3><button type="button" class="btn btn--small" id="convert-close" data-action="toggle-convert">Verbergen</button></div>';
   }
 
   // Eén keuze: de knop met ernaast wanneer je hem kiest (of waarom niet).
@@ -1179,18 +1209,22 @@ const ObeyaModal = (function () {
     return `<li class="convert-row__option">${convertButton(type, naar, id, tekst, blokkade, hint)}<span class="convert-row__hint" id="${hint}">${H.escapeHtml(blokkade || wanneer)}</span></li>`;
   }
 
+  const CONVERT_KIES = 'Kies eerst het doel waaronder dit resultaat komt.';
+
   // De beslishulp in de handleiding, vanuit het scherm (advies obeya-coach).
   const BESLISHULP = '<button type="button" class="doc-link" data-action="open-help" data-page="obeya-methode" data-anchor="wat-hoort-op-welk-niveau">Wat hoort op welk niveau?</button>';
 
   function convertSection(soort, opties) {
     return `
-      <section class="modal-section convert-row convert-row--stacked">
+      <section class="modal-section convert-row convert-row--stacked" aria-labelledby="convert-kop">
+        ${convertHead()}
         <p class="convert-row__text"><strong>Dit is ${soort}.</strong> Hoort het op een ander niveau? Zet het om; het werk eraan gaat mee. ${BESLISHULP}</p>
         <ul class="convert-row__options">${opties.join('')}</ul>
       </section>`;
   }
 
   function convertRow(dataset, type, entity) {
+    if (!convertOpen) return '';
     if (type === 'action') {
       return convertSection('een actie', [
         convertOption('action', 'project', entity.id, 'Omzetten naar project', 'Werk met meer stappen of mensen, met eigen acties.'),
@@ -1206,20 +1240,26 @@ const ObeyaModal = (function () {
   // Doel ↔ meetbaar resultaat (idee 71). Een doel dat een resultaat wordt,
   // komt onder een ander doel; dat kies je hier.
   function levelRow(dataset, type, entity) {
+    if (!convertOpen) return '';
     const blokkade = ObeyaData.levelBlocker(dataset, type, entity.id);
     if (type === 'objective') {
       const doelen = dataset.themes.map((t) => {
         const opties = t.objectives.filter((o) => o.id !== entity.id).map((o) => `<option value="${H.escapeHtml(o.id)}">${H.escapeHtml(o.title)}</option>`).join('');
         return opties ? `<optgroup label="${H.escapeHtml(t.name)}">${opties}</optgroup>` : '';
       }).join('');
+      // Geen stille standaard: de keuzelijst begint leeg en de knop zegt wat
+      // er ontbreekt (advies UX-designer, 16 december 2026).
       return `
-      <section class="modal-section convert-row convert-row--stacked">
-        <p class="convert-row__text"><strong>Dit is een doel.</strong> Een meetbaar resultaat is wat je kunt opleveren of aflezen om te zien of een doel dichterbij komt.${entity.measurableResults.length ? ` De ${entity.measurableResults.length === 1 ? 'eigen resultaat verhuist' : `${entity.measurableResults.length} eigen resultaten verhuizen`} mee naar het doel dat je kiest.` : ''}${blokkade ? ` <span class="muted">${H.escapeHtml(blokkade)}</span>` : ''}</p>
-        <div class="convert-row__controls">
-          ${blokkade ? '' : `<label class="convert-row__label" for="f-convert-target">Wordt een meetbaar resultaat van</label>
-          <select id="f-convert-target">${doelen}</select>`}
-          ${convertButton('objective', 'measurableResult', entity.id, 'Omzetten naar meetbaar resultaat', blokkade)}
+      <section class="modal-section convert-row convert-row--stacked" aria-labelledby="convert-kop">
+        ${convertHead()}
+        <p class="convert-row__text"><strong>Dit is een doel.</strong> Een meetbaar resultaat is wat je kunt opleveren of aflezen om te zien of een doel dichterbij komt.${entity.measurableResults.length ? ` ${entity.measurableResults.length === 1 ? 'Het eigen resultaat verhuist' : `De ${entity.measurableResults.length} eigen resultaten verhuizen`} mee naar het doel dat je kiest.` : ''} ${BESLISHULP}</p>
+        ${blokkade ? `<p class="convert-row__hint" id="convert-hint-objective">${H.escapeHtml(blokkade)}</p>
+        ${convertButton('objective', 'measurableResult', entity.id, 'Omzetten naar meetbaar resultaat', blokkade, 'convert-hint-objective')}` : `<div class="convert-row__choice">
+          <label class="convert-row__label" for="f-convert-target">Onder welk doel komt dit resultaat?</label>
+          <select id="f-convert-target" aria-describedby="convert-hint-objective"><option value="" selected>Kies een doel…</option>${doelen}</select>
+          <p class="convert-row__hint" id="convert-hint-objective" aria-live="polite">${CONVERT_KIES}</p>
         </div>
+        <div>${convertButton('objective', 'measurableResult', entity.id, 'Omzetten naar meetbaar resultaat', null, 'convert-hint-objective', true)}</div>`}
       </section>`;
     }
     return convertSection('een meetbaar resultaat', [

@@ -26,7 +26,7 @@ De knop met de pijl terug naast Beoordelingsronde (of Ctrl/Cmd+Z) zet de laatste
 # Wijzigingslog
 
 ::: nieuw 2026-11-06
-Elke wijziging op het bord wordt vastgelegd: wanneer, wie, wat, en per item de waarde van voor en na. Je leest het terug in de [Tijdlijn](pagina:tijdlijn#wijzigingen) en onderaan elk detailscherm onder [Geschiedenis](pagina:items#geschiedenis).
+Elke wijziging op het bord wordt vastgelegd: wanneer, wie, wat, en per item de waarde van voor en na. Je leest het terug in de [Tijdlijn](pagina:tijdlijn#wijzigingen) en in elk detailscherm onder **⋯** → [Geschiedenis](pagina:items#geschiedenis).
 :::
 
 # Wijzigingen bevestigen

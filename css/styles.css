@@ -1941,9 +1941,6 @@ body.presentation-mode .cv-lane { width: 320px; }
 
 /* Geschiedenis (stap 5 van het wijzigingslog): per item onderaan het
    detailscherm, en de wijzigingen in de Tijdlijn. */
-.history__toggle { display: flex; align-items: baseline; gap: 6px; width: 100%; text-align: left; background: none; border: none; padding: 6px 0; font: inherit; color: var(--ink); cursor: pointer; min-height: 32px; }
-.history__toggle:hover strong { text-decoration: underline; }
-.history__caret { width: 1em; color: var(--ink-soft); }
 .history-all { margin: 6px 0 10px; }
 .history-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
 .history-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--line-soft); }
@@ -2582,8 +2579,11 @@ body.presentation-mode .modal:has(.review__progress) .field-hint { font-size: va
 .convert-row__options { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--obeya-space-2); }
 .convert-row__option { display: flex; flex-wrap: wrap; align-items: center; gap: var(--obeya-space-1) var(--obeya-space-3); }
 .convert-row__hint { font-size: var(--obeya-font-size-sm); color: var(--obeya-ink-muted); }
-.convert-row__controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .convert-row__label { font-size: var(--obeya-font-size-sm); font-weight: 600; }
+.convert-row__choice { display: grid; gap: var(--obeya-space-1); }
+.convert-row__hint--error { color: var(--red); font-weight: 600; }
+.convert-row__hint--error .icon { width: 1em; height: 1em; vertical-align: -0.15em; }
+.modal__last-change { margin: 2px 0 0; font-size: var(--obeya-font-size-sm); color: var(--obeya-ink-muted); }
 .convert-row--stacked select { max-width: none; flex: 1 1 220px; min-width: 0; min-height: 32px; }
 
 /* Losse acties in het doelscherm (idee 77): de rest achter een uitklapknop. */
@@ -2688,7 +2688,6 @@ body.presentation-mode .status-legend .status-pill--quiet { font-size: var(--obe
 .modal--detail .modal-section { margin: 0 0 16px; padding: 14px 16px 16px; border: 1px solid var(--obeya-n-300); border-radius: var(--radius); background: var(--panel); }
 .modal--detail .modal-section__head { flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .modal--detail .modal-section__head h3 { flex: 1 1 220px; font-size: var(--obeya-font-size-sm); color: var(--ink); }
-.modal--detail .modal-section.convert-row { padding: 0; border: 0; background: none; }
 .modal--detail .chain { padding: 0; border: 0; }
 .modal--detail .chain-list { gap: 16px; }
 .modal--detail .chain--loose { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--obeya-n-300); border-radius: 0; }
@@ -3208,7 +3207,6 @@ body.presentation-mode .filter-active__chip--perspective { font-size: var(--obey
 .filter-menu__chevron { color: var(--ink-soft); transition: transform .15s; }
 .filter-menu--open .filter-menu__chevron { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .filter-menu__chevron { transition: none; } }
-.history__caret { display: inline-flex; width: auto; vertical-align: -0.2em; }
 .cv-expand { display: inline-flex; align-items: center; justify-content: center; padding: 0; color: inherit; }
 .team-chip__sym { display: inline-flex; }
 .pw-late .icon, .slide__late .icon { width: 1em; height: 1em; vertical-align: -0.15em; }
@@ -3487,7 +3485,7 @@ a.btn { text-decoration: none; }
 /* Velden: een iets donkerdere rand bij aanwijzen. */
 /* Ook de keuzelijst bij Omzetten, het link- en sleutelveld en het team bij
    Rollen hebben de vaste veldvorm (review ui-designer). */
-.convert-row__controls select { min-height: 36px; max-width: 100%; padding: 0 var(--obeya-space-3); border: 1px solid var(--obeya-field-border); border-radius: var(--obeya-radius-md); background-color: var(--obeya-n-0); color: var(--obeya-ink); font: inherit; font-size: var(--obeya-font-size-sm); }
+.convert-row__choice select { min-height: 36px; max-width: 100%; padding: 0 var(--obeya-space-3); border: 1px solid var(--obeya-field-border); border-radius: var(--obeya-radius-md); background-color: var(--obeya-n-0); color: var(--obeya-ink); font: inherit; font-size: var(--obeya-font-size-sm); }
 .input-with-button input { font: inherit; font-size: var(--obeya-font-size-sm); }
 .panel > :last-child, .disclosure--panel[open] > :last-child { margin-bottom: 0; }
 :is(input:not([type=checkbox], [type=radio], [type=range], [type=hidden], [type=file], [type=color]), select, textarea):hover:not(:disabled, [readonly], :focus) { border-color: var(--obeya-ink-muted); }
